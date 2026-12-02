@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { reverseHexDigits, reverseHexBits, reverseHexByteOrder, reverseHexNibbles } from "../../assets/js/lib/hex/reverse.js";
-import { shiftHexString, shiftHexBytes, shiftHexKey } from "../../assets/js/lib/hex/shift.js";
+import { reverseHexDigits, reverseHexBits, reverseHexByteOrder, reverseHexNibbles, reverseHexAllDigits } from "../../assets/js/lib/hex/reverse.js";
+import { shiftHexString, shiftHexBytes, shiftHexKey, shiftHexBytesByPattern, parseShiftPattern } from "../../assets/js/lib/hex/shift.js";
 import { bytesToBinary, bytesToDecimal, bytesToBase64, bytesToString } from "../../assets/js/lib/toolkit.js";
 import { generateHexFrequencies, longestHexRun } from "../../assets/js/lib/hex/frequencies.js";
 import { isValidHex, hexToPairs, hexToBytes, bytesToHex } from "../../assets/js/lib/toolkit.js";
@@ -28,6 +28,29 @@ describe("hex reverse", () => {
     });
     it("rejects invalid hex", () => {
         assert.throws(() => reverseHexDigits("4G", " "), /invalid characters/);
+    });
+    it("reverses all the digits, as if the hex were written backwards", () => {
+        assert.equal(reverseHexAllDigits("48 65 6c 6c 6f", " "), "f6 c6 c6 56 84");
+        assert.equal(reverseHexAllDigits("0123456789abcdef", ""), "fedcba9876543210");
+        assert.equal(reverseHexAllDigits(reverseHexAllDigits("48 65 6c", " "), " "), "48 65 6c");
+    });
+});
+
+describe("hex shift by a pattern", () => {
+    it("shifts each byte by the next number, starting the pattern again", () => {
+        assert.equal(bytesToHex(shiftHexBytesByPattern("48 65 6c 6c 6f", "1, 2"), " "), "49 67 6d 6e 70");
+        assert.equal(bytesToHex(shiftHexBytesByPattern("00 00 00", [5]), " "), "05 05 05");
+    });
+    it("can subtract the pattern, wrapping past 00", () => {
+        assert.equal(bytesToHex(shiftHexBytesByPattern("00 10", "1 32", true), " "), "ff f0");
+        assert.equal(bytesToHex(shiftHexBytesByPattern(bytesToHex(shiftHexBytesByPattern("48 69", "27,109"), ""), "27,109", true), ""), "4869");
+    });
+    it("takes negative and large numbers, and any mix of commas and spaces", () => {
+        assert.deepEqual(parseShiftPattern("27, 109 ,32  -1,257"), [27, 109, 32, 255, 1]);
+    });
+    it("says what's wrong with a pattern", () => {
+        assert.throws(() => parseShiftPattern(""), /at least one number/);
+        assert.throws(() => parseShiftPattern("27, 1.5"), /"1.5" isn't one/);
     });
 });
 

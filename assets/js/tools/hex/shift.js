@@ -3,7 +3,40 @@ import { bindToolFrame } from '../../ui/tool-frame.js';
 import * as shift from '../../lib/hex/shift.js';
 
 const delimiter = document.getElementById("shiftDelimiter");
+const by = document.getElementById("shiftBy");
 const amount = document.getElementById("shiftValue");
+const pattern = document.getElementById("shiftPattern");
+const subtract = document.getElementById("shiftSubtract");
+
+// Shift by chooses which settings show: the one amount, or the pattern and its Subtract switch
+const amountField = document.getElementById("shiftAmountField");
+const patternFields = [document.getElementById("shiftPatternField"), document.getElementById("shiftSubtractField")];
+const showFields = () => {
+    const byPattern = by.value === "pattern";
+    amountField.hidden = byPattern;
+    patternFields.forEach((field) => (field.hidden = !byPattern));
+};
+by.addEventListener("change", showFields);
+showFields();
+
+/**
+ * Shifts the bytes by the amount or the pattern, as Shift by says.
+ *
+ * @param {string} text - The hex.
+ * @param {string} amountText - The amount, as typed.
+ * @param {string} shifts - The pattern, as typed.
+ * @returns {Uint8Array} The shifted bytes.
+ * @throws {Error} If the setting in use is empty or not whole numbers, or the hex isn't valid.
+ */
+function shiftBytes(text, amountText, shifts) {
+    if (patternFields[0].hidden) {
+        if (amountText.trim() === "") {
+            throw new Error("Give a number to shift each byte by, such as 1 or -3");
+        }
+        return shift.shiftHexBytes(text, amountText);
+    }
+    return shift.shiftHexBytesByPattern(text, shifts, subtract.checked);
+}
 
 // The shifted bytes in each format, one per output tab, all from the bytes themselves: bytes that aren't valid UTF-8
 // show as one character per byte in Text, which mustn't then be encoded again for the other tabs. Move to input always
@@ -12,8 +45,8 @@ bindToolFrame({
     id: "shift",
     modes: [{
         button: "shiftRun",
-        run: (text, by) => {
-            const bytes = shift.shiftHexBytes(text, by);
+        run: (text, amountText, shifts) => {
+            const bytes = shiftBytes(text, amountText, shifts);
             return {
                 Text: toolkit.bytesToString(bytes),
                 Hex: toolkit.bytesToHex(bytes, delimiter.value),
@@ -23,14 +56,11 @@ bindToolFrame({
             };
         },
     }],
-    key: {
-        id: "shiftValue",
-        required: "Please enter a number to shift the hex string by",
-        pattern: /^-?\d+$/,
-        invalid: "The shift can only be a whole number, such as 1 or -3",
-    },
-    watch: ["shiftDelimiter"],
-    flow: () => ["Shift each byte by ", { value: amount.value }],
+    key: [{ id: "shiftValue" }, { id: "shiftPattern" }],
+    watch: ["shiftDelimiter", "shiftBy", "shiftSubtract"],
+    flow: () => (by.value === "pattern"
+        ? [subtract.checked ? "Subtract " : "Add ", { value: pattern.value }, " in turn"]
+        : ["Shift each byte by ", { value: amount.value }]),
     moveTab: "Hex",
     errorPrefix: "Couldn't shift the hex",
 });

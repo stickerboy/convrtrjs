@@ -37,6 +37,48 @@ export function shiftHexString(hexString, shiftValue, delimiter) {
 }
 
 /**
+ * Reads a shift pattern: whole numbers, positive or negative, separated by commas, spaces or both.
+ *
+ * @param {string|number[]} pattern - The pattern, such as "27, 109, 32", or its numbers.
+ * @returns {number[]} - Each shift, wrapped to 0-255.
+ * @throws {Error} - If the pattern is empty, or has anything but whole numbers in it.
+ */
+export function parseShiftPattern(pattern) {
+    const parts = Array.isArray(pattern) ? pattern.map(String) : String(pattern).split(/[\s,]+/).filter(Boolean);
+    if (parts.length === 0) {
+        throw new Error("The pattern needs at least one number, such as 27, 109, 32");
+    }
+    return parts.map((part) => {
+        if (!/^[+-]?\d+$/.test(part.trim())) {
+            throw new Error(`The pattern can only have whole numbers, separated by commas or spaces, and "${part}" isn't one`);
+        }
+        // Worked out on the whole number, so one too big to hold exactly still wraps as it should
+        return Number(((BigInt(part.trim()) % 256n) + 256n) % 256n);
+    });
+}
+
+/**
+ * Shifts each byte of hex by the next number in a pattern, starting the pattern again when it runs out, so a pattern of
+ * 1, 2 adds 1 to the first byte, 2 to the second, 1 to the third and so on. Subtracting takes each number away instead,
+ * for a pattern written as -pattern(27, 109, 32).
+ *
+ * @param {string} hexString - The hex, with any of the usual separators between bytes, or none.
+ * @param {string|number[]} pattern - The shifts, such as "27, 109, 32" (see parseShiftPattern).
+ * @param {boolean} [subtract=false] - Take each number away rather than adding it.
+ * @returns {Uint8Array} - The shifted bytes.
+ * @throws {Error} - If the hex contains invalid characters, or the pattern isn't whole numbers.
+ *
+ * @example
+ * // Input: "48 65 6c 6c 6f" (Hello), pattern "1, 2"
+ * // Output: bytes 49 67 6d 6e 70 (Igmnp)
+ */
+export function shiftHexBytesByPattern(hexString, pattern, subtract = false) {
+    const shifts = parseShiftPattern(pattern);
+    const sign = subtract ? -1 : 1;
+    return Uint8Array.from(toolkit.hexToBytes(hexString), (byte, i) => (byte + sign * shifts[i % shifts.length]) & 0xFF);
+}
+
+/**
  * Shifts the bytes of the input string based on the provided key bytes.
  * 
  * @param {string} string - The input string.

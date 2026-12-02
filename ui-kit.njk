@@ -236,7 +236,7 @@ kitSections:
 {% from "macros/tool-frame.njk" import toolFrame %}
 {% macro toolFrames(t) %}
 <h3 class="h6">Input and result, with a field and two actions</h3>
-<p class="small text-body-secondary">The result's header says what made it. Settings and actions sit in a column beside the input once the frame is wide enough, and stack above and below it when it isn't.</p>
+<p class="small text-body-secondary">A line above the result says what made it. Settings and actions sit in a column beside the input once the frame is wide enough, and stack above and below it when it isn't.</p>
 {% call toolFrame("kit" ~ t ~ "Rail", "Rail fence cipher", placeholder = "Example: HELLO WORLD", actions = [{ id: "kit" ~ t ~ "RailEncrypt", label: "Encrypt" }, { id: "kit" ~ t ~ "RailDecrypt", label: "Decrypt" }]) %}
 <div class="tool-field tool-field--short">
     <label class="tool-field__label" for="kit{{ t }}RailAmount">Rails</label>

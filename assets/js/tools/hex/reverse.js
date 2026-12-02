@@ -6,6 +6,7 @@ const reversals = {
     "bits": reverse.reverseHexBits,
     "nibbles": reverse.reverseHexNibbles,
     "byte-order": reverse.reverseHexByteOrder,
+    "all-digits": reverse.reverseHexAllDigits,
 };
 const type = document.getElementById("reverseType");
 const delimiter = document.getElementById("reverseDelimiter");

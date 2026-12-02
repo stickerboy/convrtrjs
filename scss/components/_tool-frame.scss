@@ -160,10 +160,10 @@
         border-top: var(--bs-border-width) solid var(--bs-border-color);
     }
 
-    // What made the result, as "Encrypt with key World", after the "Result" label
+    // What made the result, as "Encrypt with key World", on its own line above the result's label or tabs and buttons,
+    // so however long it is, they stay where they are
     &__result-flow {
-        min-width: 0;
-        margin-right: auto;
+        margin-bottom: 0.25rem;
         font-size: 0.8125rem;
         color: var(--bs-secondary-color);
         overflow-wrap: anywhere;

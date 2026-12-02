@@ -67,7 +67,7 @@ export function leftOutNote(missing, what) {
 
 /**
  * Wires up a tool built with the toolFrame macro (macros/tool-frame.njk): its action buttons, live typing, the status
- * line, what the result's header says made it, and "Move to input". Element ids all start with the frame's id: <id>Text, <id>Results, <id>Status,
+ * line, the line above the result saying what made it, and "Move to input". Element ids all start with the frame's id: <id>Text, <id>Results, <id>Status,
  * <id>Live.
  *
  * Each action button is also the tool's mode: it's shown as pressed, and live typing reruns the last one used.
@@ -160,7 +160,7 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
 
     const modeName = () => current.el.textContent.trim();
 
-    // "Encrypt with key World" in the result's header, saying what made the result, so it only changes when the result does
+    // "Encrypt with key World" on the line above the result, saying what made it, so it only changes when the result does
     const flow = frame.querySelector("[data-flow]");
     const liveHint = frame.querySelector("[data-live-hint]");
     const drawFlow = () => {

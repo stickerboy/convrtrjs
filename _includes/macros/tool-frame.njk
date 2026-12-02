@@ -8,7 +8,7 @@
 
     The input with its result under it, and the caller's fields and the actions in a column beside them when the frame is
     wide enough. When it isn't, everything stacks in the order you use it: fields, input, actions, result. The result is
-    plain text in a div, which only shows once there's something in it. Its header says what made it, and has "Move to
+    plain text in a div, which only shows once there's something in it. A line above it says what made it, and its header has "Move to
     input" to move it back into the input. Problems show under the input, as the result is hidden then.
 
     actions: the buttons that run the tool, as [{ id, label }]. With more than one, the first starts as the chosen mode.
@@ -146,6 +146,7 @@
         </div>
         {%- if not hasResults %}
         <div class="tool-pane tool-frame__result" data-download-name="{{ name }}">
+            <div class="tool-frame__result-flow" data-flow aria-hidden="true"></div>
             <div class="tool-pane__head">
                 {%- if tabs | length %}
                 <div class="tool-pane__tabs" role="tablist" aria-label="Result format" data-output-tabs>
@@ -157,7 +158,6 @@
                 {%- else %}
                 <span class="tool-pane__label" id="{{ id }}ResultsLabel">Result<span class="visually-hidden"> from the {{ name }}</span></span>
                 {%- endif %}
-                <span class="tool-frame__result-flow" data-flow aria-hidden="true"></span>
                 <div class="tool-pane__actions">
                     <button type="button" class="btn btn-md btn-light btn-icon-text" data-use-as-input><i class="bi bi-arrow-up" aria-hidden="true"></i>Move to input</button>
                     {% include "components/select-copy-dl.njk" %}

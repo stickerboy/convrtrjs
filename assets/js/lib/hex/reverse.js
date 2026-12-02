@@ -86,3 +86,20 @@ export function reverseHexNibbles(string, delimiter) {
 export function reverseHexByteOrder(string, delimiter) {
     return toolkit.joinHex(toolkit.hexToPairs(string).reverse(), delimiter);
 }
+
+/**
+ * Reverses all the hex digits, as if the hex were written backwards: the bytes go in reverse order and each byte's two
+ * digits swap. Some puzzles reverse a whole stream this way, a nibble at a time.
+ *
+ * @param {string} string - The hex, with any of the usual separators between bytes, or none.
+ * @param {string} delimiter - The delimiter to write the result with.
+ * @returns {string} - The hex with every digit in reverse order.
+ * @throws {Error} - If the input contains invalid characters.
+ *
+ * @example
+ * // Input: "48 65 6c 6c 6f" (Hello), delimiter " "
+ * // Output: "f6 c6 c6 56 84"
+ */
+export function reverseHexAllDigits(string, delimiter) {
+    return toolkit.joinHex(toolkit.hexToPairs(string).reverse().map((pair) => pair[1] + pair[0]), delimiter);
+}
