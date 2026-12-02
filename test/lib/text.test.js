@@ -90,6 +90,31 @@ describe("base64", () => {
     });
 });
 
+describe("bytes that aren't text", () => {
+    const png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    const all = Array.from({ length: 256 }, (_, i) => i);
+    it("decode to the same bytes from every format that writes them", () => {
+        for (const bytes of [png, all, [0xEF, 0xBB, 0xBF, 0x41], []]) {
+            assert.deepEqual([...convrtrs.binaryToBytes(toolkit.bytesToBinary(bytes))], bytes);
+            assert.deepEqual([...convrtrs.base64ToBytes(toolkit.bytesToBase64(bytes))], bytes);
+            assert.deepEqual([...toolkit.decimalToBytes(toolkit.bytesToDecimal(bytes))], bytes);
+            assert.deepEqual([...convrtrs.morsenaryToBytes(convrtrs.bytesToMorsenary(bytes))], bytes);
+            assert.deepEqual([...convrtrs.morsenaryToBytes(convrtrs.bytesToMorsenary(bytes, "flipped"), "flipped")], bytes);
+        }
+        assert.deepEqual(toolkit.hexToBytes(toolkit.bytesToHex(all, " ")), all);
+    });
+    it("show as one character per byte in Base64's text, as in the other formats", () => {
+        assert.equal(convrtrs.base64ToString("iVBORw=="), "\u0089PNG");
+    });
+    it("are told apart from text", () => {
+        assert.equal(toolkit.isUtf8(png), false);
+        assert.equal(toolkit.isUtf8(new TextEncoder().encode("Café 😀")), true);
+    });
+    it("aren't guessed as Base64", () => {
+        assert.equal(convrtrs.guessEncoding("6enp6enp"), null);
+    });
+});
+
 describe("decimal", () => {
     it("encodes and decodes ASCII", () => {
         assert.equal(toolkit.stringToDecimal("Hi"), "72 105");

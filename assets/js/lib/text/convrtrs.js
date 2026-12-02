@@ -11,6 +11,20 @@ export function isValidBinaryLength(string) {
 }
 
 /**
+ * Reads a binary string as bytes, 8 bits at a time, however they're spaced (spaces, none, new lines, commas).
+ *
+ * @param {string} string - The binary string to read.
+ * @returns {Uint8Array} - The bytes.
+ * @throws {Error} - If the number of bits isn't a multiple of 8.
+ */
+export function binaryToBytes(string) {
+    if (!isValidBinaryLength(string)) {
+        throw new Error("Not a valid Binary string, length is not divisible by 8");
+    }
+    return Uint8Array.from(string.replace(/[^01]/g, "").match(/.{8}/g) ?? [], (byte) => parseInt(byte, 2));
+}
+
+/**
  * Converts a binary string to text. The bits are read 8 at a time, however they're spaced (spaces, none,
  * new lines, commas), and decoded as UTF-8, or one character per byte if they aren't valid UTF-8.
  *
@@ -23,32 +37,39 @@ export function isValidBinaryLength(string) {
  * // Output: "Hi"
  */
 export function binaryToString(string) {
-    if (!isValidBinaryLength(string)) {
-        throw new Error("Not a valid Binary string, length is not divisible by 8");
-    }
-    const bytes = (string.replace(/[^01]/g, "").match(/.{8}/g) ?? []).map((bin) => parseInt(bin, 2));
-    return toolkit.bytesToString(bytes);
+    return toolkit.bytesToString(binaryToBytes(string));
 }
 
 /**
- * Converts a Base64 encoded string to a regular string.
+ * Reads a Base64 string as bytes.
+ *
+ * @param {string} base64 - The Base64 encoded string.
+ * @returns {Uint8Array} - The bytes.
+ * @throws {Error} - If the input is not a valid Base64 string.
+ */
+export function base64ToBytes(base64) {
+    let characters;
+    try {
+        characters = atob(base64);
+    } catch {
+        throw new Error("Not a valid Base64 string");
+    }
+    const bytes = new Uint8Array(characters.length);
+    for (let i = 0; i < characters.length; i++) {
+        bytes[i] = characters.charCodeAt(i);
+    }
+    return bytes;
+}
+
+/**
+ * Converts a Base64 encoded string to a regular string, as UTF-8, or one character per byte if it isn't valid UTF-8.
+ *
  * @param {string} base64 - The Base64 encoded string.
  * @returns {string} - The decoded string.
  * @throws {Error} - If the input is not a valid Base64 string.
  */
 export function base64ToString(base64) {
-    try {
-        const binaryString = atob(base64);
-        const bytes = new Uint8Array(binaryString.length);
-        for (let i = 0; i < binaryString.length; i++) {
-            bytes[i] = binaryString.charCodeAt(i);
-        }
-
-        const decoder = new TextDecoder();
-        return decoder.decode(bytes);
-    } catch (e) {
-        throw new Error("Not a valid Base64 string");
-    }
+    return toolkit.bytesToString(base64ToBytes(base64));
 }
 
 /**
@@ -111,7 +132,18 @@ export function stringToMorse(string) {
  * // Output: "01001000 01000101 01001100 01001100 01001111 00101100 00100000 01010111 01001111 01010010 01001100 01000100"
  */
 export function stringToMorsenary(string, morsenarySetting = "default") {
-    const binaryString = toolkit.stringToBinary(string).replace(/ /g, "");
+    return bytesToMorsenary(new TextEncoder().encode(string), morsenarySetting);
+}
+
+/**
+ * Writes bytes as Morsenary code (binary-based Morse code)
+ *
+ * @param {Iterable<number>} bytes - The byte values, 0 to 255.
+ * @param {string} [morsenarySetting="default"] - "default" maps . to 0 and - to 1; any other value ("flipped") swaps them.
+ * @returns {string} - The Morsenary code.
+ */
+export function bytesToMorsenary(bytes, morsenarySetting = "default") {
+    const binaryString = toolkit.bytesToBinary(bytes).replace(/ /g, "");
 
     return binaryString.replace(/[01]/g, match => {
         if (morsenarySetting === "default") {
@@ -136,6 +168,18 @@ export function stringToMorsenary(string, morsenarySetting = "default") {
  * // Output: "hello, world"
  */
 export function morsenaryToString(string, morsenarySetting = "default") {
+    return toolkit.bytesToString(morsenaryToBytes(string, morsenarySetting));
+}
+
+/**
+ * Reads Morsenary code (binary-based Morse code) as bytes
+ *
+ * @param {string} string - The Morsenary code to be read.
+ * @param {string} [morsenarySetting="default"] - "default" maps . to 0 and - to 1; any other value ("flipped") swaps them.
+ * @returns {Uint8Array} - The bytes.
+ * @throws {Error} - If the input contains invalid characters, or isn't a whole number of bytes.
+ */
+export function morsenaryToBytes(string, morsenarySetting = "default") {
     if (!/^[\s./-]*$/.test(string)) {
         throw new Error("Morsenary contains invalid characters");
     }
@@ -150,8 +194,7 @@ export function morsenaryToString(string, morsenarySetting = "default") {
         }
     });
 
-    // Convert binary string back to text
-    return binaryToString(binaryString.match(/.{1,8}/g).join(" "));
+    return binaryToBytes(binaryString);
 }
 
 // Text a person could read: letters, numbers, punctuation, symbols and spaces, but not control characters or the
@@ -194,7 +237,7 @@ export function guessEncoding(text) {
     if (/[0-9a-f]{2}/i.test(trimmed) && toolkit.isValidHex(trimmed) && decodes((hex) => utf8(toolkit.hexToBytes(hex)))) {
         return "hex";
     }
-    if (/^[A-Za-z0-9+/]{4,}={0,2}$/.test(trimmed) && trimmed.length % 4 === 0 && decodes(base64ToString)) {
+    if (/^[A-Za-z0-9+/]{4,}={0,2}$/.test(trimmed) && trimmed.length % 4 === 0 && decodes((base64) => utf8(base64ToBytes(base64)))) {
         return "base64";
     }
     return null;

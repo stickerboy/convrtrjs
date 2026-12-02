@@ -399,6 +399,21 @@ export function bytesToString(bytes) {
 }
 
 /**
+ * Checks whether bytes are valid UTF-8, so bytesToString reads them as text rather than as one character per byte.
+ *
+ * @param {number[]|Uint8Array} bytes - Byte values (0-255).
+ * @returns {boolean} - `true` if they're valid UTF-8, otherwise `false`.
+ */
+export function isUtf8(bytes) {
+    try {
+        new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Returns the number used to represent a character in Unicode (its code point)
  * @param {string} string - The input string (only its first character is used).
  * @returns {number} - The Unicode code point.
@@ -430,23 +445,35 @@ export function string2Dec(string) {
 }
 
 /**
- * Decimal to String. Numbers up to 255 are read as bytes (see bytesToString); if any number is larger,
- * they're all read as Unicode code points instead (e.g. "8364" is €).
+ * Decimal to bytes. Numbers up to 255 are the bytes themselves; if any number is larger, they're all read as Unicode
+ * code points instead (e.g. "8364" is €), and the bytes are that text as UTF-8.
  * @param {string} string - The input string containing space-separated decimal values.
- * @returns {string} - The decoded string.
+ * @returns {Uint8Array} - The bytes.
  * @throws {Error} - If a value isn't a whole number, or is beyond the Unicode range.
  */
-export function decimalToString(string) {
+export function decimalToBytes(string) {
     const trimmed = string.trim();
     if (trimmed === "") {
-        return "";
+        return new Uint8Array();
     }
 
     const numbers = trimmed.split(/\s+/).map(Number);
     if (numbers.some((n) => !Number.isInteger(n) || n < 0 || n > 0x10FFFF)) {
         throw new Error("Decimal contains invalid values, only whole numbers separated by spaces are supported");
     }
-    return numbers.every((n) => n <= 255) ? bytesToString(numbers) : numbers.map((n) => String.fromCodePoint(n)).join("");
+    return numbers.every((n) => n <= 255)
+        ? Uint8Array.from(numbers)
+        : new TextEncoder().encode(numbers.map((n) => String.fromCodePoint(n)).join(""));
+}
+
+/**
+ * Decimal to String: the text of the bytes decimalToBytes reads (see bytesToString).
+ * @param {string} string - The input string containing space-separated decimal values.
+ * @returns {string} - The decoded string.
+ * @throws {Error} - If a value isn't a whole number, or is beyond the Unicode range.
+ */
+export function decimalToString(string) {
+    return bytesToString(decimalToBytes(string));
 }
 
 /**

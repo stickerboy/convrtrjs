@@ -9,17 +9,19 @@ const hexDelimiter = () => document.getElementById("convrtrsDelimiter").value;
 // Morsenary conversions use the ". = 0" / "- = 0" setting chosen on the page
 const morsenarySetting = document.getElementById("morsenarySetting");
 
-// Every format on the page: its box (form-<id>), button, and how to convert it to and from plain text
+// Every format on the page: its box (form-<id>), button, and how to convert it. Formats that write bytes convert to and
+// from the bytes themselves, as bytes that aren't text (a file's, say) would change if they went through text. The rest
+// convert to and from plain text.
 const formats = {
     text:      { button: "encode",       decode: (data) => data,                                   encode: (text) => text },
-    binary:    { button: "binaryDecode", decode: (data) => home.binaryToString(data),              encode: (text) => toolkit.stringToBinary(text) },
-    hex:       { button: "hexDecode",    decode: (data) => toolkit.hexToString(data), encode: (text) => toolkit.stringToHex(text, hexDelimiter()) },
-    base64:    { button: "b64Decode",    decode: (data) => home.base64ToString(data),              encode: (text) => toolkit.stringToBase64(text) },
-    decimal:   { button: "decDecode",    decode: (data) => toolkit.decimalToString(data),          encode: (text) => toolkit.stringToDecimal(text) },
+    binary:    { button: "binaryDecode", decodeBytes: (data) => home.binaryToBytes(data),    encodeBytes: (bytes) => toolkit.bytesToBinary(bytes) },
+    hex:       { button: "hexDecode",    decodeBytes: (data) => toolkit.hexToBytes(data),    encodeBytes: (bytes) => toolkit.bytesToHex(bytes, hexDelimiter()) },
+    base64:    { button: "b64Decode",    decodeBytes: (data) => home.base64ToBytes(data),    encodeBytes: (bytes) => toolkit.bytesToBase64(bytes) },
+    decimal:   { button: "decDecode",    decodeBytes: (data) => toolkit.decimalToBytes(data), encodeBytes: (bytes) => toolkit.bytesToDecimal(bytes) },
     reverse:   { button: "revDecode",    decode: (data) => toolkit.reverseString(data),            encode: (text) => toolkit.reverseString(text) },
     rot13:     { button: "rot13Decode",  decode: (data) => toolkit.rot13(data),                    encode: (text) => toolkit.rot13(text) },
     morse:     { button: "morseDecode",  decode: (data) => home.morseToString(data),               encode: (text) => home.stringToMorse(text) },
-    morsenary: { button: "mrsnryDecode", decode: (data) => home.morsenaryToString(data, morsenarySetting.value), encode: (text) => home.stringToMorsenary(text, morsenarySetting.value) },
+    morsenary: { button: "mrsnryDecode", decodeBytes: (data) => home.morsenaryToBytes(data, morsenarySetting.value), encodeBytes: (bytes) => home.bytesToMorsenary(bytes, morsenarySetting.value) },
 };
 const box = (id) => document.getElementById(`form-${id}`);
 const label = (id) => box(id).closest(".card").querySelector(".card-label").textContent.trim();
@@ -49,7 +51,7 @@ const announce = (message) => {
     announceTimer = setTimeout(() => (announcer.textContent = message), 800);
 };
 
-// Decode one box to plain text, then fill every other box with that text in its format.
+// Decode one box to text and bytes, then fill every other box with whichever its format writes.
 // With "Chain decoders" ticked, each decoder reads from the Text box instead of its own.
 // Typing (live) reads the box being typed in, and reports problems under the box rather than in a toast.
 function convertFrom(source, { typed = false } = {}) {
@@ -80,8 +82,15 @@ function convertFrom(source, { typed = false } = {}) {
     }
 
     let text;
+    let bytes;
     try {
-        text = formats[source].decode(input);
+        if (formats[source].decodeBytes) {
+            bytes = Uint8Array.from(formats[source].decodeBytes(input));
+            text = toolkit.bytesToString(bytes);
+        } else {
+            text = formats[source].decode(input);
+            bytes = new TextEncoder().encode(text);
+        }
     } catch (e) {
         if (!typed) {
             showToast("Error", `An error occurred trying to decode the data: ${e.message}`, "danger");
@@ -92,9 +101,13 @@ function convertFrom(source, { typed = false } = {}) {
 
     for (const [id, format] of Object.entries(formats)) {
         if (id !== source) {
-            box(id).value = format.encode(text);
+            box(id).value = format.encodeBytes ? format.encodeBytes(bytes) : format.encode(text);
             setStatus(id, `From ${label(source)}`);
         }
+    }
+    // Encoding this text wouldn't give the same bytes back, so the Text box says what it's showing
+    if (!toolkit.isUtf8(bytes)) {
+        setStatus("text", `From ${label(source)}. Not valid text, so one character per byte`);
     }
     setStatus(source, chained ? "Source, read from the Text box" : "Source");
     announce(`${Object.keys(formats).length - 1} formats updated from ${label(source)}`);
@@ -120,12 +133,15 @@ live.addEventListener("change", () => {
     saveLocalStorage("convrtrsLive", "Convrtrs live typing", live.checked ? "on" : "off", "Whether Convrtrs converts as you type");
 });
 
-// Re-code Hex on delimiter change
-document.getElementById("convrtrsDelimiter").addEventListener("change", function () {
-    if (box("hex").value === "") {
+// Write the hex that's in its box with the new delimiter, keeping its bytes. Text that isn't hex is left alone, for
+// Decode to report.
+document.getElementById("convrtrsDelimiter").addEventListener("change", () => {
+    const hex = box("hex");
+    if (!toolkit.isValidHex(hex.value)) {
         return;
     }
-    document.getElementById("encode").click();
+    hex.value = toolkit.bytesToHex(toolkit.hexToBytes(hex.value), hexDelimiter());
+    setStatus("hex", document.getElementById("convrtrs-hex-status").textContent);
 });
 
 // Re-code Morsenary on delimiter change
