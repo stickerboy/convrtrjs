@@ -2,32 +2,30 @@
 title: ONI lookahead
 tags: tools
 heading: "Lookahead"
-noScript: true
 summary: >-
     Runs a lookahead on a data node, using a key.
 ---
 {% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
 {% set filename = page.fileSlug %}
-{% call toolSection() %}
-<div class="col">
-    <div class="card">
-        <span class="card-label visually-hidden">{{ filename | capitalize }}</span>
-        <div class="card-body text-left">
-            <code class="d-inline-flex px-2 bg-success bg-opacity-10 border border-success border-opacity-10 rounded-2 data-to-copy active">convrtr.{{ filename }}(key, datanode)</code>
-        </div>
-        <div class="card-footer py-3">
-            <div class="text-center mb-4 g-0">
-                <div class="row row-cols-2 g-md-0 gx-0 gy-2">
-                    <div class="col col-12 col-md-auto">
-                    </div>
-                    <div class="col d-flex flex-fill justify-content-end">
-                        {% include "components/select-copy-dl.njk" %}
-                    </div>
-                </div>
-            </div>
-            <hr />
-            <div class="data-to-copy active convrtr-results"></div>
-        </div>
+{% set intro %}
+    <p>Reads the data node's bytes in pairs, and gives one byte for each pair. When the first byte of the pair is odd, the next character of the key is added to the second byte; when it's even, it's taken away. The key's characters are used in turn, from the start again when they run out, so its length matters. A last byte without a pair is left out.</p>
+    <p>"Data node is" says how the data node's bytes are written: Base64, as the packets usually are, hex, or text with a character for each byte. The key is used as text. When the result starts like a file type that File check knows, it says which, and "Save as file" saves the bytes themselves. An image is shown under the result, so you can see straight away whether the key was right.</p>
+    <p>Everything happens in your browser, and nothing is uploaded.</p>
+    <p>In the browser console: <code class="tool-example">convrtr.{{ filename }}(key, datanode)</code>, with both as text, a character per byte.</p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Lookahead", inputs = [{ label: "Data node", placeholder: "The data node, as Base64", rows: 6 }, { label: "Key", placeholder: "The key, as text", rows: 3 }], tabs = ["Hex", "Base64", "Text"], actions = [{ id: filename + "Run", label: "Run" }]) %}
+<div class="tool-field">
+    <div class="tool-field__head">
+        <label class="tool-field__label" for="{{ filename }}Format">Data node is</label>
     </div>
+    <select class="form-select" id="{{ filename }}Format" autocomplete="off" aria-describedby="{{ filename }}FormatNote">
+        <option value="base64" selected>Base64</option>
+        <option value="hex">Hex</option>
+        <option value="text">Text, a character per byte</option>
+    </select>
+    <span class="tool-field__note" id="{{ filename }}FormatNote">How the data node's bytes are written</span>
 </div>
+{% endcall %}
 {% endcall %}

@@ -93,8 +93,12 @@ export function leftOutNote(missing, what) {
  * @param {string} [options.errorPrefix] - Text shown before an error message, e.g. "Couldn't encrypt".
  * @param {number} [options.limit] - The most characters the tool takes, for a tool whose result gets too big to show
  *   well before the usual 1 million.
+ * @param {(result: any) => void} [options.onResult] - Called with each result once it's shown, for a tool that shows
+ *   more beside it, such as Lookahead's file type and preview.
+ * @param {() => void} [options.onClear] - Called when the result is cleared, such as by a problem or an emptied input,
+ *   so whatever onResult showed goes too.
  */
-export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeFlow, render, moveTab, errorPrefix = "Something went wrong", limit }) {
+export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeFlow, render, moveTab, errorPrefix = "Something went wrong", limit, onResult, onClear }) {
     const input = byId(`${id}Text`);
     const output = byId(`${id}Results`);
     const status = byId(`${id}Status`);
@@ -127,6 +131,7 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         output.replaceChildren();
         delete output.dataset.copy;
         frame.querySelector("[data-count-output]").textContent = "";
+        onClear?.();
     };
 
     // Typing only changes the input, so only its count needs updating then
@@ -258,6 +263,7 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
                 output.textContent = result;
             }
             drawFlow();
+            onResult?.(result);
             // The result stays hidden when it's empty, so say so rather than seeming to do nothing
             setStatus(isResult && output.textContent === "" ? ["The result is empty", note].filter(Boolean).join(". ") : note);
         };

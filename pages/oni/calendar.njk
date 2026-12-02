@@ -2,32 +2,17 @@
 title: ONI calendar
 tags: tools
 heading: "Calendar"
-noScript: true
 summary: >-
     Picks characters out of a data string at positions set by calendar-like offsets.
 ---
 {% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
 {% set filename = page.fileSlug %}
-{% call toolSection() %}
-<div class="col">
-    <div class="card">
-        <span class="card-label visually-hidden">{{ filename | capitalize }}</span>
-        <div class="card-body text-left">
-            <code class="d-inline-flex px-2 bg-success bg-opacity-10 border border-success border-opacity-10 rounded-2 data-to-copy active">convrtr.{{ filename }}(string)</code>
-        </div>
-        <div class="card-footer py-3">
-            <div class="text-center mb-4 g-0">
-                <div class="row row-cols-2 g-md-0 gx-0 gy-2">
-                    <div class="col col-12 col-md-auto">
-                    </div>
-                    <div class="col d-flex flex-fill justify-content-end">
-                        {% include "components/select-copy-dl.njk" %}
-                    </div>
-                </div>
-            </div>
-            <hr />
-            <div class="data-to-copy active convrtr-results"></div>
-        </div>
-    </div>
-</div>
+{% set intro %}
+    <p>Takes the character at position 31, then 60, 92, 123, 155 and so on, counting from 0. The gaps follow the lengths of the months in a year that isn't a leap year, with one more added each month, and carry on through as many years as the data lasts. Data shorter than 32 characters gives nothing.</p>
+    <p>Positions count whole characters, so an emoji is one character.</p>
+    <p>In the browser console: <code class="tool-example">convrtr.{{ filename }}(string)</code></p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Calendar", placeholder = "A data string of at least 32 characters", actions = [{ id: filename + "Run", label: "Pick characters" }]) %}{% endcall %}
 {% endcall %}

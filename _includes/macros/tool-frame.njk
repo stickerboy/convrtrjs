@@ -24,7 +24,7 @@
     figures and tables, which scroll on their own. With actions, the input and its settings are laid out as above, and the
     results run the frame's full width under them.
 
-    inputs: several input boxes in place of the one, as [{ label, placeholder }], for a tool that takes more than one
+    inputs: several input boxes in place of the one, as [{ label, placeholder, rows }], for a tool that takes more than one
     text (e.g. Interleave's First and Second). The tool's run gets each box's text in order, then the fields'.
     swap: a Swap button between the first two inputs, trading their text.
     inputList: a list of input boxes that more can be added to and taken away from, as { label, min, max, add,
@@ -51,7 +51,7 @@
     remove it for a list that can have boxes taken away. The first box is <id>Text, as a tool's only box is; the rest are
     <id>Text2, <id>Text3 and so on, and ui/input-list.js renumbers them as boxes come and go.
 #}
-{% macro inputBox(id, n, label, placeholder = "", removable = false) %}
+{% macro inputBox(id, n, label, placeholder = "", removable = false, rows = 2) %}
 <div class="tool-inputs__item" data-input-item>
     <div class="tool-inputs__head">
         <label class="tool-inputs__label" for="{{ id }}Text{{ n if n > 1 }}" data-input-label>{{ label }}</label>
@@ -60,7 +60,7 @@
         <button type="button" class="btn btn-light tool-inputs__remove" data-input-remove aria-label="Remove {{ label | lower }}" title="Remove"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         {%- endif %}
     </div>
-    <textarea id="{{ id }}Text{{ n if n > 1 }}" class="form-control tool-pane__box" rows="2" placeholder="{{ placeholder }}" autocomplete="off" data-input-box aria-describedby="{{ id }}Status"></textarea>
+    <textarea id="{{ id }}Text{{ n if n > 1 }}" class="form-control tool-pane__box" rows="{{ rows }}" spellcheck="false" placeholder="{{ placeholder }}" autocomplete="off" data-input-box aria-describedby="{{ id }}Status"></textarea>
 </div>
 {% endmacro %}
 
@@ -82,7 +82,7 @@
                 {%- endfor %}
                 {%- else %}
                 {%- for box in inputs %}
-                {{ inputBox(id, loop.index, box.label, box.placeholder) }}
+                {{ inputBox(id, loop.index, box.label, box.placeholder, rows = box.rows or 2) }}
                 {%- if swap and loop.first %}
                 <button type="button" class="btn btn-outline-convrtr btn-icon-text tool-inputs__swap" data-input-swap aria-label="Swap {{ inputs[0].label | lower }} and {{ inputs[1].label | lower }}"><i class="bi bi-arrow-down-up" aria-hidden="true"></i>Swap</button>
                 {%- endif %}

@@ -2,32 +2,22 @@
 title: ONI unmunge
 tags: tools
 heading: "Unmunge"
-noScript: true
 summary: >-
     Unmunges a data node, using a key.
 ---
 {% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
 {% set filename = page.fileSlug %}
-{% call toolSection() %}
-<div class="col">
-    <div class="card">
-        <span class="card-label visually-hidden">Unmunge node</span>
-        <div class="card-body text-left">
-            <code class="d-inline-flex px-2 bg-success bg-opacity-10 border border-success border-opacity-10 rounded-2 data-to-copy active">convrtr.{{ filename }}(key, datanode)</code>
-        </div>
-        <div class="card-footer py-3">
-            <div class="text-center mb-4 g-0">
-                <div class="row row-cols-2 g-md-0 gx-0 gy-2">
-                    <div class="col col-12 col-md-auto">
-                    </div>
-                    <div class="col d-flex flex-fill justify-content-end">
-                        {% include "components/select-copy-dl.njk" %}
-                    </div>
-                </div>
-            </div>
-            <hr />
-            <div class="data-to-copy active convrtr-results"></div>
-        </div>
-    </div>
+{% set intro %}
+    <p>Reads the data node in rows of 10 characters and takes one character from each row. The key says which: each of its characters' codes, ignoring all but the last digit, gives a column from 0 to 9, followed by the same columns backwards without the first, then round again. A key of <code class="tool-example">efg</code> (codes 101, 102, 103) gives columns 1, 2, 3, 3, 2, so <code class="tool-example">0123456789</code> six times over gives <code class="tool-example">123321</code>.</p>
+    <p>A last row of fewer than 10 characters is left out, as in the original ONI-Tools. Rows count whole characters, so an emoji is one character.</p>
+    <p>In the browser console: <code class="tool-example">convrtr.{{ filename }}(key, datanode)</code></p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Unmunge", placeholder = "The data node, read in rows of 10 characters", actions = [{ id: filename + "Run", label: "Unmunge" }]) %}
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Key">Key</label>
+    <input type="text" class="form-control" id="{{ filename }}Key" autocomplete="off" spellcheck="false" aria-describedby="{{ filename }}Status">
 </div>
+{% endcall %}
 {% endcall %}
