@@ -45,6 +45,35 @@ function setStatus(id, message = "", { error = false } = {}) {
     card.querySelector("[data-count]").textContent = `${length.toLocaleString()} character${length === 1 ? "" : "s"}`;
 }
 
+// Boxes whose text was typed, pasted or opened from a link, rather than filled in by a conversion
+const entered = new Set();
+
+/**
+ * Says how many characters or codes Morse doesn't have, for the line under a box.
+ *
+ * @param {string} result - What the Morse conversion gave.
+ * @param {string} noun - What they are: "code" or "character".
+ * @returns {string} The note, or nothing if there are none.
+ */
+function unknownMorse(result, noun) {
+    const count = home.countUnknownMorse(result);
+    return count ? `. ${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"} not in Morse, shown as �` : "";
+}
+
+/**
+ * Marks every box other than the one given as not updated, so old results don't look like they're from it.
+ *
+ * @param {string} source - The box that couldn't be converted.
+ * @returns {void}
+ */
+function markNotUpdated(source) {
+    for (const id of Object.keys(formats)) {
+        if (id !== source) {
+            setStatus(id, box(id).value === "" ? "" : "Not updated");
+        }
+    }
+}
+
 let announceTimer;
 const announce = (message) => {
     clearTimeout(announceTimer);
@@ -54,7 +83,7 @@ const announce = (message) => {
 // Decode one box to text and bytes, then fill every other box with whichever its format writes.
 // With "Chain decoders" ticked, each decoder reads from the Text box instead of its own.
 // Typing (live) reads the box being typed in, and reports problems under the box rather than in a toast.
-function convertFrom(source, { typed = false } = {}) {
+function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
     const chained = !typed && source !== "text" && chain.checked;
     let input;
 
@@ -71,6 +100,7 @@ function convertFrom(source, { typed = false } = {}) {
         }
         if (input.length > LIVE_LIMIT) {
             setStatus(source, `Too long to convert as you type: use ${source === "text" ? "Encode" : "Decode"}`);
+            markNotUpdated(source);
             return;
         }
     } else {
@@ -95,21 +125,25 @@ function convertFrom(source, { typed = false } = {}) {
         if (!typed) {
             showToast("Error", `An error occurred trying to decode the data: ${e.message}`, "danger");
         }
-        setStatus(chained ? "text" : source, `Couldn't decode: ${e.message}`, { error: true });
+        const failed = chained ? "text" : source;
+        markNotUpdated(failed);
+        setStatus(failed, `Couldn't decode: ${e.message}`, { error: true });
+        announce(`${label(source)} couldn't be decoded, so the other boxes weren't updated`);
         return;
     }
 
     for (const [id, format] of Object.entries(formats)) {
         if (id !== source) {
             box(id).value = format.encodeBytes ? format.encodeBytes(bytes) : format.encode(text);
-            setStatus(id, `From ${label(source)}`);
+            entered.delete(id);
+            setStatus(id, `From ${label(source)}${id === "morse" ? unknownMorse(box(id).value, "character") : ""}`);
         }
     }
     // Encoding this text wouldn't give the same bytes back, so the Text box says what it's showing
     if (!toolkit.isUtf8(bytes)) {
         setStatus("text", `From ${label(source)}. Not valid text, so one character per byte`);
     }
-    setStatus(source, chained ? "Source, read from the Text box" : "Source");
+    setStatus(source, (chained ? "Source, read from the Text box" : sourceStatus) + (source === "morse" ? unknownMorse(text, "code") : ""));
     announce(`${Object.keys(formats).length - 1} formats updated from ${label(source)}`);
 }
 
@@ -119,6 +153,7 @@ for (const [id, format] of Object.entries(formats)) {
     // Live typing waits for a short pause, so long text isn't converted on every key
     let timer;
     box(id).addEventListener("input", () => {
+        entered.add(id);
         setStatus(id);
         if (live.checked) {
             clearTimeout(timer);
@@ -144,31 +179,54 @@ document.getElementById("convrtrsDelimiter").addEventListener("change", () => {
     setStatus("hex", document.getElementById("convrtrs-hex-status").textContent);
 });
 
-// Re-code Morsenary on delimiter change
-morsenarySetting.addEventListener("change", function () {
-    if (box("morsenary").value === "") {
+// Read Morsenary that was typed or pasted the new way, as the setting says how to read it. Morsenary filled in from
+// another box is written the new way instead, so its bytes stay the same.
+morsenarySetting.addEventListener("change", () => {
+    const morsenary = box("morsenary");
+    if (morsenary.value === "") {
         return;
     }
-    document.getElementById("mrsnryDecode").click();
+    if (entered.has("morsenary")) {
+        convertFrom("morsenary", { typed: true });
+        return;
+    }
+    morsenary.value = morsenary.value.replace(/[.-]/g, (mark) => (mark === "." ? "-" : "."));
 });
 
-// Opened from a link with text to decode, such as the Exif reader's "Open in Convrtrs": #base64=<text>, or any other
-// format on the page. The link's text only ever goes into a box as its value (never into the page as HTML), up to a
-// set length, and is decoded as live typing would, with problems shown under the box. The address is then cleared, so
-// reloading or sharing the page doesn't bring the text back.
+// The navbar's Reset empties the boxes
+document.addEventListener("convrtr:reset", () => {
+    entered.clear();
+    Object.keys(formats).forEach((id) => setStatus(id));
+});
+
 const LINK_LIMIT = 10000;
-const [linked] = [...new URLSearchParams(location.hash.slice(1))].filter(([id]) => Object.hasOwn(formats, id));
-if (linked) {
+
+/**
+ * Opens a link's text to decode, such as the Exif reader's "Open in Convrtrs": #base64=<text>, or any other format on
+ * the page. The link's text only ever goes into a box as its value (never into the page as HTML), up to a set length,
+ * and is decoded as live typing would, with problems shown under the box. The address is then cleared, so reloading or
+ * sharing the page doesn't bring the text back.
+ *
+ * @returns {void}
+ */
+function openLink() {
+    // A + in an address usually means a space, but in Base64 it's a digit
+    const hash = location.hash.slice(1).replace(/^base64=.*/s, (link) => link.replace(/\+/g, "%2B"));
+    const [linked] = [...new URLSearchParams(hash)].filter(([id]) => Object.hasOwn(formats, id));
+    if (!linked) {
+        return;
+    }
     const [id, text] = linked;
     history.replaceState(null, "", location.pathname + location.search);
     if (text.length > LINK_LIMIT) {
         setStatus(id, `The link's text is too long to open: over ${LINK_LIMIT.toLocaleString()} characters`, { error: true });
-    } else {
-        box(id).value = text;
-        convertFrom(id, { typed: true });
-        if (box(id).getAttribute("aria-invalid") !== "true") {
-            setStatus(id, "Source, opened from a link");
-        }
-        box(id).focus();
+        return;
     }
+    box(id).value = text;
+    entered.add(id);
+    convertFrom(id, { typed: true, sourceStatus: "Source, opened from a link" });
+    box(id).focus();
 }
+openLink();
+// A link followed while the page is already open
+window.addEventListener("hashchange", openLink);

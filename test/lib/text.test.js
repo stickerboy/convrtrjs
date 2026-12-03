@@ -159,6 +159,50 @@ describe("morse", () => {
     });
 });
 
+describe("what Convrtrs accepts", () => {
+    it("reads Morse over several lines, and with or without spaces around /", () => {
+        assert.equal(convrtrs.morseToString("... ---\n...  ---\t..."), "SOSOS");
+        for (const morse of [".../---", "... /---", " ... / --- "]) {
+            assert.equal(convrtrs.morseToString(morse), "S O");
+        }
+    });
+    it("shows and counts what Morse doesn't have, both ways", () => {
+        assert.equal(convrtrs.morseToString(".... ........ .."), "H\uFFFDI");
+        assert.equal(convrtrs.stringToMorse("a#👍🏽b"), ".- \uFFFD \uFFFD -...");
+        assert.equal(convrtrs.morseToString(convrtrs.stringToMorse("a#b")), "A\uFFFDB");
+        assert.equal(convrtrs.countUnknownMorse(convrtrs.stringToMorse("a#👍🏽b")), 2);
+        assert.equal(convrtrs.countUnknownMorse("... ---"), 0);
+    });
+    it("keeps lines apart in Morse, and has quotes and é", () => {
+        assert.equal(convrtrs.stringToMorse("a\nb"), ".- / -...");
+        assert.equal(convrtrs.morseToString(convrtrs.stringToMorse("\"It's\" café")), "\"IT'S\" CAFÉ");
+        assert.equal(convrtrs.stringToMorse("e\u0301"), "..-..");
+        assert.equal(convrtrs.morseToString(convrtrs.stringToMorse("a  b")), "A  B");
+    });
+    it("rejects text that isn't binary, and reads 0b prefixes", () => {
+        for (const text of ["hello", "01001000 hello", "2", ", ,"]) {
+            assert.throws(() => convrtrs.binaryToBytes(text), /invalid characters/, text);
+        }
+        assert.equal(convrtrs.binaryToString("0b01001000, 0b01101001"), "Hi");
+        assert.equal(convrtrs.binaryToString("0100_1000|0110-1001"), "Hi");
+    });
+    it("rejects Morsenary with no dots or dashes", () => {
+        assert.throws(() => convrtrs.morsenaryToBytes("/"), /invalid characters/);
+        assert.equal(convrtrs.morsenaryToString(""), "");
+    });
+    it("reads decimal separated by commas, but not hex or exponents", () => {
+        assert.equal(toolkit.decimalToString("72, 105"), "Hi");
+        assert.equal(toolkit.decimalToString("72;105,"), "Hi");
+        for (const text of ["0x48", "1e2", "-5", ","]) {
+            assert.throws(() => toolkit.decimalToBytes(text), /invalid values/, text);
+        }
+    });
+    it("reads URL-safe Base64", () => {
+        assert.equal(convrtrs.base64ToString("8J-YgA"), "😀");
+        assert.deepEqual([...convrtrs.base64ToBytes("-_8=")], [0xFB, 0xFF]);
+    });
+});
+
 describe("morsenary", () => {
     it("writes each bit as . (0) or - (1) by default", () => {
         assert.equal(convrtrs.stringToMorsenary("A"), ".-.....-");

@@ -66,6 +66,9 @@ if (resetButtons.length > 0) {
                 }
             });
 
+            // For pages that show something about the boxes, such as the line under each one in Convrtrs
+            document.dispatchEvent(new CustomEvent("convrtr:reset"));
+
             resetBtn.querySelector(".bi").classList.add("convrtr-spin");
             clearLocalStorage();
 

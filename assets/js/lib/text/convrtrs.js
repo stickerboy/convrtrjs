@@ -11,17 +11,22 @@ export function isValidBinaryLength(string) {
 }
 
 /**
- * Reads a binary string as bytes, 8 bits at a time, however they're spaced (spaces, none, new lines, commas).
+ * Reads a binary string as bytes, 8 bits at a time, however they're spaced: not at all, or with spaces, new lines,
+ * commas, semicolons, colons, hyphens, underscores, vertical bars or 0b prefixes.
  *
  * @param {string} string - The binary string to read.
  * @returns {Uint8Array} - The bytes.
- * @throws {Error} - If the number of bits isn't a multiple of 8.
+ * @throws {Error} - If there's anything else in it, or the number of bits isn't a multiple of 8.
  */
 export function binaryToBytes(string) {
-    if (!isValidBinaryLength(string)) {
+    const bits = string.replace(/0b|[\s,;:_|-]+/gi, "");
+    if (/[^01]/.test(bits) || (bits === "" && string.trim() !== "")) {
+        throw new Error("Binary contains invalid characters: use 0 and 1 only, with or without spaces or commas");
+    }
+    if (!isValidBinaryLength(bits)) {
         throw new Error("Not a valid Binary string, length is not divisible by 8");
     }
-    return Uint8Array.from(string.replace(/[^01]/g, "").match(/.{8}/g) ?? [], (byte) => parseInt(byte, 2));
+    return Uint8Array.from(bits.match(/.{8}/g) ?? [], (byte) => parseInt(byte, 2));
 }
 
 /**
@@ -41,7 +46,7 @@ export function binaryToString(string) {
 }
 
 /**
- * Reads a Base64 string as bytes.
+ * Reads a Base64 string as bytes. The URL-safe kind, with - and _ in place of + and /, reads the same.
  *
  * @param {string} base64 - The Base64 encoded string.
  * @returns {Uint8Array} - The bytes.
@@ -50,7 +55,7 @@ export function binaryToString(string) {
 export function base64ToBytes(base64) {
     let characters;
     try {
-        characters = atob(base64);
+        characters = atob(base64.replace(/-/g, "+").replace(/_/g, "/"));
     } catch {
         throw new Error("Not a valid Base64 string");
     }
@@ -72,23 +77,28 @@ export function base64ToString(base64) {
     return toolkit.bytesToString(base64ToBytes(base64));
 }
 
+// Shown for a Morse code or a character with no equivalent, so it isn't lost without a sign
+const UNKNOWN = "\uFFFD";
+
 /**
- * Converts Morse code to string
+ * Converts Morse code to string. Spaces and new lines separate letters and / separates words, with or without spaces
+ * around it. A code that isn't in Morse shows as the replacement character (U+FFFD).
  *
  * @param {string} string - The Morse code string to convert.
  * @returns {string} - The resulting plain text string.
- * @throws {Error} - If the input contains invalid Morse code characters.
+ * @throws {Error} - If the input has anything other than dots, dashes, / and spaces (or the replacement character).
  */
 export function morseToString(string) {
-    if (!/^[\s./-]*$/.test(string)) {
-        throw new Error("Morse code contains invalid characters");
+    if (!/^[\s./\uFFFD-]*$/.test(string)) {
+        throw new Error("Morse code contains invalid characters: use dots, dashes, spaces and / only");
     }
 
     return string
-        .split(" / ")
-        .map(word => word
-            .split(" ")
-            .map(character => toolkit.morseTextDict[character])
+        .split("/")
+        .map((word) => word
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((code) => toolkit.morseTextDict[code] ?? UNKNOWN)
             .join("")
         )
         .join(" ")
@@ -96,11 +106,12 @@ export function morseToString(string) {
 }
 
 /**
- * Converts a string to Morse code
+ * Converts a string to Morse code. Spaces, tabs and new lines all become the gap between words, and a character with
+ * no Morse code shows as the replacement character (U+FFFD).
  *
  * @param {string} string - The input string to be converted.
  * @returns {string} - The Morse code representation of the input string.
- * 
+ *
  * @example
  * // Input: "hello world"
  * // Output: ".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
@@ -108,14 +119,24 @@ export function morseToString(string) {
 export function stringToMorse(string) {
     return string
         .toUpperCase()
-        .split(" ")
-        .map(word => word
-            .split("")
-            .map(character => toolkit.textMorseDict[character] || "")
+        .split(/\r\n|\s/)
+        .map((word) => toolkit.graphemes(word.normalize("NFC"))
+            .map((character) => toolkit.textMorseDict[character] ?? UNKNOWN)
             .join(" ")
         )
         .join(" / ")
+        .replace(/ {2,}/g, " ")
         .trim();
+}
+
+/**
+ * Counts the Morse codes or characters that had no equivalent, as morseToString and stringToMorse show them.
+ *
+ * @param {string} result - What either of them gave.
+ * @returns {number} - How many there are.
+ */
+export function countUnknownMorse(result) {
+    return result.split(UNKNOWN).length - 1;
 }
 
 /**
@@ -177,16 +198,15 @@ export function morsenaryToString(string, morsenarySetting = "default") {
  * @param {string} string - The Morsenary code to be read.
  * @param {string} [morsenarySetting="default"] - "default" maps . to 0 and - to 1; any other value ("flipped") swaps them.
  * @returns {Uint8Array} - The bytes.
- * @throws {Error} - If the input contains invalid characters, or isn't a whole number of bytes.
+ * @throws {Error} - If the input contains invalid characters, no dots or dashes, or isn't a whole number of bytes.
  */
 export function morsenaryToBytes(string, morsenarySetting = "default") {
-    if (!/^[\s./-]*$/.test(string)) {
-        throw new Error("Morsenary contains invalid characters");
+    if (!/^[\s./-]*$/.test(string) || (string.trim() !== "" && !/[.-]/.test(string))) {
+        throw new Error("Morsenary contains invalid characters: use dots and dashes only, with or without spaces");
     }
 
-
     // Replace Morsenary code with binary representation
-    const binaryString = string.replace(/[.-]/g, match => {
+    const binaryString = string.replace(/[\s/]/g, "").replace(/[.-]/g, match => {
         if (morsenarySetting === "default") {
             return match === "." ? "0" : "1";
         } else {

@@ -9,7 +9,7 @@ export const morseTextDict = {
     "--.-": "Q", ".-.": "R", "...": "S", "-": "T", "..-": "U", "...-": "V", ".--": "W", "-..-": "X", "-.--": "Y", 
     "--..": "Z", "-.-.--": "!", ".-.-.-": ".", "--..--": ",", "-..-.": "/", "..--..": "?", "-.--.-": ")", "-.--.": "(", 
     ".-...": "&", "---...": ":", "-.-.-.": ";", "-...-": "=", ".-.-.": "+", "-....-": "-", "..--.-": "_", "...-..-": "$", 
-    ".--.-.": "@"
+    ".--.-.": "@", ".----.": "'", ".-..-.": "\"", "..-..": "É"
 };
 export const textMorseDict = Object.fromEntries(Object.entries(morseTextDict).map(([k, v]) => [v, k]));
 
@@ -447,19 +447,20 @@ export function string2Dec(string) {
 /**
  * Decimal to bytes. Numbers up to 255 are the bytes themselves; if any number is larger, they're all read as Unicode
  * code points instead (e.g. "8364" is €), and the bytes are that text as UTF-8.
- * @param {string} string - The input string containing space-separated decimal values.
+ * @param {string} string - The input string containing decimal values, separated by spaces, commas, semicolons or new lines.
  * @returns {Uint8Array} - The bytes.
  * @throws {Error} - If a value isn't a whole number, or is beyond the Unicode range.
  */
 export function decimalToBytes(string) {
-    const trimmed = string.trim();
-    if (trimmed === "") {
+    if (string.trim() === "") {
         return new Uint8Array();
     }
 
-    const numbers = trimmed.split(/\s+/).map(Number);
-    if (numbers.some((n) => !Number.isInteger(n) || n < 0 || n > 0x10FFFF)) {
-        throw new Error("Decimal contains invalid values, only whole numbers separated by spaces are supported");
+    const values = string.split(/[\s,;]+/).filter(Boolean);
+    const numbers = values.map(Number);
+    // Digits only, as Number would also read 0x48 and 1e2
+    if (values.length === 0 || values.some((value) => !/^\d+$/.test(value)) || numbers.some((n) => n > 0x10FFFF)) {
+        throw new Error("Decimal contains invalid values: use whole numbers, separated by spaces, commas or semicolons");
     }
     return numbers.every((n) => n <= 255)
         ? Uint8Array.from(numbers)
