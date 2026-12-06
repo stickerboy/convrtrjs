@@ -53,6 +53,13 @@ summary: >-
                         <option value="flipped">- = 0</option>
                     </select>
                     {% endif %}
+                    {%- if tool.page %}
+                    {#- The format's own page, which says more about it, opened in a new tab with the box's text (ui/format-link.js) #}
+                    <a class="convrtr-head__page" href="/convrtrs/{{ tool.id }}/" target="_blank" rel="noopener" data-format-link="{{ tool.id }}"
+                        aria-label="Open {{ tool.cardLabel }} in its own page, in a new tab" title="Open in its own page">
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    {%- else %}
                     <button type="button" class="convrtr-head__info" popovertarget="{{ filename }}-{{ tool.id }}-info"
                         aria-label="About {{ tool.cardLabel }}" title="About {{ tool.cardLabel }}">
                         <i class="bi bi-info-circle" aria-hidden="true"></i>
@@ -61,6 +68,7 @@ summary: >-
                         <strong>{{ tool.cardLabel }}</strong>
                         <p>{{ tool.popoverContent }}</p>
                     </div>
+                    {%- endif %}
                 </div>
                 <textarea placeholder="{{ tool.placeholder }}" rows="5" id="form-{{ tool.id }}" class="form-control flex-grow-1 data-to-copy active" autocomplete="off"
                     aria-describedby="{{ filename }}-{{ tool.id }}-hint {{ filename }}-{{ tool.id }}-status"></textarea>

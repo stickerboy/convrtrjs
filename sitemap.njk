@@ -26,6 +26,11 @@ sidebarPanel: closed
                             {% for navChild in sortedItems %}
                             <a href="../{% if navChild.id != 'convrtrs'%}{{ navItem.id }}/{% endif %}{{ navChild.id }}" 
                             class="list-group-item list-group-item-action py-3">{{ navChild.label }}</a>
+                            {#- Pages under it, such as Convrtrs' format pages, indented #}
+                            {%- for sub in navChild.children %}
+                            <a href="/{% if navChild.id != 'convrtrs'%}{{ navItem.id }}/{% endif %}{{ navChild.id }}/{{ sub.id }}/"
+                            class="list-group-item list-group-item-action py-3 ps-5">{{ sub.label }}</a>
+                            {%- endfor %}
                             {% endfor %}
                         </div>
                     </div>

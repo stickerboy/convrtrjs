@@ -6,10 +6,12 @@
     whether the panel is open, for pages that close it themselves. pagePanel is a page's own panel content, such as the
     search page's filters: it's shown in place of a category, and closing a category returns to it. Its title needs
     the id "<idPrefix>-page-title". idPrefix keeps ids unique when the sidebar is rendered more than once, as the UI
-    kit does.
+    kit does. A page with children of its own (Convrtrs and its format pages) lists them under it, in a shaded group.
 #}
 {% macro categoryUrl(link) %}{{ "/" if link.id == "text" else "/" ~ link.id ~ "/" }}{% endmacro %}
 {% macro pageUrl(link, child) %}{{ "/convrtrs/" if child.id == "convrtrs" else "/" ~ link.id ~ "/" ~ child.id ~ "/" }}{% endmacro %}
+{#- A page under another page, such as /convrtrs/binary/ #}
+{% macro subPageUrl(link, child, sub) %}{{ pageUrl(link, child) ~ sub.id ~ "/" }}{% endmacro %}
 
 {% macro sidebar(nav, currentUrl, idPrefix = "sidebar", expanded = null, remember = true, pagePanel = "") %}
 {%- set shown = nav | where("excludeFromSidebar", false) -%}
@@ -20,7 +22,8 @@
     {%- for link in categories -%}
         {%- set url = ("" ~ categoryUrl(link)) -%}
         {%- if currentUrl == url or (url != "/" and currentUrl.startsWith(url)) %}{{ link.id }}
-        {%- else %}{% for child in link.children %}{% if ("" ~ pageUrl(link, child)) == currentUrl %}{{ link.id }}{% endif %}{% endfor %}
+        {%- else %}{% for child in link.children %}{% if ("" ~ pageUrl(link, child)) == currentUrl %}{{ link.id }}{% endif %}
+            {%- for sub in child.children %}{% if ("" ~ subPageUrl(link, child, sub)) == currentUrl %}{{ link.id }}{% endif %}{% endfor %}{% endfor %}
         {%- endif -%}
     {%- endfor -%}
 {%- endset -%}
@@ -64,7 +67,16 @@
             <ul class="sidebar-panel__list">
                 {%- for child in link.children | sort(false, true, "id") %}
                 {%- set url = ("" ~ pageUrl(link, child)) %}
-                <li><a class="sidebar-panel__link" href="{{ url }}"{% if url == currentUrl %} aria-current="page"{% endif %}>{{ child.label }}</a></li>
+                <li><a class="sidebar-panel__link" href="{{ url }}"{% if url == currentUrl %} aria-current="page"{% endif %}>{{ child.label }}</a>
+                    {%- if child.children %}
+                    <ul class="sidebar-panel__sublist" aria-label="{{ child.label }} pages">
+                        {%- for sub in child.children %}
+                        {%- set subUrl = ("" ~ subPageUrl(link, child, sub)) %}
+                        <li><a class="sidebar-panel__link" href="{{ subUrl }}"{% if subUrl == currentUrl %} aria-current="page"{% endif %}>{{ sub.label }}</a></li>
+                        {%- endfor %}
+                    </ul>
+                    {%- endif %}
+                </li>
                 {%- endfor %}
             </ul>
         </div>

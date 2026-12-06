@@ -21,6 +21,21 @@
     }
 }
 
+// Convrtrs: how many characters a decoder ignored, under the box it read, with a link to the format's own page
+.convrtr-ignored {
+    margin: 0.375rem 0 0;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--bs-border-radius);
+    background: var(--bs-warning-bg-subtle);
+    color: var(--bs-warning-text-emphasis);
+    font-size: 0.8125rem;
+
+    a {
+        color: inherit;
+        font-weight: 600;
+    }
+}
+
 // The Convrtrs cards: as many columns as fit cards at least about 17rem wide, up to three, and four on very wide screens
 .convrtr-cards {
     container: convrtr-cards / inline-size;
@@ -102,7 +117,9 @@
         background-position: right 0.625rem center;
     }
 
-    &__info {
+    // The info button, or the link to the format's own page
+    &__info,
+    &__page {
         @extend %quiet-control;
         display: grid;
         flex-shrink: 0;

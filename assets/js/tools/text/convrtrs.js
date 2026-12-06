@@ -1,6 +1,8 @@
 import * as toolkit from '../../lib/toolkit.js';
 import { readToolInput } from '../../ui/tool.js';
 import { showToast } from '../../ui/toast.js';
+import { ignoredSummary } from '../../ui/ignored.js';
+import { bindFormatLink } from '../../ui/format-link.js';
 import { getLocalStorageItem, saveLocalStorage } from '../../ui/storage.js';
 import * as home from '../../lib/text/convrtrs.js';
 
@@ -11,10 +13,10 @@ const morsenarySetting = document.getElementById("morsenarySetting");
 
 // Every format on the page: its box (form-<id>), button, and how to convert it. Formats that write bytes convert to and
 // from the bytes themselves, as bytes that aren't text (a file's, say) would change if they went through text. The rest
-// convert to and from plain text.
+// convert to and from plain text. A decoder can also give what it ignored, as {bytes, other}, which the box then counts.
 const formats = {
     text:      { button: "encode",       decode: (data) => data,                                   encode: (text) => text },
-    binary:    { button: "binaryDecode", decodeBytes: (data) => home.binaryToBytes(data),    encodeBytes: (bytes) => toolkit.bytesToBinary(bytes) },
+    binary:    { button: "binaryDecode", decodeBytes: (data) => home.readBinary(data),       encodeBytes: (bytes) => toolkit.bytesToBinary(bytes) },
     hex:       { button: "hexDecode",    decodeBytes: (data) => toolkit.hexToBytes(data),    encodeBytes: (bytes) => toolkit.bytesToHex(bytes, hexDelimiter()) },
     base64:    { button: "b64Decode",    decodeBytes: (data) => home.base64ToBytes(data),    encodeBytes: (bytes) => toolkit.bytesToBase64(bytes) },
     decimal:   { button: "decDecode",    decodeBytes: (data) => toolkit.decimalToBytes(data), encodeBytes: (bytes) => toolkit.bytesToDecimal(bytes) },
@@ -58,6 +60,40 @@ const entered = new Set();
 function unknownMorse(result, noun) {
     const count = home.countUnknownMorse(result);
     return count ? `. ${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"} not in Morse, shown as �` : "";
+}
+
+// Formats with their own page (/convrtrs/<id>/), which their card's icon opens with the box's text
+const formatLinks = [...document.querySelectorAll("[data-format-link]")];
+formatLinks.forEach((link) => bindFormatLink(link, link.dataset.formatLink, () => box(link.dataset.formatLink).value));
+
+/**
+ * Removes the line saying what a decoder ignored from every box.
+ *
+ * @returns {void}
+ */
+function clearOther() {
+    document.querySelectorAll(".convrtr-ignored").forEach((line) => line.remove());
+}
+
+/**
+ * Says under the box that was read how many characters its decoder ignored, with a link to the format's own page,
+ * which lists them. The page opens with the box's text in a new tab, so the boxes here stay as they are.
+ *
+ * @param {string} id - The box that was read.
+ * @param {string} format - The format that read it, such as "binary".
+ * @param {string[]} other - Each item ignored, in order.
+ * @returns {void}
+ */
+function showOther(id, format, other) {
+    const line = document.createElement("p");
+    line.className = "convrtr-ignored";
+    const link = document.createElement("a");
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = `Open in ${label(format)}`;
+    bindFormatLink(link, format, () => box(id).value);
+    line.append(`${ignoredSummary(other)} · `, link, " to see them");
+    box(id).closest(".card").querySelector(".convrtr-status").after(line);
 }
 
 /**
@@ -111,11 +147,15 @@ function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
         input = values.text;
     }
 
+    clearOther();
     let text;
     let bytes;
+    let other = [];
     try {
         if (formats[source].decodeBytes) {
-            bytes = Uint8Array.from(formats[source].decodeBytes(input));
+            const decoded = formats[source].decodeBytes(input);
+            other = decoded.other ?? [];
+            bytes = Uint8Array.from(decoded.bytes ?? decoded);
             text = toolkit.bytesToString(bytes);
         } else {
             text = formats[source].decode(input);
@@ -144,7 +184,10 @@ function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
         setStatus("text", `From ${label(source)}. Not valid text, so one character per byte`);
     }
     setStatus(source, (chained ? "Source, read from the Text box" : sourceStatus) + (source === "morse" ? unknownMorse(text, "code") : ""));
-    announce(`${Object.keys(formats).length - 1} formats updated from ${label(source)}`);
+    if (other.length > 0) {
+        showOther(chained ? "text" : source, source, other);
+    }
+    announce(`${Object.keys(formats).length - 1} formats updated from ${label(source)}${other.length ? `, ignoring ${other.length.toLocaleString()} other characters` : ""}`);
 }
 
 for (const [id, format] of Object.entries(formats)) {
@@ -155,6 +198,7 @@ for (const [id, format] of Object.entries(formats)) {
     box(id).addEventListener("input", () => {
         entered.add(id);
         setStatus(id);
+        box(id).closest(".card").querySelector(".convrtr-ignored")?.remove();
         if (live.checked) {
             clearTimeout(timer);
             timer = setTimeout(() => convertFrom(id, { typed: true }), 150);
@@ -196,6 +240,7 @@ morsenarySetting.addEventListener("change", () => {
 // The navbar's Reset empties the boxes
 document.addEventListener("convrtr:reset", () => {
     entered.clear();
+    clearOther();
     Object.keys(formats).forEach((id) => setStatus(id));
 });
 

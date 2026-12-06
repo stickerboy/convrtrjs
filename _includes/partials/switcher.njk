@@ -2,7 +2,7 @@
     The quick switcher (assets/js/site/switcher.js): a dialog that jumps to any tool or site page by name, and searches
     the text of every page with Pagefind. The template lists everything it can jump to; the script builds the results.
 #}
-{%- from "macros/sidebar.njk" import categoryUrl, pageUrl %}
+{%- from "macros/sidebar.njk" import categoryUrl, pageUrl, subPageUrl %}
 {%- set shown = nav | where("excludeFromSidebar", false) -%}
 <dialog class="switcher" id="switcher" aria-label="Search" data-pagefind="/pagefind/pagefind.js">
     <div class="switcher__field">
@@ -24,6 +24,9 @@
         <a href="{{ categoryUrl(link) }}" data-group="{{ link.label }}" data-short="{{ link.shortLabel }}" data-icon="{{ link.icon }}" data-landing>{{ link.label }}</a>
         {%- for child in link.children | sort(false, true, "id") %}
         <a href="{{ pageUrl(link, child) }}" data-group="{{ link.label }}" data-short="{{ link.shortLabel }}" data-icon="{{ link.icon }}"{% if child.aliases %} data-aliases="{{ child.aliases | join('|') }}"{% endif %}>{{ child.label }}</a>
+        {%- for sub in child.children %}
+        <a href="{{ subPageUrl(link, child, sub) }}" data-group="{{ link.label }}" data-short="{{ link.shortLabel }}" data-icon="{{ link.icon }}"{% if sub.aliases %} data-aliases="{{ sub.aliases | join('|') }}"{% endif %}>{{ child.label }}: {{ sub.label }}</a>
+        {%- endfor %}
         {%- endfor %}
         {%- else %}
         <a href="{{ '/' ~ link.id ~ '/' }}" data-group="Site" data-short="Site" data-icon="{{ link.icon }}">{{ link.label }}</a>

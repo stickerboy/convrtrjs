@@ -179,12 +179,33 @@ describe("what Convrtrs accepts", () => {
         assert.equal(convrtrs.stringToMorse("e\u0301"), "..-..");
         assert.equal(convrtrs.morseToString(convrtrs.stringToMorse("a  b")), "A  B");
     });
-    it("rejects text that isn't binary, and reads 0b prefixes", () => {
-        for (const text of ["hello", "01001000 hello", "2", ", ,"]) {
-            assert.throws(() => convrtrs.binaryToBytes(text), /invalid characters/, text);
-        }
-        assert.equal(convrtrs.binaryToString("0b01001000, 0b01101001"), "Hi");
+    it("reads binary with other characters in it, and lists them in order", () => {
+        assert.deepEqual(convrtrs.readBinary("0b01001000, 0b01101001"), { bytes: Uint8Array.from([72, 105]), other: ["0b", ",", "0b"] });
+        assert.deepEqual(convrtrs.readBinary("0100s1000 01e101001").other, ["s", "e"]);
         assert.equal(convrtrs.binaryToString("0100_1000|0110-1001"), "Hi");
+        assert.deepEqual(convrtrs.readBinary("01001000\n 01101001").other, []);
+        assert.deepEqual(convrtrs.readBinary(""), { bytes: new Uint8Array(), other: [] });
+    });
+    it("reads 0b as a 0 and a b when that's what gives whole bytes", () => {
+        assert.deepEqual(convrtrs.readBinary("0b1001000"), { bytes: Uint8Array.from([72]), other: ["b"] });
+    });
+    it("reads and writes 7-bit, backwards and swapped binary", () => {
+        const hi = Uint8Array.from([72, 105]);
+        for (const options of [{ bits: 7 }, { backwards: true }, { swap: true }, { bits: 7, backwards: true, swap: true }, { spaces: false }]) {
+            assert.deepEqual(convrtrs.readBinary(convrtrs.writeBinary(hi, options), options).bytes, hi, JSON.stringify(options));
+        }
+        assert.equal(convrtrs.writeBinary(hi, { bits: 7 }), "1001000 1101001");
+        assert.equal(convrtrs.writeBinary([1], { backwards: true }), "10000000");
+        assert.equal(convrtrs.writeBinary([1], { swap: true, spaces: false }), "11111110");
+        assert.equal(convrtrs.writeBinary(hi), toolkit.bytesToBinary(hi));
+        assert.throws(() => convrtrs.writeBinary([233], { bits: 7 }), /up to 127/);
+        assert.throws(() => convrtrs.readBinary("01001000", { bits: 7 }), /divisible by 7/);
+    });
+    it("rejects text with no binary in it", () => {
+        for (const text of ["hello", "2", ", ,"]) {
+            assert.throws(() => convrtrs.binaryToBytes(text), /no binary/, text);
+        }
+        assert.throws(() => convrtrs.binaryToBytes("0100100 x"), /7 bits/);
     });
     it("rejects Morsenary with no dots or dashes", () => {
         assert.throws(() => convrtrs.morsenaryToBytes("/"), /invalid characters/);

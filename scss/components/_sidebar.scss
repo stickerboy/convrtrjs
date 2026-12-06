@@ -210,6 +210,22 @@
         }
     }
 
+    // Pages under a page, such as Convrtrs' format pages: indented in a shaded group, so they read as part of it
+    &__sublist {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        padding: 0.25rem;
+        margin: 0.25rem 0 0.25rem 0.75rem;
+        list-style: none;
+        border-radius: var(--bs-border-radius-lg);
+        background-color: rgba(var(--bs-emphasis-color-rgb), 0.05);
+
+        .sidebar-panel__link {
+            font-size: 0.9375rem;
+        }
+    }
+
     // Headings within a page's own panel content, such as the search filters' groups
     &__heading {
         padding: 0 0.625rem;

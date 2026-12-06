@@ -11,27 +11,111 @@ export function isValidBinaryLength(string) {
 }
 
 /**
- * Reads a binary string as bytes, 8 bits at a time, however they're spaced: not at all, or with spaces, new lines,
- * commas, semicolons, colons, hyphens, underscores, vertical bars or 0b prefixes.
+ * Splits binary into its bits and everything else, apart from spaces and new lines, in the order they appear.
  *
- * @param {string} string - The binary string to read.
- * @returns {Uint8Array} - The bytes.
- * @throws {Error} - If there's anything else in it, or the number of bits isn't a multiple of 8.
+ * @param {string} string - The binary string.
+ * @param {RegExp} pattern - What one item is: a bit, a 0b prefix if they're read, or any other character.
+ * @returns {{bits: string, other: string[]}} - The bits, and the other items.
  */
-export function binaryToBytes(string) {
-    const bits = string.replace(/0b|[\s,;:_|-]+/gi, "");
-    if (/[^01]/.test(bits) || (bits === "" && string.trim() !== "")) {
-        throw new Error("Binary contains invalid characters: use 0 and 1 only, with or without spaces or commas");
+function splitBinary(string, pattern) {
+    let bits = "";
+    const other = [];
+    for (const [item] of string.matchAll(pattern)) {
+        if (item === "0" || item === "1") {
+            bits += item;
+        } else if (item.trim() !== "") {
+            other.push(item);
+        }
     }
-    if (!isValidBinaryLength(bits)) {
-        throw new Error("Not a valid Binary string, length is not divisible by 8");
-    }
-    return Uint8Array.from(bits.match(/.{8}/g) ?? [], (byte) => parseInt(byte, 2));
+    return { bits, other };
 }
 
 /**
- * Converts a binary string to text. The bits are read 8 at a time, however they're spaced (spaces, none,
- * new lines, commas), and decoded as UTF-8, or one character per byte if they aren't valid UTF-8.
+ * Reverses each character's bits and swaps 0s and 1s, as the Binary page's settings say. Both undo themselves, so the
+ * same call reads and writes.
+ *
+ * @param {string} group - One character's bits.
+ * @param {{backwards?: boolean, swap?: boolean}} options - Whether to reverse the bits, and whether to swap 0 and 1.
+ * @returns {string} - The bits, changed.
+ */
+function adjustBits(group, { backwards = false, swap = false }) {
+    const ordered = backwards ? [...group].reverse().join("") : group;
+    return swap ? ordered.replace(/[01]/g, (bit) => (bit === "0" ? "1" : "0")) : ordered;
+}
+
+/**
+ * Reads binary as bytes, 8 bits at a time (or 7), ignoring everything else and listing what it ignored, apart from
+ * spaces and new lines: separators such as commas, 0b prefixes, or characters hidden in it on purpose. 0b at the start
+ * of a group is read as a prefix, unless only reading its 0 as a bit gives whole characters.
+ *
+ * @param {string} string - The binary string to read.
+ * @param {{bits?: number, backwards?: boolean, swap?: boolean}} [options] - Bits per character (8, or 7 for the
+ *   original ASCII), whether each character's bits are written backwards, and whether 0 and 1 are swapped.
+ * @returns {{bytes: Uint8Array, other: string[]}} - The bytes, and each item ignored, in order (a 0b prefix is one).
+ * @throws {Error} - If there's text but no 0s or 1s, or the number of bits isn't a multiple of the bits per character.
+ *
+ * @example
+ * // Input: "0b01001000, 0b01101001"
+ * // Output: { bytes: [72, 105], other: ["0b", ",", "0b"] }
+ */
+export function readBinary(string, { bits: size = 8, backwards = false, swap = false } = {}) {
+    const whole = (split) => split.bits.length % size === 0;
+    let split = splitBinary(string, /(?<![0-9a-z])0b(?=[01])|[\s\S]/giu);
+    if (!whole(split)) {
+        const plain = splitBinary(string, /[\s\S]/gu);
+        split = whole(plain) ? plain : split;
+    }
+    if (split.bits === "" && split.other.length > 0) {
+        throw new Error("There's no binary here: use 0 and 1");
+    }
+    if (!whole(split)) {
+        throw new Error(`Not a valid Binary string, ${split.bits.length} bits isn't divisible by ${size}`);
+    }
+    const groups = split.bits.match(new RegExp(`.{${size}}`, "g")) ?? [];
+    return {
+        bytes: Uint8Array.from(groups, (group) => parseInt(adjustBits(group, { backwards, swap }), 2)),
+        other: split.other,
+    };
+}
+
+/**
+ * Writes bytes as binary, with the Binary page's settings.
+ *
+ * @param {Iterable<number>} bytes - The byte values, 0 to 255.
+ * @param {{bits?: number, backwards?: boolean, swap?: boolean, spaces?: boolean}} [options] - Bits per character (8, or
+ *   7 for the original ASCII), whether each character's bits are written backwards, whether 0 and 1 are swapped, and
+ *   whether characters are separated by spaces.
+ * @returns {string} - The binary.
+ * @throws {Error} - With 7 bits, if a byte is over 127, as 7 bits can't hold it.
+ *
+ * @example
+ * // Input: [72, 105], { bits: 7 }
+ * // Output: "1001000 1101001"
+ */
+export function writeBinary(bytes, { bits: size = 8, backwards = false, swap = false, spaces = true } = {}) {
+    const values = Array.from(bytes);
+    if (size === 7 && values.some((byte) => byte > 127)) {
+        throw new Error("7 bits only holds characters up to 127, such as plain English letters: use 8 bits for this text");
+    }
+    return values
+        .map((byte) => adjustBits(byte.toString(2).padStart(size, "0"), { backwards, swap }))
+        .join(spaces ? " " : "");
+}
+
+/**
+ * Reads binary as bytes, as readBinary does, without the list of what it ignored.
+ *
+ * @param {string} string - The binary string to read.
+ * @returns {Uint8Array} - The bytes.
+ * @throws {Error} - If there's text but no 0s or 1s, or the number of bits isn't a multiple of 8.
+ */
+export function binaryToBytes(string) {
+    return readBinary(string).bytes;
+}
+
+/**
+ * Converts a binary string to text. The bits are read 8 at a time, ignoring anything else (see readBinary), and
+ * decoded as UTF-8, or one character per byte if they aren't valid UTF-8.
  *
  * @param {string} string - The binary string to convert.
  * @returns {string} - The resulting text.

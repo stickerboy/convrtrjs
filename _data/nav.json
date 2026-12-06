@@ -7,7 +7,13 @@
         "description": "Convrtr is a simple JavaScript based tool to quickly convert text between different formats and to help create or solve data driven puzzles and ciphers.",
         "children": [{
                 "id": "convrtrs",
-                "label": "Convrtrs"
+                "label": "Convrtrs",
+                "children": [{
+                        "id": "binary",
+                        "label": "Binary",
+                        "aliases": ["Binary decoder", "Binary encoder", "7-bit binary"]
+                    }
+                ]
             }, {
                 "id": "tools",
                 "label": "Text tools"
