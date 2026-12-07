@@ -9,7 +9,7 @@ summary: >-
 {% from "macros/delimiter.njk" import delimiter %}
 {% set filename = page.fileSlug %}
 {% set intro %}
-    <p>The info button at the top right of each box describes its format and links to more information. You can also copy any box, or download it as a text file. Turn on Live typing to convert as you type, without pressing a button.</p>
+    <p>Binary, Hexadecimal, Base64, Decimal, Morse and Morsenary each have their own page too, with more about the format and settings there's no room for here, such as 7-bit binary or Morse written as dit and dah. The button at the top right of their box opens it in a new tab, with the box's text. You can also copy any box, or download it as a text file. Turn on Live typing to convert as you type, without pressing a button.</p>
     <p>With Chain decoders on, each Decode button sends its result to the Text box. This is useful when text has been through several encoding steps, such as <code class="tool-example">Text</code> &srarr; <code class="tool-example">Binary</code> &srarr; <code class="tool-example">Base64</code> &srarr; <code class="tool-example">Reverse</code> &srarr; <code class="tool-example">Hexadecimal</code>, so you can quickly decode your puzzle a step at a time, without copying and pasting between boxes.</p>
 {% endset %}
 {% call toolSection(intro) %}
@@ -35,8 +35,8 @@ summary: >-
             buttons level across the row #}
         <div class="card shadow-sm h-100" id="{{ filename }}-{{ tool.id }}">
             <div class="card-body d-flex flex-column">
-                {#- The format's name and a one-line hint, then any setting and the info button, each at least 44px square.
-                    Info opens in a popover (components/_info-popover.scss) that stays open until it's dismissed. #}
+                {#- The format's name and a one-line hint, then any setting and the link to the format's own page, each at
+                    least 44px square #}
                 <div class="convrtr-head">
                     <div class="convrtr-head__titles">
                         <label class="card-label" for="form-{{ tool.id }}">{{ tool.cardLabel }}</label>
@@ -59,15 +59,6 @@ summary: >-
                         aria-label="Open {{ tool.cardLabel }} in its own page, in a new tab" title="Open in its own page">
                         <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                     </a>
-                    {%- else %}
-                    <button type="button" class="convrtr-head__info" popovertarget="{{ filename }}-{{ tool.id }}-info"
-                        aria-label="About {{ tool.cardLabel }}" title="About {{ tool.cardLabel }}">
-                        <i class="bi bi-info-circle" aria-hidden="true"></i>
-                    </button>
-                    <div class="info-popover" id="{{ filename }}-{{ tool.id }}-info" popover role="note">
-                        <strong>{{ tool.cardLabel }}</strong>
-                        <p>{{ tool.popoverContent }}</p>
-                    </div>
                     {%- endif %}
                 </div>
                 <textarea placeholder="{{ tool.placeholder }}" rows="5" id="form-{{ tool.id }}" class="form-control flex-grow-1 data-to-copy active" autocomplete="off"

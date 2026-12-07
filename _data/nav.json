@@ -12,6 +12,26 @@
                         "id": "binary",
                         "label": "Binary",
                         "aliases": ["Binary decoder", "Binary encoder", "7-bit binary"]
+                    }, {
+                        "id": "hex",
+                        "label": "Hexadecimal",
+                        "aliases": ["Hex decoder", "Hex encoder"]
+                    }, {
+                        "id": "base64",
+                        "label": "Base64",
+                        "aliases": ["Base64 decoder", "Base64 encoder", "URL-safe Base64"]
+                    }, {
+                        "id": "decimal",
+                        "label": "Decimal",
+                        "aliases": ["Decimal decoder", "ASCII codes", "Code points"]
+                    }, {
+                        "id": "morse",
+                        "label": "Morse",
+                        "aliases": ["Morse code", "Morse decoder"]
+                    }, {
+                        "id": "morsenary",
+                        "label": "Morsenary",
+                        "aliases": ["Binary Morse"]
                     }
                 ]
             }, {

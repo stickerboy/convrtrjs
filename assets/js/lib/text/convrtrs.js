@@ -161,23 +161,132 @@ export function base64ToString(base64) {
     return toolkit.bytesToString(base64ToBytes(base64));
 }
 
+/**
+ * Writes bytes as Base64, with the Base64 page's settings.
+ *
+ * @param {Uint8Array|number[]} bytes - The byte values, 0 to 255.
+ * @param {{urlSafe?: boolean, padding?: boolean, lineLength?: number}} [options] - Whether to use - and _ in place of +
+ *   and / (the URL-safe alphabet), whether to pad the end with =, and how long each line is (0 for one line; email uses
+ *   76).
+ * @returns {string} - The Base64.
+ *
+ * @example
+ * // Input: [251, 255], { urlSafe: true, padding: false }
+ * // Output: "-_8"
+ */
+export function writeBase64(bytes, { urlSafe = false, padding = true, lineLength = 0 } = {}) {
+    let base64 = toolkit.bytesToBase64(Uint8Array.from(bytes));
+    if (urlSafe) {
+        base64 = base64.replace(/\+/g, "-").replace(/\//g, "_");
+    }
+    if (!padding) {
+        base64 = base64.replace(/=+$/, "");
+    }
+    return lineLength > 0 ? (base64.match(new RegExp(`.{1,${lineLength}}`, "g")) ?? []).join("\n") : base64;
+}
+
+/**
+ * Writes bytes as hex, with the Hexadecimal page's settings.
+ *
+ * @param {Iterable<number>} bytes - The byte values, 0 to 255.
+ * @param {{delimiter?: string, upper?: boolean}} [options] - What goes between bytes (as toolkit.joinHex takes it, so
+ *   0x and \\x go before each), and whether the letters are upper case.
+ * @returns {string} - The hex, such as "48 6F" or "0x48, 0x6f".
+ */
+export function writeHex(bytes, { delimiter = " ", upper = false } = {}) {
+    const pairs = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"));
+    return toolkit.joinHex(upper ? pairs.map((pair) => pair.toUpperCase()) : pairs, delimiter);
+}
+
+/**
+ * Writes bytes as decimal, with the Decimal page's settings.
+ *
+ * @param {Uint8Array|number[]} bytes - The byte values, 0 to 255.
+ * @param {{as?: "bytes"|"code", separator?: string, pad?: boolean}} [options] - A number for each byte, or for each
+ *   character's Unicode code point (of the bytes read as text); what goes between the numbers; and whether each is
+ *   written with at least 3 digits (072).
+ * @returns {string} - The numbers.
+ *
+ * @example
+ * // Input: [72, 105], { separator: ", ", pad: true }
+ * // Output: "072, 105"
+ */
+export function writeDecimal(bytes, { as = "bytes", separator = " ", pad = false } = {}) {
+    const numbers = as === "code"
+        ? Array.from(toolkit.bytesToString(Uint8Array.from(bytes)), (character) => character.codePointAt(0))
+        : Array.from(bytes);
+    return numbers.map((number) => (pad ? String(number).padStart(3, "0") : String(number))).join(separator);
+}
+
 // Shown for a Morse code or a character with no equivalent, so it isn't lost without a sign
 const UNKNOWN = "\uFFFD";
+
+/**
+ * Checks the symbols a puzzle uses in place of dots and dashes, such as "dit" and "dah".
+ *
+ * @param {{dot?: string, dash?: string}} symbols - The symbols.
+ * @returns {{dot: string, dash: string}} - The symbols, with . and - for any not given.
+ * @throws {Error} - If they're the same, or have spaces or / in them, which separate letters and words.
+ */
+function morseSymbols({ dot = ".", dash = "-" }) {
+    const marks = { dot: dot === "" ? "." : dot, dash: dash === "" ? "-" : dash };
+    if (marks.dot === marks.dash) {
+        throw new Error("The dot and dash need different symbols");
+    }
+    if (/[\s/]/.test(marks.dot + marks.dash)) {
+        throw new Error("The dot and dash symbols can't have spaces or / in them, as those separate letters and words");
+    }
+    return marks;
+}
+
+/**
+ * Turns a puzzle's own dot and dash symbols into . and -, the longest first, so "dah" isn't read as "d" and "ah".
+ *
+ * @param {string} string - The Morse, in the puzzle's symbols.
+ * @param {{dot: string, dash: string}} marks - The symbols.
+ * @returns {string} - The Morse, in dots and dashes.
+ */
+function fromSymbols(string, { dot, dash }) {
+    if (dot === "." && dash === "-") {
+        return string;
+    }
+    const escape = (symbol) => symbol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp([dot, dash].sort((a, b) => b.length - a.length).map(escape).join("|"), "g");
+    return string.replace(pattern, (symbol) => (symbol === dot ? "." : "-"));
+}
+
+/**
+ * Writes dots and dashes as a puzzle's own symbols.
+ *
+ * @param {string} morse - The Morse, in dots and dashes.
+ * @param {{dot: string, dash: string}} marks - The symbols.
+ * @returns {string} - The Morse, in the symbols.
+ */
+const toSymbols = (morse, { dot, dash }) => morse.replace(/[.-]/g, (mark) => (mark === "." ? dot : dash));
 
 /**
  * Converts Morse code to string. Spaces and new lines separate letters and / separates words, with or without spaces
  * around it. A code that isn't in Morse shows as the replacement character (U+FFFD).
  *
  * @param {string} string - The Morse code string to convert.
+ * @param {{dot?: string, dash?: string, wordGap?: "slash"|"spaces"}} [options] - Symbols used in place of . and -,
+ *   such as "dit" and "dah", and whether words are also separated by two or more spaces (written as seven), as well as /.
  * @returns {string} - The resulting plain text string.
  * @throws {Error} - If the input has anything other than dots, dashes, / and spaces (or the replacement character).
  */
-export function morseToString(string) {
-    if (!/^[\s./\uFFFD-]*$/.test(string)) {
-        throw new Error("Morse code contains invalid characters: use dots, dashes, spaces and / only");
+export function morseToString(string, { dot, dash, wordGap = "slash" } = {}) {
+    const marks = morseSymbols({ dot, dash });
+    let morse = fromSymbols(string, marks);
+    if (wordGap === "spaces") {
+        morse = morse.replace(/ {2,}/g, " / ");
+    }
+    if (!/^[\s./\uFFFD-]*$/.test(morse)) {
+        throw new Error(marks.dot === "."
+            ? "Morse code contains invalid characters: use dots, dashes, spaces and / only"
+            : `Morse code contains invalid characters: use ${marks.dot}, ${marks.dash}, spaces and / only`);
     }
 
-    return string
+    return morse
         .split("/")
         .map((word) => word
             .split(/\s+/)
@@ -194,14 +303,17 @@ export function morseToString(string) {
  * no Morse code shows as the replacement character (U+FFFD).
  *
  * @param {string} string - The input string to be converted.
+ * @param {{dot?: string, dash?: string, wordGap?: "slash"|"spaces"}} [options] - Symbols to write in place of . and -,
+ *   such as "dit" and "dah", and whether words are separated by / or by seven spaces.
  * @returns {string} - The Morse code representation of the input string.
  *
  * @example
  * // Input: "hello world"
  * // Output: ".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
  */
-export function stringToMorse(string) {
-    return string
+export function stringToMorse(string, { dot, dash, wordGap = "slash" } = {}) {
+    const marks = morseSymbols({ dot, dash });
+    const morse = string
         .toUpperCase()
         .split(/\r\n|\s/)
         .map((word) => toolkit.graphemes(word.normalize("NFC"))
@@ -211,6 +323,7 @@ export function stringToMorse(string) {
         .join(" / ")
         .replace(/ {2,}/g, " ")
         .trim();
+    return toSymbols(wordGap === "spaces" ? morse.replace(/ \/ /g, "       ") : morse, marks);
 }
 
 /**
@@ -245,18 +358,20 @@ export function stringToMorsenary(string, morsenarySetting = "default") {
  *
  * @param {Iterable<number>} bytes - The byte values, 0 to 255.
  * @param {string} [morsenarySetting="default"] - "default" maps . to 0 and - to 1; any other value ("flipped") swaps them.
+ * @param {{dot?: string, dash?: string}} [symbols] - Symbols to write in place of . and -.
  * @returns {string} - The Morsenary code.
  */
-export function bytesToMorsenary(bytes, morsenarySetting = "default") {
+export function bytesToMorsenary(bytes, morsenarySetting = "default", symbols = {}) {
+    const marks = morseSymbols(symbols);
     const binaryString = toolkit.bytesToBinary(bytes).replace(/ /g, "");
 
-    return binaryString.replace(/[01]/g, match => {
+    return toSymbols(binaryString.replace(/[01]/g, match => {
         if (morsenarySetting === "default") {
             return match === "1" ? "-" : ".";
         } else {
             return match === "1" ? "." : "-";
         }
-    });
+    }), marks);
 }
 
 /**
@@ -264,16 +379,17 @@ export function bytesToMorsenary(bytes, morsenarySetting = "default") {
  *
  * @param {string} string - The Morsenary code to be converted.
  * @param {string} [morsenarySetting="default"] - "default" maps . to 0 and - to 1; any other value ("flipped") swaps them.
+ * @param {{dot?: string, dash?: string}} [symbols] - Symbols used in place of . and -.
  * @returns {string} - The original plaintext string.
  *
  * @throws {Error} - If the input contains invalid characters.
  *
  * @example
- * // Input: "01001000 01000101 01001100 01001100 01001111 00101100 00100000 01010111 01001111 01010010 01001100 01000100" with default setting
- * // Output: "hello, world"
+ * // Input: ".-..-....--.-..-" with default setting
+ * // Output: "Hi"
  */
-export function morsenaryToString(string, morsenarySetting = "default") {
-    return toolkit.bytesToString(morsenaryToBytes(string, morsenarySetting));
+export function morsenaryToString(string, morsenarySetting = "default", symbols = {}) {
+    return toolkit.bytesToString(morsenaryToBytes(string, morsenarySetting, symbols));
 }
 
 /**
@@ -281,16 +397,21 @@ export function morsenaryToString(string, morsenarySetting = "default") {
  *
  * @param {string} string - The Morsenary code to be read.
  * @param {string} [morsenarySetting="default"] - "default" maps . to 0 and - to 1; any other value ("flipped") swaps them.
+ * @param {{dot?: string, dash?: string}} [symbols] - Symbols used in place of . and -.
  * @returns {Uint8Array} - The bytes.
  * @throws {Error} - If the input contains invalid characters, no dots or dashes, or isn't a whole number of bytes.
  */
-export function morsenaryToBytes(string, morsenarySetting = "default") {
-    if (!/^[\s./-]*$/.test(string) || (string.trim() !== "" && !/[.-]/.test(string))) {
-        throw new Error("Morsenary contains invalid characters: use dots and dashes only, with or without spaces");
+export function morsenaryToBytes(string, morsenarySetting = "default", symbols = {}) {
+    const marks = morseSymbols(symbols);
+    const morse = fromSymbols(string, marks);
+    if (!/^[\s./-]*$/.test(morse) || (morse.trim() !== "" && !/[.-]/.test(morse))) {
+        throw new Error(marks.dot === "."
+            ? "Morsenary contains invalid characters: use dots and dashes only, with or without spaces"
+            : `Morsenary contains invalid characters: use ${marks.dot} and ${marks.dash} only, with or without spaces`);
     }
 
     // Replace Morsenary code with binary representation
-    const binaryString = string.replace(/[\s/]/g, "").replace(/[.-]/g, match => {
+    const binaryString = morse.replace(/[\s/]/g, "").replace(/[.-]/g, match => {
         if (morsenarySetting === "default") {
             return match === "." ? "0" : "1";
         } else {

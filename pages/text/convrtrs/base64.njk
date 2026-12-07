@@ -1,0 +1,38 @@
+---
+title: Base64
+customPermalink: /convrtrs/base64/
+tags: tools
+summary: >-
+    Decodes and encodes Base64 on its own, with settings Convrtrs has no room for, so <code class="tool-example">SGk=</code> becomes <code class="tool-example">Hi</code>.
+---
+{% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% set filename = page.fileSlug %}
+{% set intro %}
+    <p>Base64 writes every 3 bytes as 4 characters from A-Z, a-z, 0-9, + and /, padded with = at the end. The URL-safe kind uses - and _ in place of + and /. Both are read, with or without padding, and line breaks are ignored.</p>
+    <p>Alphabet, Padding and Line breaks choose how Encode writes Base64, and how the Base64 tab shows it: email (MIME) breaks lines every 76 characters. Encode reads the input as text.</p>
+    <p>More on the <a href="https://en.wikipedia.org/wiki/Base64" class="text-convrtr">Base64</a> Wikipedia page.</p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Base64", placeholder = "Example: SGk=", tabs = ["Text", "Base64", "Binary", "Hex", "Decimal"], actions = [{ id: filename + "Decode", label: "Decode" }, { id: filename + "Encode", label: "Encode" }]) %}
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Alphabet">Alphabet</label>
+    <select class="form-select" id="{{ filename }}Alphabet" autocomplete="off">
+        <option value="standard" selected>Standard (+ and /)</option>
+        <option value="url">URL-safe (- and _)</option>
+    </select>
+</div>
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Lines">Line breaks</label>
+    <select class="form-select" id="{{ filename }}Lines" autocomplete="off">
+        <option value="0" selected>None</option>
+        <option value="76">Every 76 characters (email)</option>
+        <option value="64">Every 64 characters (PEM)</option>
+    </select>
+</div>
+<div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" role="switch" id="{{ filename }}Padding" checked>
+    <label class="form-check-label" for="{{ filename }}Padding">Padding (=) at the end</label>
+</div>
+{% endcall %}
+{% endcall %}

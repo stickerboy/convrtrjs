@@ -201,6 +201,33 @@ describe("what Convrtrs accepts", () => {
         assert.throws(() => convrtrs.writeBinary([233], { bits: 7 }), /up to 127/);
         assert.throws(() => convrtrs.readBinary("01001000", { bits: 7 }), /divisible by 7/);
     });
+    it("writes Base64, hex and decimal with the format pages' settings", () => {
+        assert.equal(convrtrs.writeBase64([251, 255], { urlSafe: true, padding: false }), "-_8");
+        assert.equal(convrtrs.writeBase64(new TextEncoder().encode("a".repeat(60)), { lineLength: 76 }).split("\n")[0].length, 76);
+        assert.equal(convrtrs.writeBase64([72, 105]), "SGk=");
+        assert.equal(convrtrs.writeHex([72, 111], { upper: true }), "48 6F");
+        assert.equal(convrtrs.writeHex([72, 111], { delimiter: "0x, ", upper: true }), "0x48, 0x6F");
+        assert.equal(convrtrs.writeDecimal([72, 105], { separator: ", ", pad: true }), "072, 105");
+        assert.equal(convrtrs.writeDecimal(new TextEncoder().encode("€1"), { as: "code" }), "8364 49");
+        assert.equal(toolkit.bytesToString(toolkit.decimalToBytes("72 105", "code")), "Hi");
+        assert.equal(toolkit.bytesToString(toolkit.decimalToBytes("233", "code")), "é");
+        assert.equal(toolkit.bytesToString(toolkit.decimalToBytes("233", "bytes")), "é");
+        assert.throws(() => toolkit.decimalToBytes("8364", "bytes"), /up to 255/);
+    });
+    it("reads and writes Morse and Morsenary in other symbols", () => {
+        const dit = { dot: "dit", dash: "dah" };
+        assert.equal(convrtrs.stringToMorse("SOS", dit), "ditditdit dahdahdah ditditdit");
+        assert.equal(convrtrs.morseToString("ditditdit dahdahdah ditditdit", dit), "SOS");
+        assert.equal(convrtrs.morseToString("dahd", { dot: "d", dash: "dah" }), "N");
+        assert.equal(convrtrs.morseToString(".-", { dot: "-", dash: "." }), "N");
+        assert.equal(convrtrs.stringToMorse("HI YOU", { wordGap: "spaces" }), ".... ..       -.-- --- ..-");
+        assert.equal(convrtrs.morseToString(".... ..   -.-- --- ..-", { wordGap: "spaces" }), "HI YOU");
+        assert.equal(convrtrs.morsenaryToString(convrtrs.bytesToMorsenary([65], "default", { dot: "x", dash: "o" }), "default", { dot: "x", dash: "o" }), "A");
+        assert.equal(convrtrs.bytesToMorsenary([65], "default", { dot: "x", dash: "o" }), "xoxxxxxo");
+        assert.throws(() => convrtrs.stringToMorse("A", { dot: "x", dash: "x" }), /different symbols/);
+        assert.throws(() => convrtrs.morseToString("A", { dot: "d t" }), /spaces or \//);
+        assert.throws(() => convrtrs.morseToString("dit q", dit), /use dit, dah/);
+    });
     it("rejects text with no binary in it", () => {
         for (const text of ["hello", "2", ", ,"]) {
             assert.throws(() => convrtrs.binaryToBytes(text), /no binary/, text);

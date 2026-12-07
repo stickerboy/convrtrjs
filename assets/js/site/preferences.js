@@ -55,6 +55,7 @@ const TOOL_DEFAULTS = [
     { key: "preserveSpaces", id: "toolsPreserveWhitespace", value: (input, saved) => (input.checked = saved === "on") },
     { key: "caesarShift", id: "caesarShift", event: "input", value: (input, saved) => (input.value = saved) },
     { key: "morsenaryDigits", id: "morsenarySetting", value: (select, saved) => (select.value = saved) },
+    { key: "morsenaryDigits", id: "morsenaryDigits", value: (select, saved) => (select.value = saved) },
 ];
 for (const { key, id, event = "change", value } of TOOL_DEFAULTS) {
     const saved = getLocalStorageItem(key);

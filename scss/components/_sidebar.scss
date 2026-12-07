@@ -219,10 +219,23 @@
         margin: 0.25rem 0 0.25rem 0.75rem;
         list-style: none;
         border-radius: var(--bs-border-radius-lg);
-        background-color: rgba(var(--bs-emphasis-color-rgb), 0.05);
+        background-color: var(--convrtr-surface-group);
 
         .sidebar-panel__link {
             font-size: 0.9375rem;
+
+            // The menu's usual hover tint is too close to the group's shade to see, so these take the selected tint
+            &:hover,
+            &:focus-visible {
+                background-color: var(--convrtr-accent-selected);
+            }
+
+            // The current page stands out of the group as a raised pill, in the brand colour, and stays so on hover
+            &[aria-current="page"],
+            &[aria-current="page"]:hover,
+            &[aria-current="page"]:focus-visible {
+                background-color: var(--convrtr-surface);
+            }
         }
     }
 

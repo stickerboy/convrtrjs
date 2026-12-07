@@ -7,6 +7,8 @@
     // Main content background, and the alternate background for every other section and the sidebar
     --convrtr-surface: #{$white};
     --convrtr-surface-alt: #{$gray-100};
+    // A group within the alternate background, such as the sidebar's list of a page's own pages
+    --convrtr-surface-group: #{$convrtr-group};
 
     // The brand colour on a surface (icons, outlines, rules), its tinted hover/active backgrounds and selected items
     --convrtr-accent: #{$convrtr};
@@ -19,6 +21,7 @@
 @include color-mode(dark, true) {
     --convrtr-surface: #{$dark-surface-raised};
     --convrtr-surface-alt: #{$dark-surface};
+    --convrtr-surface-group: #{$convrtr-group-dark};
 
     --convrtr-accent: #{$convrtr-200};
     --convrtr-accent-rgb: #{to-rgb($convrtr-200)};

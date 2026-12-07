@@ -117,8 +117,7 @@
         background-position: right 0.625rem center;
     }
 
-    // The info button, or the link to the format's own page
-    &__info,
+    // The link to the format's own page
     &__page {
         @extend %quiet-control;
         display: grid;

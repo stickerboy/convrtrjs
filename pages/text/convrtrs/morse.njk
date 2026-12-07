@@ -1,0 +1,34 @@
+---
+title: Morse
+customPermalink: /convrtrs/morse/
+tags: tools
+summary: >-
+    Decodes and encodes Morse code on its own, with settings Convrtrs has no room for, so <code class="tool-example">... --- ...</code> becomes <code class="tool-example">SOS</code>.
+---
+{% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% set filename = page.fileSlug %}
+{% set intro %}
+    <p>International Morse code. Spaces or new lines separate letters, and / separates words, with or without spaces around it. A code or character Morse doesn't have shows as &#xFFFD;, and the line under the result counts them.</p>
+    <p>Puzzles sometimes write dots and dashes as other symbols or words: set Dot to <code class="tool-example">dit</code> and Dash to <code class="tool-example">dah</code>, and <code class="tool-example">ditditdit dahdahdah ditditdit</code> is SOS. Between words chooses whether words are separated by / or by spaces, as Morse is often written; with spaces, two or more between letters start a new word. Encode reads the input as text.</p>
+    <p>More on the <a href="https://en.wikipedia.org/wiki/Morse_code" class="text-convrtr">Morse code</a> Wikipedia page.</p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Morse", placeholder = "Example: ... --- ...", tabs = ["Text", "Morse", "Binary", "Hex", "Base64", "Decimal"], actions = [{ id: filename + "Decode", label: "Decode" }, { id: filename + "Encode", label: "Encode" }]) %}
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Dot">Dot</label>
+    <input type="text" class="form-control" id="{{ filename }}Dot" value="." autocomplete="off" spellcheck="false">
+</div>
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Dash">Dash</label>
+    <input type="text" class="form-control" id="{{ filename }}Dash" value="-" autocomplete="off" spellcheck="false">
+</div>
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Gap">Between words</label>
+    <select class="form-select" id="{{ filename }}Gap" autocomplete="off">
+        <option value="slash" selected>/</option>
+        <option value="spaces">Spaces (7 when encoding)</option>
+    </select>
+</div>
+{% endcall %}
+{% endcall %}

@@ -20,6 +20,10 @@ $convrtr-selected-dark: #1f4a41;
 $dark-surface:        #2e3236;
 $dark-surface-raised: #3b4044;
 
+// Groups within the sidebar, such as Convrtrs' format pages: a shade darker than the sidebar (lighter in dark mode)
+$convrtr-group:      #eef1f3;
+$convrtr-group-dark: #343a40;
+
 // Light mode
 $primary:               $convrtr;
 $primary-text-emphasis: $convrtr-600;

@@ -66,6 +66,8 @@ export function bindFormatLink(link, format, text) {
     const update = () => {
         link.href = formatPageUrl(format, text());
     };
+    // It has an address from the start, so it acts as a link (a pointer, and reachable with Tab) before it's used
+    update();
     for (const type of ["pointerdown", "keydown", "contextmenu", "click"]) {
         link.addEventListener(type, update);
     }

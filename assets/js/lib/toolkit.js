@@ -446,12 +446,14 @@ export function string2Dec(string) {
 
 /**
  * Decimal to bytes. Numbers up to 255 are the bytes themselves; if any number is larger, they're all read as Unicode
- * code points instead (e.g. "8364" is €), and the bytes are that text as UTF-8.
+ * code points instead (e.g. "8364" is €), and the bytes are that text as UTF-8. readAs can choose either.
  * @param {string} string - The input string containing decimal values, separated by spaces, commas, semicolons or new lines.
+ * @param {"auto"|"bytes"|"code"} [readAs="auto"] - Read the numbers as bytes, as Unicode code points, or as bytes
+ *   unless one is over 255.
  * @returns {Uint8Array} - The bytes.
- * @throws {Error} - If a value isn't a whole number, or is beyond the Unicode range.
+ * @throws {Error} - If a value isn't a whole number, is beyond the Unicode range, or is over 255 when read as bytes.
  */
-export function decimalToBytes(string) {
+export function decimalToBytes(string, readAs = "auto") {
     if (string.trim() === "") {
         return new Uint8Array();
     }
@@ -462,7 +464,10 @@ export function decimalToBytes(string) {
     if (values.length === 0 || values.some((value) => !/^\d+$/.test(value)) || numbers.some((n) => n > 0x10FFFF)) {
         throw new Error("Decimal contains invalid values: use whole numbers, separated by spaces, commas or semicolons");
     }
-    return numbers.every((n) => n <= 255)
+    if (readAs === "bytes" && numbers.some((n) => n > 255)) {
+        throw new Error("Bytes only go up to 255: read the numbers as code points instead");
+    }
+    return readAs !== "code" && numbers.every((n) => n <= 255)
         ? Uint8Array.from(numbers)
         : new TextEncoder().encode(numbers.map((n) => String.fromCodePoint(n)).join(""));
 }
