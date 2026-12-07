@@ -1,8 +1,7 @@
 import * as toolkit from "../lib/toolkit.js";
 import { bindToolFrame, withNote } from "./tool-frame.js";
 import { showIgnored, clearIgnored } from "./ignored.js";
-import { openedText } from "./format-link.js";
-import { showToast } from "./toast.js";
+import { openInto } from "./format-link.js";
 
 /**
  * Wires up one of Convrtrs' format pages (/convrtrs/<id>/), such as Binary: a tool frame with Decode and Encode
@@ -95,14 +94,5 @@ export function bindFormatPage({ id, name, tab, decode, encode, encodeNote, flow
     input.addEventListener("input", () => clearIgnored(pane));
 
     // Opened from Convrtrs, or a link, with text to decode
-    openedText(id).then((opened) => {
-        if (opened?.error) {
-            showToast("Couldn't open the text", opened.error, "danger");
-        } else if (opened) {
-            input.value = opened.text;
-            input.dispatchEvent(new Event("input", { bubbles: true }));
-            document.getElementById(`${id}Decode`).click();
-            input.focus();
-        }
-    });
+    openInto({ key: id, input, button: document.getElementById(`${id}Decode`) });
 }

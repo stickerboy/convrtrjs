@@ -1,6 +1,7 @@
 import rot from '../../lib/ciphers/rot.js';
 import { bindToolFrame } from '../../ui/tool-frame.js';
 import { getCustomAlphabet, upperAlphabet } from "../../lib/ciphers/common.js";
+import { openInto } from '../../ui/format-link.js';
 
 const key = document.getElementById("caesarKey");
 const shift = document.getElementById("caesarShift");
@@ -51,3 +52,16 @@ const step = (direction) => {
 };
 document.getElementById("caesarPrev").addEventListener("click", () => step(-1));
 document.getElementById("caesarNext").addEventListener("click", () => step(1));
+
+// Opened from a link, such as Convrtrs' ROT13 card, with text and a shift: /ciphers/caesar/#shift=13&text=Uryyb
+openInto({
+    settings: ["shift"],
+    apply: (settings) => {
+        if (/^(?:[1-9]|1[0-9]|2[0-5])$/.test(settings.shift ?? "")) {
+            shift.value = settings.shift;
+            shift.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+    },
+    input: document.getElementById("caesarText"),
+    button: document.getElementById("caesarRun"),
+});

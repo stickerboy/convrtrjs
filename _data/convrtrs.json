@@ -61,7 +61,11 @@
         "buttonId": "revDecode",
         "buttonLabel": "Decode Reverse text",
         "html": false,
-        "delimiter": false
+        "delimiter": false,
+        "link": {
+            "href": "/text/tools/#tool=reverse",
+            "label": "Open in Text tools, set to Reverse"
+        }
     },
     {
         "id": "rot13",
@@ -71,7 +75,11 @@
         "buttonId": "rot13Decode",
         "buttonLabel": "Decode Rot13",
         "html": true,
-        "delimiter": false
+        "delimiter": false,
+        "link": {
+            "href": "/ciphers/caesar/#shift=13",
+            "label": "Open in the Caesar cipher, with a shift of 13"
+        }
     },
     {
         "id": "morse",

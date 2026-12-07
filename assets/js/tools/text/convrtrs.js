@@ -2,7 +2,7 @@ import * as toolkit from '../../lib/toolkit.js';
 import { readToolInput } from '../../ui/tool.js';
 import { showToast } from '../../ui/toast.js';
 import { ignoredSummary } from '../../ui/ignored.js';
-import { bindFormatLink } from '../../ui/format-link.js';
+import { bindFormatLink, bindPageLink } from '../../ui/format-link.js';
 import { getLocalStorageItem, saveLocalStorage } from '../../ui/storage.js';
 import * as home from '../../lib/text/convrtrs.js';
 
@@ -65,6 +65,10 @@ function unknownMorse(result, noun) {
 // Formats with their own page (/convrtrs/<id>/), which their card's icon opens with the box's text
 const formatLinks = [...document.querySelectorAll("[data-format-link]")];
 formatLinks.forEach((link) => bindFormatLink(link, link.dataset.formatLink, () => box(link.dataset.formatLink).value));
+
+// Formats another tool does the same as, such as ROT13 (the Caesar cipher with a shift of 13), which their card's icon
+// opens with its settings and the box's text
+document.querySelectorAll("[data-page-link]").forEach((link) => bindPageLink(link, "text", () => box(link.dataset.pageLink).value));
 
 /**
  * Removes the line saying what a decoder ignored from every box.

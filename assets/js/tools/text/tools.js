@@ -1,6 +1,7 @@
 import * as tools from '../../lib/strings.js';
 import * as toolkit from '../../lib/toolkit.js';
 import { bindToolFrame } from '../../ui/tool-frame.js';
+import { openInto } from '../../ui/format-link.js';
 
 // The options in the "toolsSelect" dropdown
 const toolFunctions = {
@@ -44,4 +45,17 @@ bindToolFrame({
     watch: ["toolsSelect", "toolsPreserveWhitespace"],
     flow: () => [{ value: chosen().textContent.replace("*", "").trim() }, keepsSpaces() ? ", keeping spaces and line breaks" : ""],
     errorPrefix: "Couldn't run the text tool",
+});
+
+// Opened from a link, such as Convrtrs' Reverse card, with text and a tool: /text/tools/#tool=reverse&text=olleH
+openInto({
+    settings: ["tool"],
+    apply: (settings) => {
+        if (Object.hasOwn(toolFunctions, settings.tool ?? "")) {
+            select.value = settings.tool;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+    },
+    input: document.getElementById("toolsText"),
+    button: document.getElementById("toolsRun"),
 });
