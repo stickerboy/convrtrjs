@@ -225,6 +225,10 @@ export function stringToBinary(string) {
     return bytesToBinary(new TextEncoder().encode(string));
 }
 
+// Every byte in binary and hex, worked out once, so long data is written a byte at a time
+const BINARY_BYTES = Array.from({ length: 256 }, (_, byte) => byte.toString(2).padStart(8, "0"));
+const HEX_BYTES = Array.from({ length: 256 }, (_, byte) => byte.toString(16).padStart(2, "0"));
+
 /**
  * Writes bytes as 8-digit binary, separated by spaces.
  *
@@ -232,7 +236,7 @@ export function stringToBinary(string) {
  * @returns {string} - The binary, such as "01001000 01101001".
  */
 export function bytesToBinary(bytes) {
-    return Array.from(bytes, (byte) => byte.toString(2).padStart(8, "0")).join(" ");
+    return Array.from(bytes, (byte) => BINARY_BYTES[byte]).join(" ");
 }
 
 /**
@@ -335,7 +339,7 @@ export function joinHex(pairs, delimiter) {
  * @returns {string} - The hex string.
  */
 export function bytesToHex(bytes, delimiter) {
-    return joinHex(Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")), delimiter);
+    return joinHex(Array.from(bytes, (byte) => HEX_BYTES[byte]), delimiter);
 }
 
 /**

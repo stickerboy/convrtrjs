@@ -1,6 +1,8 @@
 import copyToClipboard from "../ui/clipboard.js";
 import { clearLocalStorage } from "../ui/storage.js";
 import { showToast } from "../ui/toast.js";
+import { downloadText } from "../ui/download.js";
+import { textOf, isHeld, showHeld, clearHeld } from "../ui/held.js";
 import * as toolkit from "../lib/toolkit.js";
 
 /**
@@ -26,23 +28,6 @@ function selectAllText(element, trim = false) {
     }
 }
 
-/**
- * File download with the specified filename and text content
- * @param {string} filename - The desired filename for the downloaded file.
- * @param {string} text - The content to be saved in the file.
- * @returns {void}
- */
-function download(filename, text) {
-    let e = document.createElement("a");
-    e.setAttribute("href", "data:text/plain;charset=utf-8," + encodeURIComponent(text));
-    e.setAttribute("download", `${filename}.txt`);
-
-    e.style.display = "none";
-    document.body.appendChild(e);
-    e.click();
-    document.body.removeChild(e);
-}
-
 const textareas = document.querySelectorAll(".form-control, .data-to-copy");
 const resetButtons = document.querySelectorAll(".btn-reset-data");
 
@@ -58,6 +43,11 @@ if (resetButtons.length > 0) {
                         dtcLength += ta.innerHTML.length;
                         ta.innerHTML = "";
                     }
+                } else if (ta.localName === "textarea") {
+                    // A box too long to show holds its text (ui/held.js)
+                    dtcLength += textOf(ta).length;
+                    clearHeld(ta);
+                    ta.value = "";
                 } else {
                     if (ta.value !== undefined && ta.value.length !== 0) {
                         dtcLength += ta.value.length;
@@ -96,7 +86,7 @@ if (selectButtons.length > 0) {
     Array.from(selectButtons, c => c.addEventListener("click", function () {
         let card = c.closest(".tool-pane, .card");
         let textarea = card.querySelector(".data-to-copy.active");
-        let dtc = textarea.localName === "textarea" ? textarea.value : (textarea.dataset.copy ?? textarea.textContent);
+        let dtc = textarea.localName === "textarea" ? textOf(textarea) : (textarea.dataset.copy ?? textarea.textContent);
         const tooltip = bootstrap.Tooltip.getInstance(c);
 
         Array.from(selectButtons, button => {
@@ -129,6 +119,10 @@ if (selectButtons.length > 0) {
             tooltip.setContent({ ".tooltip-inner": "Select All" });
         }, 3430);
 
+        // A box too long to show is shown first, as only text on the page can be selected
+        if (isHeld(textarea)) {
+            showHeld(textarea);
+        }
         selectAllText(textarea, false);
     }));
 }
@@ -139,7 +133,7 @@ if (copyButtons.length > 0) {
     Array.from(copyButtons, c => c.addEventListener("click", function () {
         let card = c.closest(".tool-pane, .card");
         let textarea = card.querySelector(".data-to-copy.active");
-        let dtc = textarea.localName === "textarea" ? textarea.value : (textarea.dataset.copy ?? textarea.textContent);
+        let dtc = textarea.localName === "textarea" ? textOf(textarea) : (textarea.dataset.copy ?? textarea.textContent);
         const tooltip = bootstrap.Tooltip.getInstance(c);
 
         Array.from(copyButtons, button => {
@@ -189,7 +183,7 @@ if (downloadButtons.length > 0) {
         let card = c.closest(".tool-pane, .card");
         let textarea = card.querySelector(".data-to-copy.active");
         let dt = card.dataset.downloadName ?? card.querySelector(".card-label").textContent;
-        let dtc = textarea.localName === "textarea" ? textarea.value : (textarea.dataset.copy ?? textarea.textContent);
+        let dtc = textarea.localName === "textarea" ? textOf(textarea) : (textarea.dataset.copy ?? textarea.textContent);
         const tooltip = bootstrap.Tooltip.getInstance(c);
 
         Array.from(downloadButtons, button => {
@@ -215,7 +209,8 @@ if (downloadButtons.length > 0) {
         if (textarea.classList.contains("is-invalid")) {
             textarea.classList.remove("is-invalid");
         }
-        download(dt, dtc);
+        // Made from the text itself (ui/download.js), so half an emoji, such as Decimal 55296, doesn't stop it
+        downloadText(dt, dtc);
 
         c.classList.replace("btn-light", "btn-convrtr");
         tooltip.setContent({ ".tooltip-inner": "Downloaded!" });
@@ -225,10 +220,3 @@ if (downloadButtons.length > 0) {
         }, 3430);
     }));
 }
-
-// Toggle aria values for checkboxes
-const customSwitch = document.querySelector('[role="switch"]');
-customSwitch && customSwitch.addEventListener('click', () => {
-    const isChecked = customSwitch.getAttribute('aria-checked') === 'true';
-    customSwitch.setAttribute('aria-checked', !isChecked);
-});

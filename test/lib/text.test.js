@@ -263,6 +263,18 @@ describe("morsenary", () => {
     it("rejects invalid characters", () => {
         assert.throws(() => convrtrs.morsenaryToString("abc"), /invalid characters/);
     });
+    it("leaves out spaces, new lines and / between the bits", () => {
+        assert.deepEqual([...convrtrs.morsenaryToBytes(".-.. ...-\n/ .-..-..-")], [65, 73]);
+        assert.deepEqual([...convrtrs.morsenaryToBytes("-.-- ---. ", "flipped")], [65]);
+    });
+    it("rejects bits that don't make whole bytes", () => {
+        assert.throws(() => convrtrs.morsenaryToBytes(".-......-"), /9 bits isn't divisible by 8/);
+    });
+    it("writes and reads every byte, in other symbols too", () => {
+        const bytes = Array.from({ length: 256 }, (_, byte) => byte);
+        const symbols = { dot: "dit", dash: "dah" };
+        assert.deepEqual([...convrtrs.morsenaryToBytes(convrtrs.bytesToMorsenary(bytes, "flipped", symbols), "flipped", symbols)], bytes);
+    });
 });
 
 describe("rot13 and reverse", () => {

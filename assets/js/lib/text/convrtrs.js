@@ -363,15 +363,10 @@ export function stringToMorsenary(string, morsenarySetting = "default") {
  */
 export function bytesToMorsenary(bytes, morsenarySetting = "default", symbols = {}) {
     const marks = morseSymbols(symbols);
-    const binaryString = toolkit.bytesToBinary(bytes).replace(/ /g, "");
-
-    return toSymbols(binaryString.replace(/[01]/g, match => {
-        if (morsenarySetting === "default") {
-            return match === "1" ? "-" : ".";
-        } else {
-            return match === "1" ? "." : "-";
-        }
-    }), marks);
+    const [zero, one] = morsenarySetting === "default" ? [marks.dot, marks.dash] : [marks.dash, marks.dot];
+    // Each byte's Morsenary is worked out once, so long text is written a byte at a time, not a bit at a time
+    const table = Array.from({ length: 256 }, (_, byte) => byte.toString(2).padStart(8, "0").replace(/[01]/g, (bit) => (bit === "0" ? zero : one)));
+    return Array.from(bytes, (byte) => table[byte]).join("");
 }
 
 /**
@@ -410,16 +405,30 @@ export function morsenaryToBytes(string, morsenarySetting = "default", symbols =
             : `Morsenary contains invalid characters: use ${marks.dot} and ${marks.dash} only, with or without spaces`);
     }
 
-    // Replace Morsenary code with binary representation
-    const binaryString = morse.replace(/[\s/]/g, "").replace(/[.-]/g, match => {
-        if (morsenarySetting === "default") {
-            return match === "." ? "0" : "1";
-        } else {
-            return match === "." ? "1" : "0";
+    // Each dot and dash is a bit, read straight into the bytes; the spaces and / between them are left out
+    const DOT = 46;
+    const DASH = 45;
+    const one = morsenarySetting === "default" ? DASH : DOT;
+    let bits = 0;
+    for (let i = 0; i < morse.length; i++) {
+        const code = morse.charCodeAt(i);
+        if (code === DOT || code === DASH) {
+            bits++;
         }
-    });
-
-    return binaryToBytes(binaryString);
+    }
+    if (bits % 8 !== 0) {
+        throw new Error(`Not a valid Binary string, ${bits} bits isn't divisible by 8`);
+    }
+    const bytes = new Uint8Array(bits / 8);
+    let bit = 0;
+    for (let i = 0; i < morse.length; i++) {
+        const code = morse.charCodeAt(i);
+        if (code === DOT || code === DASH) {
+            bytes[bit >> 3] = (bytes[bit >> 3] << 1) | (code === one ? 1 : 0);
+            bit++;
+        }
+    }
+    return bytes;
 }
 
 // Text a person could read: letters, numbers, punctuation, symbols and spaces, but not control characters or the

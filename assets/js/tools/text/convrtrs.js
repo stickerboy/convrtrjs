@@ -1,5 +1,7 @@
 import * as toolkit from '../../lib/toolkit.js';
 import { readToolInput } from '../../ui/tool.js';
+import { largeDataWarning } from '../../ui/input.js';
+import { fillBox, textOf, isHeld, clearHeld } from '../../ui/held.js';
 import { showToast } from '../../ui/toast.js';
 import { ignoredSummary } from '../../ui/ignored.js';
 import { bindFormatLink, bindPageLink } from '../../ui/format-link.js';
@@ -32,8 +34,9 @@ const live = document.getElementById("liveTyping");
 const chain = document.getElementById("chainDecoders");
 const announcer = document.getElementById("convrtrsAnnounce");
 
-// Live typing stops here, where the large data warning starts; the buttons still work up to the 1 million cap
-const LIVE_LIMIT = 200000;
+// Live typing stops here, as every pause in typing converts every box again; the buttons still work up to the 1 million
+// cap. Boxes over 100,000 characters are held rather than drawn (ui/held.js), so long results don't freeze the page.
+const LIVE_LIMIT = 20000;
 
 // The line under each box: where its text came from, or what's wrong with it, and its length
 function setStatus(id, message = "", { error = false } = {}) {
@@ -43,7 +46,7 @@ function setStatus(id, message = "", { error = false } = {}) {
     status.classList.toggle("text-danger", error);
     box(id).setAttribute("aria-invalid", String(error));
     box(id).classList.toggle("is-invalid", error);
-    const length = box(id).value.length;
+    const length = textOf(box(id)).length;
     card.querySelector("[data-count]").textContent = `${length.toLocaleString()} character${length === 1 ? "" : "s"}`;
 }
 
@@ -64,11 +67,11 @@ function unknownMorse(result, noun) {
 
 // Formats with their own page (/convrtrs/<id>/), which their card's icon opens with the box's text
 const formatLinks = [...document.querySelectorAll("[data-format-link]")];
-formatLinks.forEach((link) => bindFormatLink(link, link.dataset.formatLink, () => box(link.dataset.formatLink).value));
+formatLinks.forEach((link) => bindFormatLink(link, link.dataset.formatLink, () => textOf(box(link.dataset.formatLink))));
 
 // Formats another tool does the same as, such as ROT13 (the Caesar cipher with a shift of 13), which their card's icon
 // opens with its settings and the box's text
-document.querySelectorAll("[data-page-link]").forEach((link) => bindPageLink(link, "text", () => box(link.dataset.pageLink).value));
+document.querySelectorAll("[data-page-link]").forEach((link) => bindPageLink(link, "text", () => textOf(box(link.dataset.pageLink))));
 
 /**
  * Removes the line saying what a decoder ignored from every box.
@@ -95,7 +98,7 @@ function showOther(id, format, other) {
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = `Open in ${label(format)}`;
-    bindFormatLink(link, format, () => box(id).value);
+    bindFormatLink(link, format, () => textOf(box(id)));
     line.append(`${ignoredSummary(other)} · `, link, " to see them");
     box(id).closest(".card").querySelector(".convrtr-status").after(line);
 }
@@ -109,7 +112,7 @@ function showOther(id, format, other) {
 function markNotUpdated(source) {
     for (const id of Object.keys(formats)) {
         if (id !== source) {
-            setStatus(id, box(id).value === "" ? "" : "Not updated");
+            setStatus(id, textOf(box(id)) === "" ? "" : "Not updated");
         }
     }
 }
@@ -132,7 +135,7 @@ function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
         if (input.trim() === "") {
             for (const id of Object.keys(formats)) {
                 if (id !== source) {
-                    box(id).value = "";
+                    fillBox(box(id), "");
                 }
                 setStatus(id);
             }
@@ -143,6 +146,13 @@ function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
             markNotUpdated(source);
             return;
         }
+    } else if (isHeld(box(chained ? "text" : source))) {
+        // A held box (too long to show) is read from what it holds, with the same length checks
+        const from = box(chained ? "text" : source);
+        if (!largeDataWarning(textOf(from), from)) {
+            return;
+        }
+        input = textOf(from);
     } else {
         const values = readToolInput({ input: chained ? "form-text" : `form-${source}` });
         if (!values) {
@@ -178,9 +188,10 @@ function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
 
     for (const [id, format] of Object.entries(formats)) {
         if (id !== source) {
-            box(id).value = format.encodeBytes ? format.encodeBytes(bytes) : format.encode(text);
+            const result = format.encodeBytes ? format.encodeBytes(bytes) : format.encode(text);
+            fillBox(box(id), result);
             entered.delete(id);
-            setStatus(id, `From ${label(source)}${id === "morse" ? unknownMorse(box(id).value, "character") : ""}`);
+            setStatus(id, `From ${label(source)}${id === "morse" ? unknownMorse(result, "character") : ""}`);
         }
     }
     // Encoding this text wouldn't give the same bytes back, so the Text box says what it's showing
@@ -220,10 +231,10 @@ live.addEventListener("change", () => {
 // Decode to report.
 document.getElementById("convrtrsDelimiter").addEventListener("change", () => {
     const hex = box("hex");
-    if (!toolkit.isValidHex(hex.value)) {
+    if (!toolkit.isValidHex(textOf(hex))) {
         return;
     }
-    hex.value = toolkit.bytesToHex(toolkit.hexToBytes(hex.value), hexDelimiter());
+    fillBox(hex, toolkit.bytesToHex(toolkit.hexToBytes(textOf(hex)), hexDelimiter()));
     setStatus("hex", document.getElementById("convrtrs-hex-status").textContent);
 });
 
@@ -231,20 +242,21 @@ document.getElementById("convrtrsDelimiter").addEventListener("change", () => {
 // another box is written the new way instead, so its bytes stay the same.
 morsenarySetting.addEventListener("change", () => {
     const morsenary = box("morsenary");
-    if (morsenary.value === "") {
+    if (textOf(morsenary) === "") {
         return;
     }
     if (entered.has("morsenary")) {
         convertFrom("morsenary", { typed: true });
         return;
     }
-    morsenary.value = morsenary.value.replace(/[.-]/g, (mark) => (mark === "." ? "-" : "."));
+    fillBox(morsenary, textOf(morsenary).replace(/[.-]/g, (mark) => (mark === "." ? "-" : ".")));
 });
 
 // The navbar's Reset empties the boxes
 document.addEventListener("convrtr:reset", () => {
     entered.clear();
     clearOther();
+    Object.keys(formats).forEach((id) => clearHeld(box(id)));
     Object.keys(formats).forEach((id) => setStatus(id));
 });
 
@@ -271,7 +283,7 @@ function openLink() {
         setStatus(id, `The link's text is too long to open: over ${LINK_LIMIT.toLocaleString()} characters`, { error: true });
         return;
     }
-    box(id).value = text;
+    fillBox(box(id), text);
     entered.add(id);
     convertFrom(id, { typed: true, sourceStatus: "Source, opened from a link" });
     box(id).focus();
