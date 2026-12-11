@@ -9,7 +9,7 @@ summary: >-
 {% from "macros/tool-frame.njk" import toolFrame %}
 {% set filename = page.fileSlug %}
 {% set intro %}
-    <p>Decimal writes each byte as a number from 0 to 255, separated by spaces, commas or semicolons. Numbers above 255 are read as Unicode code points instead, so 8364 is €. Read as can choose either, for a list that could be read both ways, such as 233 (é as a code point, or one byte that isn't text on its own).</p>
+    <p>Decimal writes each byte as a number from 0 to 255, separated by spaces, commas or semicolons. Anything else between them, such as hyphens or letters, is left out and listed under the input, and separates the numbers either side of it. Numbers above 255 are read as Unicode code points instead, so 8364 is €. Read as can choose either, for a list that could be read both ways, such as 233 (é as a code point, or one byte that isn't text on its own).</p>
     <p>Separator and Digits choose how Encode writes the numbers, and how the Decimal tab shows them. Encode reads the input as text.</p>
     <p>More in the <a href="https://www.lookuptables.com/text/ascii-table" class="text-convrtr">ASCII table</a> at Lookup Tables.</p>
 {% endset %}

@@ -150,6 +150,97 @@ export function base64ToBytes(base64) {
     return bytes;
 }
 
+// One item of hex: a separator (see toolkit's HEX_SEPARATORS), a digit, or any other character
+const HEX_ITEM = /0x|\\x|%|[\s,;:-]|[0-9a-f]|[\s\S]/giu;
+
+/**
+ * Reads hex as bytes, ignoring anything that isn't a hex digit or a separator, and listing what it ignored. An ignored
+ * character is taken out rather than splitting the byte it's in, so "4g8" reads as 48, as letters can be hidden in hex
+ * on purpose.
+ *
+ * @param {string} string - The hex.
+ * @returns {{bytes: Uint8Array, other: string[]}} - The bytes, and each character ignored, in order.
+ * @throws {Error} - If there's text but no hex digits.
+ *
+ * @example
+ * // Input: "48 h69!"
+ * // Output: { bytes: [72, 105], other: ["h", "!"] }
+ */
+export function readHex(string) {
+    if (string.trim() === "") {
+        return { bytes: new Uint8Array(), other: [] };
+    }
+    if (toolkit.isValidHex(string)) {
+        return { bytes: Uint8Array.from(toolkit.hexToBytes(string)), other: [] };
+    }
+    let hex = "";
+    const other = [];
+    for (const [item] of string.matchAll(HEX_ITEM)) {
+        if (/^[0-9a-f]$/i.test(item)) {
+            hex += item;
+        } else if (/^(?:0x|\\x|%|[\s,;:-])$/i.test(item)) {
+            hex += " ";
+        } else {
+            other.push(item);
+        }
+    }
+    if (!/[0-9a-f]/i.test(hex)) {
+        throw new Error("There's no hex here: use 0-9 and a-f");
+    }
+    return { bytes: Uint8Array.from(toolkit.hexToBytes(hex)), other };
+}
+
+// Anything that isn't in either Base64 alphabet, padding or a space
+const NOT_BASE64 = /[^A-Za-z0-9+/=_\s-]/gu;
+
+/**
+ * Reads Base64 as bytes, ignoring anything outside its alphabets, and listing what it ignored. Spaces and new lines
+ * are left out without being listed, as long Base64 is often broken into lines.
+ *
+ * @param {string} string - The Base64.
+ * @returns {{bytes: Uint8Array, other: string[]}} - The bytes, and each character ignored, in order.
+ * @throws {Error} - If there's text but no Base64 characters, or what's left isn't valid Base64.
+ *
+ * @example
+ * // Input: "SGk*="
+ * // Output: { bytes: [72, 105], other: ["*"] }
+ */
+export function readBase64(string) {
+    const other = string.match(NOT_BASE64) ?? [];
+    const base64 = (other.length ? string.replace(NOT_BASE64, "") : string).replace(/\s/g, "");
+    if (other.length && !/[A-Za-z0-9+/_-]/.test(base64)) {
+        throw new Error("There's no Base64 here: use A-Z, a-z, 0-9, + and /");
+    }
+    return { bytes: base64ToBytes(base64), other };
+}
+
+/**
+ * Reads decimal as bytes, as decimalToBytes does, ignoring anything that isn't a digit or a separator (spaces, new
+ * lines, commas and semicolons), and listing what it ignored. An ignored character separates the numbers either side
+ * of it, so "72-105" reads as 72 and 105.
+ *
+ * @param {string} string - The decimal.
+ * @param {"auto"|"bytes"|"code"} [readAs="auto"] - Read the numbers as bytes, as Unicode code points, or as bytes
+ *   unless one is over 255.
+ * @returns {{bytes: Uint8Array, other: string[]}} - The bytes, and each character ignored, in order.
+ * @throws {Error} - If there's text but no numbers, or a number is too big (see decimalToBytes).
+ *
+ * @example
+ * // Input: "72-105."
+ * // Output: { bytes: [72, 105], other: ["-", "."] }
+ */
+export function readDecimal(string, readAs = "auto") {
+    const other = [];
+    const decimal = string.replace(/[^0-9\s,;]/gu, (item) => {
+        other.push(item);
+        return " ";
+    });
+    if (other.length && !/[0-9]/.test(decimal)) {
+        throw new Error("There's no decimal here: use whole numbers");
+    }
+    return { bytes: toolkit.decimalToBytes(decimal, readAs), other };
+}
+
 /**
  * Converts a Base64 encoded string to a regular string, as UTF-8, or one character per byte if it isn't valid UTF-8.
  *

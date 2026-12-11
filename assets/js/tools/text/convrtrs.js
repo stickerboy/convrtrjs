@@ -19,9 +19,9 @@ const morsenarySetting = document.getElementById("morsenarySetting");
 const formats = {
     text:      { button: "encode",       decode: (data) => data,                                   encode: (text) => text },
     binary:    { button: "binaryDecode", decodeBytes: (data) => home.readBinary(data),       encodeBytes: (bytes) => toolkit.bytesToBinary(bytes) },
-    hex:       { button: "hexDecode",    decodeBytes: (data) => toolkit.hexToBytes(data),    encodeBytes: (bytes) => toolkit.bytesToHex(bytes, hexDelimiter()) },
-    base64:    { button: "b64Decode",    decodeBytes: (data) => home.base64ToBytes(data),    encodeBytes: (bytes) => toolkit.bytesToBase64(bytes) },
-    decimal:   { button: "decDecode",    decodeBytes: (data) => toolkit.decimalToBytes(data), encodeBytes: (bytes) => toolkit.bytesToDecimal(bytes) },
+    hex:       { button: "hexDecode",    decodeBytes: (data) => home.readHex(data),         encodeBytes: (bytes) => toolkit.bytesToHex(bytes, hexDelimiter()) },
+    base64:    { button: "b64Decode",    decodeBytes: (data) => home.readBase64(data),       encodeBytes: (bytes) => toolkit.bytesToBase64(bytes) },
+    decimal:   { button: "decDecode",    decodeBytes: (data) => home.readDecimal(data),       encodeBytes: (bytes) => toolkit.bytesToDecimal(bytes) },
     reverse:   { button: "revDecode",    decode: (data) => toolkit.reverseString(data),            encode: (text) => toolkit.reverseString(text) },
     rot13:     { button: "rot13Decode",  decode: (data) => toolkit.rot13(data),                    encode: (text) => toolkit.rot13(text) },
     morse:     { button: "morseDecode",  decode: (data) => home.morseToString(data),               encode: (text) => home.stringToMorse(text) },

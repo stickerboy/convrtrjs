@@ -1,5 +1,4 @@
-import { decimalToBytes } from '../../../lib/toolkit.js';
-import { writeDecimal } from '../../../lib/text/convrtrs.js';
+import { readDecimal, writeDecimal } from '../../../lib/text/convrtrs.js';
 import { bindFormatPage } from '../../../ui/format-page.js';
 
 const readAs = document.getElementById("decimalRead");
@@ -13,7 +12,7 @@ bindFormatPage({
     id: "decimal",
     name: "Decimal",
     tab: "Decimal",
-    decode: (text) => ({ bytes: decimalToBytes(text, readAs.value) }),
+    decode: (text) => readDecimal(text, readAs.value),
     encode: (bytes) => writeDecimal(bytes, { as: readAs.value === "code" ? "code" : "bytes", separator: separator.value, pad: pad.checked }),
     watch: ["decimalRead", "decimalSeparator", "decimalPad"],
     flow: (mode) => (mode === "decode"

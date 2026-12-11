@@ -1,5 +1,4 @@
-import { hexToBytes } from '../../../lib/toolkit.js';
-import { writeHex } from '../../../lib/text/convrtrs.js';
+import { readHex, writeHex } from '../../../lib/text/convrtrs.js';
 import { bindFormatPage } from '../../../ui/format-page.js';
 
 const delimiter = document.getElementById("hexDelimiter");
@@ -32,7 +31,7 @@ bindFormatPage({
     id: "hex",
     name: "Hexadecimal",
     tab: "Hex",
-    decode: (text) => ({ bytes: Uint8Array.from(hexToBytes(text)) }),
+    decode: (text) => readHex(text),
     encode: (bytes) => writeHex(bytes, { delimiter: delimiter.value, upper: letters.value === "upper" }),
     watch: ["hexDelimiter", "hexCase"],
     flow: (mode) => (mode === "decode"

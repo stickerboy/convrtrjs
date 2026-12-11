@@ -251,6 +251,41 @@ describe("what Convrtrs accepts", () => {
     });
 });
 
+describe("readHex, readBase64 and readDecimal", () => {
+    it("read clean input with nothing ignored", () => {
+        assert.deepEqual(convrtrs.readHex("0x48, 0x69"), { bytes: Uint8Array.from([72, 105]), other: [] });
+        assert.deepEqual(convrtrs.readBase64("SGk=\n"), { bytes: Uint8Array.from([72, 105]), other: [] });
+        assert.deepEqual(convrtrs.readDecimal("72, 105"), { bytes: Uint8Array.from([72, 105]), other: [] });
+    });
+    it("list what they ignore, in order", () => {
+        assert.deepEqual(convrtrs.readHex("48 h69!"), { bytes: Uint8Array.from([72, 105]), other: ["h", "!"] });
+        assert.deepEqual(convrtrs.readBase64("SG*k=."), { bytes: Uint8Array.from([72, 105]), other: ["*", "."] });
+        assert.deepEqual(convrtrs.readDecimal("72-105."), { bytes: Uint8Array.from([72, 105]), other: ["-", "."] });
+    });
+    it("take an ignored character out of hex, but split decimal numbers at it", () => {
+        assert.deepEqual([...convrtrs.readHex("4g8").bytes], [0x48]);
+        assert.deepEqual([...convrtrs.readDecimal("7a2").bytes], [7, 2]);
+    });
+    it("count an emoji as one character", () => {
+        assert.deepEqual(convrtrs.readHex("48😀69").other, ["😀"]);
+        assert.deepEqual(convrtrs.readBase64("SGk😀=").other, ["😀"]);
+        assert.deepEqual(convrtrs.readDecimal("72😀105").other, ["😀"]);
+    });
+    it("say so when there's nothing of the format there", () => {
+        assert.throws(() => convrtrs.readHex("ghij"), /no hex here/);
+        assert.throws(() => convrtrs.readBase64("!?*"), /no Base64 here/);
+        assert.throws(() => convrtrs.readDecimal("abc"), /no decimal here/);
+    });
+    it("still refuse what's left if it isn't valid", () => {
+        assert.throws(() => convrtrs.readBase64("S*"), /Not a valid Base64/);
+        assert.throws(() => convrtrs.readDecimal("72 x 300", "bytes"), /up to 255/);
+    });
+    it("read nothing as no bytes", () => {
+        assert.deepEqual([...convrtrs.readHex("  ").bytes], []);
+        assert.deepEqual([...convrtrs.readDecimal("").bytes], []);
+    });
+});
+
 describe("morsenary", () => {
     it("writes each bit as . (0) or - (1) by default", () => {
         assert.equal(convrtrs.stringToMorsenary("A"), ".-.....-");
