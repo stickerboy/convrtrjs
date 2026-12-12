@@ -1,4 +1,5 @@
 import { HtmlBasePlugin, RenderPlugin } from "@11ty/eleventy";
+import changelog from "./config/changelog.js";
 import collections from "./config/collections.js";
 import computed from "./config/computed.js";
 import events from "./config/events.js";
@@ -13,6 +14,7 @@ export default function (eleventyConfig) {
     eleventyConfig.addPlugin(HtmlBasePlugin);
     eleventyConfig.addPlugin(filters);
     eleventyConfig.addPlugin(collections);
+    eleventyConfig.addPlugin(changelog);
     eleventyConfig.addPlugin(events);
     eleventyConfig.addGlobalData("eleventyComputed", computed);
     // Versions the icon font's preload URL to match its @font-face (scripts/icons.mjs)

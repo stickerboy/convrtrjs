@@ -8,27 +8,214 @@
     } 
 }
 
-.version-list {
-    // Lets the columns narrow to fit beside the sidebar, breaking a long word only when they have to
-    overflow-wrap: anywhere;
+// Search and sort above the changelog list (changelog.njk, assets/js/site/changelog.js)
+.release-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
 
-    >:not(caption)>*>* {
-        border-bottom-width: 0;
-        @include media-breakpoint-up(md) {
-            padding: 1rem;
-            border-bottom-width: var(--bs-border-width);
-        }
+    .form-label {
+        display: block;
     }
 
-    tbody tr {
-        display: grid;
-        @include media-breakpoint-up(md) {
-            display: table-row;
-        }
-        td:last-child {
-            @include media-breakpoint-down(md) {
-                border-bottom-width: var(--bs-border-width);
-            }
-        }
+    .form-control,
+    .form-select {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+.release-search__field {
+    flex: 1 1 16rem;
+}
+
+.release-search__field--sort {
+    flex: 0 1 14.5rem;
+}
+
+.release-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+    color: var(--bs-secondary-color);
+
+    .btn {
+        min-height: 44px;
+    }
+}
+
+// Releases grouped by year (partials/release-list.njk)
+.release-list {
+    margin-bottom: 1.5rem;
+}
+
+// Stays at the top of the page while its year's releases scroll under it
+.release-list__year {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 1.5rem 0 0;
+    padding: 0.5rem 4px;
+    background-color: var(--convrtr-surface);
+    border-bottom: 2px solid var(--bs-border-color);
+    font-size: 1.375rem;
+    font-weight: 300;
+
+    &:first-child {
+        margin-top: 0;
+    }
+
+    span {
+        margin-left: 0.5rem;
+        color: var(--bs-secondary-color);
+        font-size: 0.875rem;
+        font-weight: 400;
+    }
+}
+
+.release-list__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// Version, date, summary and tags on one row on wide screens; version and date over the rest on narrow ones
+.release {
+    display: grid;
+    grid-template-columns: 5em 4.5em minmax(0, 1fr);
+    grid-template-areas:
+        "version date ."
+        "summary summary summary"
+        "snippet snippet snippet"
+        "tags tags tags";
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 10px 4px;
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+    @include media-breakpoint-up(xl) {
+        grid-template-columns: 5em 4.5em minmax(14em, 1fr) minmax(0, 40%);
+        grid-template-areas:
+            "version date summary tags"
+            ". . snippet tags";
+    }
+}
+
+.release__version {
+    grid-area: version;
+    color: var(--bs-link-color);
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+    }
+}
+
+.release__date {
+    grid-area: date;
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+}
+
+.release__summary,
+.release__snippet {
+    margin: 0;
+    color: var(--bs-secondary-color);
+}
+
+.release__summary {
+    grid-area: summary;
+
+    b {
+        color: var(--bs-body-color);
+    }
+}
+
+.release__snippet {
+    grid-area: snippet;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+
+    mark {
+        padding: 0 2px;
+        border-radius: 2px;
+    }
+}
+
+.release__tags {
+    grid-area: tags;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    @include media-breakpoint-up(xl) {
+        justify-content: flex-end;
+        margin-top: 0;
+    }
+}
+
+// A tag's pill, linking to its tag page; the colours come from the .badge-* rules (components/_badges.scss)
+.release-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 50rem;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+    }
+}
+
+// A tag on the tags page (tags.njk): its pill, what it means, and how many releases have it
+.tag-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 10px 4px;
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+    @include media-breakpoint-up(lg) {
+        grid-template-columns: 10.5em minmax(0, 1fr) 13em;
+    }
+}
+
+.tag-row__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+
+.tag-row__description,
+.tag-row__count {
+    margin: 0;
+}
+
+.tag-row__count {
+    color: var(--bs-secondary-color);
+
+    @include media-breakpoint-up(lg) {
+        text-align: right;
+    }
+
+    b {
+        color: var(--bs-body-color);
     }
 }

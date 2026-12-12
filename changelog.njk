@@ -18,71 +18,38 @@ eleventyComputed:
 {% set filename = page.fileSlug %}
 <section id="{{ filename }}" class="section"{%- if filename == "changelog" -%} data-pagefind-weight="0.1"{%- endif -%}>
     <div class="py-4 px-3 px-sm-4">
-        <div class="section-heading mb-4">
-            <table class="table table-hover version-list">
-                <caption class="visually-hidden" data-pagefind-ignore>
-                    Site changelog: all the glorious chaos we’ve shipped — version history, release dates, and tags
-                </caption>
-                <thead class="d-none d-md-table-header-group">
-                    <tr>
-                        <th scope="col">Version</th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Tags</th>
-                    </tr>
-                </thead>
-                <tbody class="table-group-divider">
-                    {% for version in versions %}
-                    <tr class="position-relative">
-                        <th scope="row">
-                            <div class="row">
-                                <div class="col-3 col-sm-2 d-md-none">
-                                    <span class="fs-6 fw-medium">Version</span>
-                                </div>
-                                <div class="col">
-                                    <a href="{{ version.url }}" class="fw-medium stretched-link link-underline link-underline-opacity-0 text-convrtr">
-                                        {{ version.data.title }}
-                                    </a>
-                                </div>
-
-                            </div>
-                        </th>
-                        <td>
-                            <div class="row">
-                                <div class="col-3 col-sm-2 d-md-none">
-                                    Date
-                                </div>
-                                <div class="col">
-                                    {{ version.date | readableDate }}
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="row">
-                                <div class="col-3 col-sm-2 d-md-none">
-                                    Tags
-                                </div>
-                                <div class="col">
-                                    {% if version.data.tags -%}
-                                    {%- for tag in version.data.tags -%}
-                                    {% set normalizedTag = tag | lower | trim %}
-                                    {% set label = labels.labels | where("key", normalizedTag) | first %}
-                                    <a href="{{ '/changelog/tag/' ~ tag }}" class="badge git-badge badge-{{ tag }}" title="{{ label.description }}">{{ tag }}</a>
-                                    {% endfor -%}
-                                    {%- endif %}
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        {#- Search and sort cover every release, so they're drawn by assets/js/site/changelog.js, which shows them #}
+        <form class="release-search" data-release-search role="search" aria-label="Search the changelog" hidden>
+            <label class="release-search__field">
+                <span class="form-label">Search</span>
+                <input type="search" class="form-control" id="releaseSearch" name="q" placeholder="A version, or words in its notes, such as Morse" autocomplete="off">
+            </label>
+            <label class="release-search__field release-search__field--sort">
+                <span class="form-label">Sort</span>
+                <select class="form-select" id="releaseSort" name="sort" autocomplete="off">
+                    <option value="version" selected>Newest version first</option>
+                    <option value="date">Newest date first</option>
+                    <option value="oldest">Oldest first</option>
+                </select>
+            </label>
+        </form>
+        <div class="release-status" data-release-status aria-live="polite" hidden>
+            <span data-release-count></span>
+            <button type="button" class="btn btn-light" data-release-clear>Clear search</button>
         </div>
 
-        <p class="px-2">
+        {% set counts = collections.versions | yearCounts %}
+        {% set releases = versions %}
+        {% include "partials/release-list.njk" %}
+
+        <p class="px-2 mt-4">
             <a href="/tags" class="text-convrtr">See the full list of tags</a>
         </p>
 
-        {% from "macros/pagination.njk" import paginationNav %}
-        {{ paginationNav(pagination) }}
+        <div data-release-pages>
+            {% from "macros/pagination.njk" import paginationNav %}
+            {{ paginationNav(pagination) }}
+        </div>
     </div>
 </section>
+<script type="module" src="/assets/js/site/changelog.js"></script>
