@@ -7,6 +7,5 @@ import "./preferences.js";
 import "./controls.js";
 import "./nav.js";
 import "./switcher.js";
-import "./info-popover.js";
 import "./console.js";
 import "./section-links.js";

@@ -43,7 +43,7 @@ export default function (eleventyConfig) {
         "node_modules/@noble/hashes/LICENSE": "assets/js/vendor/noble-hashes/LICENSE",
     });
 
-    // Data and content contain trusted HTML (descriptions, popovers), so output isn't escaped
+    // Data and content contain trusted HTML (descriptions, intros), so output isn't escaped
     eleventyConfig.setNunjucksEnvironmentOptions({ autoescape: false });
 
     // Shared JSON data used by both the browser JS and templates (_data/elements.js, _data/headers.js)

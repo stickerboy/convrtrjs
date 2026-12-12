@@ -432,17 +432,6 @@ kitSections:
     <div class="toast-body">The results have been copied to your clipboard.</div>
 </div>
 <div class="alert alert-info mb-4" role="note">Info alert, as the privacy notice uses when nothing is stored.</div>
-<p class="small text-body-secondary mb-2">An info popover, as on each Convrtrs box: the button opens it under itself (site/info-popover.js).</p>
-<div class="convrtr-head">
-    <div class="convrtr-head__titles"><span class="card-label">Base64</span></div>
-    <button type="button" class="convrtr-head__info" popovertarget="kit-{{ t }}-info" aria-label="About Base64" title="About Base64">
-        <i class="bi bi-info-circle" aria-hidden="true"></i>
-    </button>
-    <div class="info-popover" id="kit-{{ t }}-info" popover role="note">
-        <strong>Base64</strong>
-        <p>Writes bytes with 64 characters: A to Z, a to z, 0 to 9, + and /, with = to pad the end.</p>
-    </div>
-</div>
 {% endmacro %}
 
 {#- The sections as a row of links, for when the sidebar panel that lists them isn't showing (layout/_sections.scss) #}
@@ -546,7 +535,7 @@ kitSections:
 {{ panes(settingsRows) }}
 {% endcall %}
 
-{% call kitSection("feedback", "Feedback", "Toasts, alerts and info popovers.") %}
+{% call kitSection("feedback", "Feedback", "Toasts and alerts.") %}
 {{ panes(feedback) }}
 {% endcall %}
 
