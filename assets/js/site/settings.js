@@ -4,6 +4,7 @@
 import { getLocalStorageItem, isToolOpen, saveLocalStorage, saveToolOpen } from "../ui/storage.js";
 import { applyDisplayPreferences } from "./preferences.js";
 import { applyTheme } from "./theme.js";
+import { escapeHtml } from "../ui/escape.js";
 
 const page = document.querySelector("[data-settings]");
 
@@ -161,7 +162,6 @@ if (page) {
     const data = document.getElementById("settingsData");
     const toolNames = new Map([...page.querySelectorAll("[data-tool-key]")].map((input) => [input.dataset.toolKey, input.dataset.toolName]));
     const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-    const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     // Saved values in plain words; anything else saved is listed by its own name
     const LABELS = {
         theme: ["Theme", capitalise],

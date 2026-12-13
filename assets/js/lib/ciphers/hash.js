@@ -42,7 +42,8 @@ export function crc32(string) {
  *
  * @param {string} string - The input string to be hashed (encoded as UTF-8).
  * @param {string} hash - The hash method to be used (e.g., "MD5", "SHA1", etc.).
- * @returns {Promise<string>} - The generated hash value or an error message if the method is invalid or not supported.
+ * @returns {Promise<string>} - The generated hash value, in lowercase hex.
+ * @throws {Error} If the hash method isn't one of those above, so a mistake is never shown as if it were a hash.
  *
  * @example
  * // Input: "Hello, World!" with hash method "MD5"
@@ -72,6 +73,9 @@ export async function generateHashes(string, hash) {
         KECCAK512: noble.keccak_512
     };
 
-    const selectedHashFunction = hashFunctions[hash];
-    return selectedHashFunction ? noble.bytesToHex(selectedHashFunction(noble.utf8ToBytes(string))) : "Invalid hash method provided or not supported";
+    const selectedHashFunction = Object.hasOwn(hashFunctions, hash) ? hashFunctions[hash] : null;
+    if (!selectedHashFunction) {
+        throw new Error(`Unknown hash method: ${hash}`);
+    }
+    return noble.bytesToHex(selectedHashFunction(noble.utf8ToBytes(string)));
 }

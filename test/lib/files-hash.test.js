@@ -121,6 +121,7 @@ describe("hashes", () => {
         assert.equal(crc32(text), (zlib.crc32(Buffer.from(text, "utf8")) >>> 0).toString(16).padStart(8, "0"));
     });
     it("reports an unknown method", async () => {
-        assert.equal(await generateHashes("x", "NOPE"), "Invalid hash method provided or not supported");
+        await assert.rejects(generateHashes("x", "NOPE"), /Unknown hash method: NOPE/);
+        await assert.rejects(generateHashes("x", "toString"), /Unknown hash method/);
     });
 });

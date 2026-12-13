@@ -464,6 +464,10 @@ describe("text frequencies (stats)", () => {
         assert.equal(stringStats(s, "special-count-ns"), 1);
         assert.equal(stringStats(s, "special-count"), 3);
     });
+    it("refuses a statistic it doesn't have", () => {
+        assert.throws(() => stringStats("abc", "nope"), /Unknown statistic: nope/);
+        assert.throws(() => stringStats("abc", "toString"), /Unknown statistic/);
+    });
     it("splits words on any spaces, tabs and new lines", () => {
         assert.equal(stringStats("one  two\nthree\tfour ", "word-count"), 4);
         assert.equal(stringStats("", "word-count"), 0);

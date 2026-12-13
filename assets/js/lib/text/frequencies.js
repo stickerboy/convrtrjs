@@ -46,7 +46,8 @@ export function textStats(string, chars = graphemes(string), delimiter = /\s+/u)
  * @param {string} string - The input string to analyze.
  * @param {string} stat - The statistic to calculate (e.g., "word-count", "char-count", etc.).
  * @param {string|RegExp} [delimiter] - What separates words (default: any spaces, tabs or new lines).
- * @returns {number|string} - The calculated statistic or an error message if the stat is not available.
+ * @returns {number} - The calculated statistic.
+ * @throws {Error} If there is no statistic by that name.
  *
  * @example
  * // Input: "Hello, world!", stat: "word-count"
@@ -54,7 +55,10 @@ export function textStats(string, chars = graphemes(string), delimiter = /\s+/u)
  */
 export function stringStats(string, stat, delimiter = /\s+/u) {
     const stats = textStats(string, graphemes(string), delimiter);
-    return stat in stats ? stats[stat] : "No statistic specified or statistic is not available";
+    if (!Object.hasOwn(stats, stat)) {
+        throw new Error(`Unknown statistic: ${stat}`);
+    }
+    return stats[stat];
 }
 
 /**

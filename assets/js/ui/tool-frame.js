@@ -3,6 +3,10 @@ import { bindInputList } from "./input-list.js";
 import { showToast } from "./toast.js";
 import { getLocalStorageItem, saveLocalStorage } from "./storage.js";
 import { countGraphemes } from "../lib/toolkit.js";
+import { escapeHtml } from "./escape.js";
+
+// Also given from here, as the tools import it with the frame
+export { escapeHtml };
 
 // Live typing stops here, where the large data warning starts; the buttons still work up to the 1 million cap
 const LIVE_LIMIT = 200000;
@@ -422,7 +426,6 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
     setStatus();
 }
 
-export const escapeHtml = (string) => String(string).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /**
  * Draws a "list" layout's results as labelled rows, each with its own copy button, optionally in groups. Each row reads

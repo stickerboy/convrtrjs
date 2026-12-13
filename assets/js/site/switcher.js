@@ -2,6 +2,8 @@
 // searched with Pagefind, which only loads the first time the switcher opens. Opens from the header search button,
 // Ctrl K (⌘ K on Apple devices) or /.
 
+import { escapeHtml } from "../ui/escape.js";
+
 const dialog = document.getElementById("switcher");
 
 if (dialog) {
@@ -31,10 +33,6 @@ if (dialog) {
     let options = [];
     let pages = { term: "", state: "idle", results: [] };
     let pagefind;
-
-    const escapeHtml = (str) => String(str ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
 
     const words = (term) => term.toLowerCase().split(/\s+/).filter(Boolean);
 

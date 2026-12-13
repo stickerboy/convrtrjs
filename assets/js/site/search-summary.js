@@ -1,9 +1,7 @@
 // Replacement for <pagefind-summary>, which only sets textContent and so can't render markup.
 // Renders the same translation strings, wrapping [COUNT] and [SEARCH_TERM] in badges.
 
-const escapeHtml = (str) => String(str ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[c]));
+import { escapeHtml } from "../ui/escape.js";
 
 const badge = (value) => `<span class="badge text-bg-convrtr">${escapeHtml(value)}</span>`;
 const formatText = (value) => `<span class="text-convrtr"><strong>${escapeHtml(value)}</strong></span>`;
