@@ -10,7 +10,7 @@ summary: >-
 {% from "macros/delimiter.njk" import delimiter %}
 {% set filename = page.fileSlug %}
 {% set intro %}
-    <p>Hexadecimal writes each byte as two digits from 0-9 and a-f. Paste hex with any of the usual delimiters between bytes (spaces, hyphens, colons, commas, semicolons, new lines, \x, 0x or %), or none, even mixed. Anything else, such as letters past f hidden in it, is left out, and listed under the input so none of it is lost.</p>
+    <p>Hexadecimal writes each byte as two digits from 0-9 and a-f. Paste hex with any of the usual delimiters between bytes (spaces, hyphens, colons, commas, semicolons, new lines, \x, 0x or %), or none, even mixed. Each run of digits is read in pairs from the left, and a digit left over gets a 0 in front, so <code class="tool-example">486</code> is 48 06. Anything else, such as letters past f hidden in it, is left out, and listed under the input so none of it is lost.</p>
     <p>Delimiter and Letters choose how Encode writes hex, and how the Hex tab shows it. Encode reads the input as text.</p>
     <p>More on the <a href="https://en.wikipedia.org/wiki/Hexadecimal" class="text-convrtr">hexadecimal</a> Wikipedia page.</p>
 {% endset %}

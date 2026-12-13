@@ -9,7 +9,7 @@ summary: >-
 {% from "macros/tool-frame.njk" import toolFrame %}
 {% set filename = page.fileSlug %}
 {% set intro %}
-    <p>Morsenary is binary disguised as Morse code: each dot and dash is a bit. Replace dots with 0 and dashes with 1 (or the other way round, with Digits) and decode the binary. Spaces and / are ignored.</p>
+    <p>Morsenary is binary disguised as Morse code: each dot and dash is a bit. Dots are 0 and dashes 1 (or the other way round, with Digits), and every 8 bits are a byte. Spaces, new lines and / are ignored, as Morsenary is often written in Morse's letter and word gaps. Anything else is refused rather than left out, as it can't be told apart from a dot or dash that's been mistyped.</p>
     <p>You can go further and use other characters or words in place of dots and dashes: set Dot and Dash to them, such as <code class="tool-example">x</code> and <code class="tool-example">o</code>. Encode reads the input as text.</p>
 {% endset %}
 {% call toolSection(intro) %}

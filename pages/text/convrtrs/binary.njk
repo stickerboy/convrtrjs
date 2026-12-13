@@ -9,7 +9,7 @@ summary: >-
 {% from "macros/tool-frame.njk" import toolFrame %}
 {% set filename = page.fileSlug %}
 {% set intro %}
-    <p>Binary writes each byte as eight 0s and 1s. Anything else in the input, such as commas, 0b prefixes or letters hidden in it, is left out, and listed under the input so none of it is lost. Spaces and new lines don't count.</p>
+    <p>Binary writes each byte as eight 0s and 1s. Anything else in the input, such as commas, 0b prefixes or letters hidden in it, is left out, and listed under the input so none of it is lost. Spaces and new lines don't count, but the bits must come to whole characters: a multiple of 8, or of 7 with 7 bits.</p>
     <p>Older puzzles may use 7 bits per character, as the original ASCII did, or write each character's bits backwards or with 0 and 1 swapped. The settings read and write all of these. Encode reads the input as text and writes it as binary.</p>
     <p>More on the <a href="https://en.wikipedia.org/wiki/Binary_numeral_system" class="text-convrtr">binary numeral system</a> Wikipedia page.</p>
 {% endset %}

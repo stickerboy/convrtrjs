@@ -9,7 +9,7 @@ summary: >-
 {% from "macros/tool-frame.njk" import toolFrame %}
 {% set filename = page.fileSlug %}
 {% set intro %}
-    <p>International Morse code. Spaces or new lines separate letters, and / separates words, with or without spaces around it. A code or character Morse doesn't have shows as &#xFFFD;, and the line under the result counts them.</p>
+    <p>International Morse code, as the ITU sets it out, plus the common extras ! &amp; ; _ and $. Spaces or new lines separate letters, and / separates words, with or without spaces around it. A code or character Morse doesn't have shows as &#xFFFD;, and the line under the result counts them.</p>
     <p>Puzzles sometimes write dots and dashes as other symbols or words: set Dot to <code class="tool-example">dit</code> and Dash to <code class="tool-example">dah</code>, and <code class="tool-example">ditditdit dahdahdah ditditdit</code> is SOS. Between words chooses whether words are separated by / or by spaces, as Morse is often written; with spaces, two or more between letters start a new word. Encode reads the input as text.</p>
     <p>More on the <a href="https://en.wikipedia.org/wiki/Morse_code" class="text-convrtr">Morse code</a> Wikipedia page.</p>
 {% endset %}

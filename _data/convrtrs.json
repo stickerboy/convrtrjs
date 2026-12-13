@@ -11,7 +11,7 @@
     },
     {
         "id": "binary",
-        "hint": "8 bits per character",
+        "hint": "8 bits per byte",
         "cardLabel": "Binary",
         "placeholder": "Example: 01001000 01100101 01101100 01101100 01101111",
         "buttonId": "binaryDecode",
@@ -22,7 +22,7 @@
     },
     {
         "id": "hex",
-        "hint": "Two characters per byte",
+        "hint": "Two digits per byte",
         "cardLabel": "Hexadecimal",
         "placeholder": "Example: 48 65 6c 6c 6f",
         "buttonId": "hexDecode",
@@ -59,7 +59,7 @@
         "cardLabel": "Reverse",
         "placeholder": "Example: olleH",
         "buttonId": "revDecode",
-        "buttonLabel": "Decode Reverse text",
+        "buttonLabel": "Decode Reverse",
         "html": false,
         "delimiter": false,
         "link": {
@@ -73,7 +73,7 @@
         "cardLabel": "ROT13",
         "placeholder": "Example: Uryyb",
         "buttonId": "rot13Decode",
-        "buttonLabel": "Decode Rot13",
+        "buttonLabel": "Decode ROT13",
         "html": true,
         "delimiter": false,
         "link": {
@@ -87,7 +87,7 @@
         "cardLabel": "Morse",
         "placeholder": "Example: .... . .-.. .-.. ---",
         "buttonId": "morseDecode",
-        "buttonLabel": "Decode Morse Code",
+        "buttonLabel": "Decode Morse",
         "html": true,
         "delimiter": false,
         "page": true
