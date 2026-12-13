@@ -4,15 +4,15 @@ import { convertBraille, translateBraille } from "../../assets/js/lib/misc/brail
 import { textToColours, coloursToText } from "../../assets/js/lib/misc/colors.js";
 import { convertElements, categoryKey } from "../../assets/js/lib/misc/elements.js";
 import { fralphabet } from "../../assets/js/lib/misc/forerunner.js";
-import { getKeyValue } from "../../assets/js/lib/toolkit.js";
 
 describe("forerunner", () => {
     it("maps each glyph to its character, plus space", () => {
         assert.equal(fralphabet.length, 38);
-        assert.equal(getKeyValue("…", fralphabet), "0");
-        assert.equal(getKeyValue("™", fralphabet), "A");
-        assert.equal(getKeyValue("Å", fralphabet), "Æ");
-        assert.equal(getKeyValue(" ", fralphabet), " ");
+        const glyphs = new Map(fralphabet);
+        assert.equal(glyphs.get("…"), "0");
+        assert.equal(glyphs.get("™"), "A");
+        assert.equal(glyphs.get("Å"), "Æ");
+        assert.equal(glyphs.get(" "), " ");
     });
 });
 

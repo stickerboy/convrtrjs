@@ -15,15 +15,6 @@ export const textMorseDict = Object.fromEntries(Object.entries(morseTextDict).ma
 
 
 /**
- * Trims whitespace from the start and end of a string. 
- * @param {string} input - The input string to be trimmed. 
- * @returns {string} The trimmed string. 
- **/
- export function cleanString(string) { 
-    return string.trim(); 
-}
-
-/**
  * Check if character/string is a letter
  * @param {string} string - The input character or string.
  * @returns {boolean} - True if the input is a letter, otherwise false.
@@ -56,38 +47,6 @@ export function matchCase(string, char) {
         return char.toUpperCase();
     }
     return char.toLowerCase();
-}
-
-/**
- * Retrieves the value associated with a given key or the key associated with a given value from an array of key-value pairs.
- * @param {string} searchString - The key or value to search for.
- * @param {Array<Array<string>>} array - An array of key-value pairs.
- * @param {string} [searchBy='key'] - Specify 'key' to search by key or 'value' to search by value.
- * @returns {string|null} - The corresponding key or value, or null if not found.
- */
-export function getKeyValue(searchString, array, searchBy = 'key') {
-    for (const pair of array) {
-        if (searchBy === 'key' && pair[0] === searchString) {
-            return pair[1];
-        } else if (searchBy === 'value' && pair[1] === searchString) {
-            return pair[0];
-        }
-    }
-    return null;
-}
-
-/**
- * Calculates the number of keys in an object.
- *
- * @param {Object} input - The input object to check the size of.
- * @returns {number} The number of keys in the object.
- * @throws {Error} Throws an error if the provided input is not an object.
- */
-export function objectSize(input) {
-    if (typeof input === 'object' && !Array.isArray(input) && input !== null) {
-        return Object.keys(input).length;
-    }
-    throw new Error("Input provided is not an object");
 }
 
 /**
@@ -192,37 +151,6 @@ export function characterKinds() {
  */
 export function reverseString(string) {
     return graphemes(string).reverse().join("");
-}
-
-/**
- * Split string every n items
- * https://stackoverflow.com/a/12686829/3172872
- * @param {string} string - The input string.
- * @param {number} number - The desired chunk length.
- * @returns {string} - The input string split into chunks.
- */
-export function splitString(string, number) {
-    return string.match(new RegExp(".{1," + number + "}", "g")).join(" ");
-}
-
-/**
- * Split string to array every n items
- * https://stackoverflow.com/a/12686829/3172872
- * @param {string} string - The input string.
- * @param {number} number - The desired chunk length.
- * @returns {Array<string>} - An array of chunks from the input string.
- */
-export function stringToArray(string, number) {
-    return string.match(new RegExp(".{1," + number + "}", "g"));
-}
-
-/**
- * Convert string to Binary
- * @param {string} string - The input string.
- * @returns {string} - The binary representation of the input string.
- */
-export function stringToBinary(string) {
-    return bytesToBinary(new TextEncoder().encode(string));
 }
 
 // Every byte in binary and hex, worked out once, so long data is written a byte at a time
@@ -409,37 +337,6 @@ export function bytesToHex(bytes, delimiter) {
 }
 
 /**
- * Convert to Hex
- * https://stackoverflow.com/a/69420340/3172872
- * @param {string} string - The input string.
- * @param {string} delimiter - The delimiter to use (e.g., '0x', '\\x').
- * @returns {string} - The hexadecimal representation of the input string.
- */
-export function stringToHex(string, delimiter) {
-    return bytesToHex(new TextEncoder().encode(string), delimiter);
-}
-
-/**
- * Decode Hex to string, as UTF-8, or one character per byte if the bytes aren't valid UTF-8. Any of the separators
- * hexToPairs accepts can be used.
- * @param {string} string - The input hexadecimal string.
- * @returns {string} - The decoded string.
- * @throws {Error} - If the hexadecimal contains invalid characters.
- */
-export function hexToString(string) {
-    return bytesToString(hexToBytes(string));
-}
-
-/**
- * Converts a string to Base64 encoding.
- * @param {string} string - The input string to encode.
- * @returns {string} - The Base64-encoded string.
- */
-export function stringToBase64(string) {
-    return bytesToBase64(new TextEncoder().encode(string));
-}
-
-/**
  * Applies the Rot13 algorithm to the string
  * @param {string} string - The input string.
  * @returns {string} - The Rot13-transformed string.
@@ -484,37 +381,6 @@ export function isUtf8(bytes) {
 }
 
 /**
- * Returns the number used to represent a character in Unicode (its code point)
- * @param {string} string - The input string (only its first character is used).
- * @returns {number} - The Unicode code point.
- */
-export function ord(string) {
-    return string.codePointAt(0);
-}
-
-/**
- * Convert string to space-separated string Decimals (one number per UTF-8 byte, like binary and hex)
- * @param {string} string - The input string.
- * @returns {string} - A space-separated string of decimal byte values.
- *
- * @example
- * // Input: "Hé"
- * // Output: "72 195 169"
- */
-export function stringToDecimal(string) {
-    return bytesToDecimal(new TextEncoder().encode(string));
-}
-
-/**
- * Converts an individual character to Decimal
- * @param {string} string - The input character.
- * @returns {number} - The decimal Unicode code point value.
- */
-export function string2Dec(string) {
-    return ord(string);
-}
-
-/**
  * Decimal to bytes. Numbers up to 255 are the bytes themselves; if any number is larger, they're all read as Unicode
  * code points instead (e.g. "8364" is €), and the bytes are that text as UTF-8. readAs can choose either.
  * @param {string} string - The input string containing decimal values, separated by spaces, commas, semicolons or new lines.
@@ -543,16 +409,6 @@ export function decimalToBytes(string, readAs = "auto") {
 }
 
 /**
- * Decimal to String: the text of the bytes decimalToBytes reads (see bytesToString).
- * @param {string} string - The input string containing space-separated decimal values.
- * @returns {string} - The decoded string.
- * @throws {Error} - If a value isn't a whole number, or is beyond the Unicode range.
- */
-export function decimalToString(string) {
-    return bytesToString(decimalToBytes(string));
-}
-
-/**
  * Return an array of unique character groups from a string, divided into chunks. Characters are counted as they are
  * seen (see graphemes), so an emoji with a skin tone or a flag is one character.
  * @param {string} str - The input string.
@@ -571,43 +427,4 @@ export function uniqueArray(str, chunkSize = 1) {
     }
 
     return [...new Set(chunks)];
-}
-
-/**
- * Simple and efficient method of returning frequency counts of each unique grouping of the same characters in an array
- * If a delimiter is present, removes those characters from the string before processing. Characters are counted as they are seen (see graphemes).
- * Based on code from this stackoverflow post
- * https://stackoverflow.com/a/66002712/3172872
- *
- * @param {string} string - The input string to be split and analyzed.
- * @param {number} chunkSize - The number of characters in each substring segment.
- * @param {string} [delimiter] - The delimiter used to separate characters in the input string (optional).
- * @returns {Object} An object containing substrings as keys and their frequencies as values.
- *
- * @example
- * // Input: "he:ll:oh:el:lo", 2, ":"
- * // Output: { he: 1, ll: 1, oh: 1, el: 1, lo: 1 }
- */
-export function countArrayFreq(string, chunkSize = 1, delimiter) {
-    // Remove the delimiter from the string if it is present
-    if (delimiter) {
-        string = string.split(delimiter).join("");
-    }
-
-    // Split the string into substrings of the specified chunk size
-    const characters = graphemes(string);
-    let split = [];
-    for (let i = 0; i <= characters.length - chunkSize; i += chunkSize) {
-        const chunk = characters.slice(i, i + chunkSize);
-        // Check if all characters in the chunk are the same
-        if (chunk.every(char => char === chunk[0])) {
-            split.push(chunk.join(""));
-        }
-    }
-
-    // Count the frequencies of the substrings
-    return split.reduce((counts, curr) => {
-        counts[curr] = (counts[curr] || 0) + 1;
-        return counts;
-    }, {});
 }

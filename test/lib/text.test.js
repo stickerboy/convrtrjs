@@ -7,9 +7,18 @@ import { flipText, flipCharacters } from "../../assets/js/lib/text/flip.js";
 import * as replace from "../../assets/js/lib/text/replace.js";
 import { stringStats, characterFrequencies, textStats } from "../../assets/js/lib/text/frequencies.js";
 
+// Text to and from each format through bytes, as the tools do it
+const encode = (text) => new TextEncoder().encode(text);
+const stringToBinary = (text) => toolkit.bytesToBinary(encode(text));
+const stringToHex = (text, delimiter) => toolkit.bytesToHex(encode(text), delimiter);
+const hexToString = (hex) => toolkit.bytesToString(toolkit.hexToBytes(hex));
+const stringToBase64 = (text) => toolkit.bytesToBase64(encode(text));
+const stringToDecimal = (text) => toolkit.bytesToDecimal(encode(text));
+const decimalToString = (decimal) => toolkit.bytesToString(toolkit.decimalToBytes(decimal));
+
 describe("binary", () => {
     it("encodes text as space-separated bytes", () => {
-        assert.equal(toolkit.stringToBinary("Hi"), "01001000 01101001");
+        assert.equal(stringToBinary("Hi"), "01001000 01101001");
     });
     it("decodes back", () => {
         assert.equal(convrtrs.binaryToString("01001000 01101001"), "Hi");
@@ -18,7 +27,7 @@ describe("binary", () => {
         assert.throws(() => convrtrs.binaryToString("0100100"), /divisible by 8/);
     });
     it("round-trips non-ASCII text", () => {
-        assert.equal(convrtrs.binaryToString(toolkit.stringToBinary("Café ✓ 😀")), "Café ✓ 😀");
+        assert.equal(convrtrs.binaryToString(stringToBinary("Café ✓ 😀")), "Café ✓ 😀");
     });
     it("reads bits however they're spaced", () => {
         assert.equal(convrtrs.binaryToString("0100100001101001"), "Hi");
@@ -31,7 +40,7 @@ describe("binary", () => {
     });
     it("handles large input", () => {
         const text = "Hello, World! ".repeat(20000);
-        assert.equal(convrtrs.binaryToString(toolkit.stringToBinary(text)), text);
+        assert.equal(convrtrs.binaryToString(stringToBinary(text)), text);
     });
 });
 
@@ -45,44 +54,44 @@ describe("bytesToString", () => {
 
 describe("hex", () => {
     it("encodes with each delimiter", () => {
-        assert.equal(toolkit.stringToHex("Hi", " "), "48 69");
-        assert.equal(toolkit.stringToHex("Hi", ""), "4869");
-        assert.equal(toolkit.stringToHex("Hi", "-"), "48-69");
-        assert.equal(toolkit.stringToHex("Hi", "0x"), "0x480x69");
-        assert.equal(toolkit.stringToHex("Hi", "\\x"), "\\x48\\x69");
-        assert.equal(toolkit.stringToHex("Hi", "%"), "%48%69");
+        assert.equal(stringToHex("Hi", " "), "48 69");
+        assert.equal(stringToHex("Hi", ""), "4869");
+        assert.equal(stringToHex("Hi", "-"), "48-69");
+        assert.equal(stringToHex("Hi", "0x"), "0x480x69");
+        assert.equal(stringToHex("Hi", "\\x"), "\\x48\\x69");
+        assert.equal(stringToHex("Hi", "%"), "%48%69");
     });
     it("decodes whichever delimiter the hex uses", () => {
         for (const hex of ["48 69", "4869", "48-69", "48:69", "48,69", "48;69", "0x480x69", "\\x48\\x69", "%48%69", "0x48, 0x69", "48\n69"]) {
-            assert.equal(toolkit.hexToString(hex), "Hi", hex);
+            assert.equal(hexToString(hex), "Hi", hex);
         }
     });
     it("decodes what it encodes, with every delimiter", () => {
         for (const d of [" ", "-", ":", ",", "\\x", "0x", "0x, ", "%", ""]) {
-            assert.equal(toolkit.hexToString(toolkit.stringToHex("Hello", d)), "Hello", d);
+            assert.equal(hexToString(stringToHex("Hello", d)), "Hello", d);
         }
     });
     it("ignores surrounding whitespace", () => {
-        assert.equal(toolkit.hexToString(" 4869\n"), "Hi");
+        assert.equal(hexToString(" 4869\n"), "Hi");
     });
     it("falls back to one character per byte when the bytes aren't UTF-8", () => {
-        assert.equal(toolkit.hexToString("48 e9"), "Hé");
+        assert.equal(hexToString("48 e9"), "Hé");
     });
     it("round-trips non-ASCII text (UTF-8)", () => {
-        assert.equal(toolkit.hexToString(toolkit.stringToHex("Café ✓", " ")), "Café ✓");
+        assert.equal(hexToString(stringToHex("Café ✓", " ")), "Café ✓");
     });
     it("rejects invalid hex", () => {
-        assert.throws(() => toolkit.hexToString("4G 69"), /invalid characters/);
+        assert.throws(() => hexToString("4G 69"), /invalid characters/);
     });
 });
 
 describe("base64", () => {
     it("encodes and decodes", () => {
-        assert.equal(toolkit.stringToBase64("Hello World"), "SGVsbG8gV29ybGQ=");
+        assert.equal(stringToBase64("Hello World"), "SGVsbG8gV29ybGQ=");
         assert.equal(convrtrs.base64ToString("SGVsbG8gV29ybGQ="), "Hello World");
     });
     it("handles non-ASCII text (UTF-8)", () => {
-        assert.equal(toolkit.stringToBase64("✓"), "4pyT");
+        assert.equal(stringToBase64("✓"), "4pyT");
         assert.equal(convrtrs.base64ToString("4pyT"), "✓");
     });
     it("rejects invalid Base64", () => {
@@ -117,31 +126,26 @@ describe("bytes that aren't text", () => {
 
 describe("decimal", () => {
     it("encodes and decodes ASCII", () => {
-        assert.equal(toolkit.stringToDecimal("Hi"), "72 105");
-        assert.equal(toolkit.decimalToString("72 105"), "Hi");
+        assert.equal(stringToDecimal("Hi"), "72 105");
+        assert.equal(decimalToString("72 105"), "Hi");
     });
     it("round-trips non-ASCII text", () => {
-        assert.equal(toolkit.decimalToString(toolkit.stringToDecimal("Café ✓ 😀")), "Café ✓ 😀");
+        assert.equal(decimalToString(stringToDecimal("Café ✓ 😀")), "Café ✓ 😀");
     });
     it("encodes one number per UTF-8 byte, like binary and hex", () => {
-        assert.equal(toolkit.stringToDecimal("Hé"), "72 195 169");
+        assert.equal(stringToDecimal("Hé"), "72 195 169");
     });
     it("decodes Latin-1 bytes and Unicode code points", () => {
-        assert.equal(toolkit.decimalToString("233"), "é");
-        assert.equal(toolkit.decimalToString("8364 49 48"), "€10");
-        assert.equal(toolkit.decimalToString("128512"), "😀");
-        assert.equal(toolkit.decimalToString("  72   105 "), "Hi");
-        assert.equal(toolkit.decimalToString(""), "");
+        assert.equal(decimalToString("233"), "é");
+        assert.equal(decimalToString("8364 49 48"), "€10");
+        assert.equal(decimalToString("128512"), "😀");
+        assert.equal(decimalToString("  72   105 "), "Hi");
+        assert.equal(decimalToString(""), "");
     });
     it("rejects values that aren't whole numbers in the Unicode range", () => {
-        assert.throws(() => toolkit.decimalToString("72 abc"), /invalid values/);
-        assert.throws(() => toolkit.decimalToString("72.5"), /invalid values/);
-        assert.throws(() => toolkit.decimalToString("1114112"), /invalid values/);
-    });
-    it("ord and string2Dec return the Unicode code point", () => {
-        assert.equal(toolkit.ord("A"), 65);
-        assert.equal(toolkit.ord("é"), 233);
-        assert.equal(toolkit.string2Dec("😀"), 128512);
+        assert.throws(() => decimalToString("72 abc"), /invalid values/);
+        assert.throws(() => decimalToString("72.5"), /invalid values/);
+        assert.throws(() => decimalToString("1114112"), /invalid values/);
     });
 });
 
@@ -239,8 +243,8 @@ describe("what Convrtrs accepts", () => {
         assert.equal(convrtrs.morsenaryToString(""), "");
     });
     it("reads decimal separated by commas, but not hex or exponents", () => {
-        assert.equal(toolkit.decimalToString("72, 105"), "Hi");
-        assert.equal(toolkit.decimalToString("72;105,"), "Hi");
+        assert.equal(decimalToString("72, 105"), "Hi");
+        assert.equal(decimalToString("72;105,"), "Hi");
         for (const text of ["0x48", "1e2", "-5", ","]) {
             assert.throws(() => toolkit.decimalToBytes(text), /invalid values/, text);
         }
@@ -440,14 +444,12 @@ describe("replace, with a regex pattern", () => {
     });
 });
 
-describe("unique characters and frequencies (toolkit)", () => {
-    it("finds unique characters and counts them", () => {
+describe("unique characters (toolkit)", () => {
+    it("finds unique characters", () => {
         assert.deepEqual(toolkit.uniqueArray("hello"), ["h", "e", "l", "o"]);
-        assert.deepEqual(toolkit.countArrayFreq("hello"), { h: 1, e: 1, l: 2, o: 1 });
     });
-    it("keeps emoji whole when finding and counting unique characters", () => {
+    it("keeps emoji whole when finding unique characters", () => {
         assert.deepEqual(toolkit.uniqueArray("a😀😀"), ["a", "😀"]);
-        assert.deepEqual(toolkit.countArrayFreq("😀😀"), { "😀": 2 });
     });
 });
 
