@@ -15,7 +15,7 @@ To comply with the **General Data Protection Regulation (GDPR)**:
 - We provide a **cookie banner** that allows you to opt in or out of analytics tracking.
 - We have signed Google’s **Data Processing Agreement (DPA)** as required by GDPR.
 
-You can learn more about [how Google uses data<i class="bi bi-box-arrow-up-right opacity-75 ms-1" focusable="false" aria-hidden="false"></i>](https://policies.google.com/technologies/partner-sites).
+You can learn more about [how Google uses data<i class="bi bi-box-arrow-up-right opacity-75 ms-1" focusable="false" aria-hidden="true"></i>](https://policies.google.com/technologies/partner-sites).
 
 ## What We Store Locally
 
@@ -45,12 +45,13 @@ We ensure that local storage is used only for functionality that improves your e
     </div>
 </div>
 
-You can clear your local storage at any time to reset your preferences.
+You can see, export or reset everything saved at any time on **[Settings → Your data](/settings/#data)**.
 
 ## Your Choices
 
+- You can **see, export or reset your saved settings** on **[Settings → Your data](/settings/#data)**, with an undo if you change your mind.
 - You can **clear your browser’s local storage** at any time to reset your preferences.
-- You can **[opt out of Google Analytics tracking<i class="bi bi-box-arrow-up-right opacity-75 ms-1" focusable="false" aria-hidden="false"></i>](https://support.google.com/analytics/answer/181881)** using browser extensions like Google Analytics Opt-out.  
+- You can **[opt out of Google Analytics tracking<i class="bi bi-box-arrow-up-right opacity-75 ms-1" focusable="false" aria-hidden="true"></i>](https://support.google.com/analytics/answer/181881)** using browser extensions like Google Analytics Opt-out.  
 - You can view and change **<a href="#" id="open_preferences_center" class="text-convrtr">your cookies preferences</a>** (this opens in a modal pop-up).
 
 
