@@ -511,6 +511,10 @@ export function uniqueArray(str, chunkSize = 1) {
     }
 
     const characters = graphemes(str);
+    // One character at a time, the usual way, needs no chunks building
+    if (chunkSize === 1) {
+        return [...new Set(characters)];
+    }
     const chunks = [];
     for (let i = 0; i < characters.length; i += chunkSize) {
         chunks.push(characters.slice(i, i + chunkSize).join(""));

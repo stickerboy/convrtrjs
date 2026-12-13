@@ -65,20 +65,40 @@ function findElements(elements, prop, value) {
 export async function convertElements(string, sourceProp, targetProp, removeDelimiters = false) {
     const ELEMENTS = await loadElements();
     const values = string.trim().split(/[ ,:;-]+/).filter(Boolean);
+    // Each different value is looked up once: text usually repeats the same few, and each lookup goes through every
+    // element
+    const converted = new Map();
     const results = values.map((value) => {
-        const found = findElements(ELEMENTS, sourceProp, value);
-        if (found.length === 0) {
-            throw new Error(`No element has the ${PROPERTY_NAMES[sourceProp] ?? sourceProp} "${value}"`);
+        if (!converted.has(value)) {
+            converted.set(value, convertOne(ELEMENTS, value, sourceProp, targetProp));
         }
-        const withValue = found.filter((el) => hasValue(el, targetProp));
-        if (withValue.length === 0) {
-            const names = found.map((el) => el.name).join(" and ");
-            throw new Error(`${names} ${found.length > 1 ? "have" : "has"} no ${PROPERTY_NAMES[targetProp] ?? targetProp} in the data`);
-        }
-        // Elements sharing a value can share the one converted to as well, which is given once
-        return [...new Set(withValue.map((el) => el[targetProp]))].join("/");
+        return converted.get(value);
     });
     return results.join(removeDelimiters ? "" : (string.match(/[ ,:;-]+/)?.[0] ?? " "));
+}
+
+/**
+ * Converts one value from one element property to another, such as "He" from symbol to number.
+ *
+ * @param {object[]} elements - The elements.
+ * @param {string} value - The value, as typed.
+ * @param {string} sourceProp - The property it is.
+ * @param {string} targetProp - The property to give.
+ * @returns {string} - The converted value; several, joined by /, if elements sharing the value differ in it.
+ * @throws {Error} - If no element has the value, or those that do have nothing for the target property.
+ */
+function convertOne(elements, value, sourceProp, targetProp) {
+    const found = findElements(elements, sourceProp, value);
+    if (found.length === 0) {
+        throw new Error(`No element has the ${PROPERTY_NAMES[sourceProp] ?? sourceProp} "${value}"`);
+    }
+    const withValue = found.filter((el) => hasValue(el, targetProp));
+    if (withValue.length === 0) {
+        const names = found.map((el) => el.name).join(" and ");
+        throw new Error(`${names} ${found.length > 1 ? "have" : "has"} no ${PROPERTY_NAMES[targetProp] ?? targetProp} in the data`);
+    }
+    // Elements sharing a value can share the one converted to as well, which is given once
+    return [...new Set(withValue.map((el) => el[targetProp]))].join("/");
 }
 
 // Element categories, grouped as the periodic table colours them: [key, name, test]. Unconfirmed elements ("unknown,

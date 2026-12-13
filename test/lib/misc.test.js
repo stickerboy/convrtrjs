@@ -146,3 +146,16 @@ describe("periodic elements", () => {
         assert.equal(categoryKey("something new"), "unknown");
     });
 });
+
+describe("elements converter with repeated values", () => {
+    it("gives the same answer for each repeat, and stops at the first value no element has", async () => {
+        assert.equal(await convertElements("H He H He", "symbol", "number"), "1 2 1 2");
+        await assert.rejects(() => convertElements("H Xx H", "symbol", "name"), /No element has the symbol "Xx"/);
+    });
+    it("converts 160,000 values quickly", async () => {
+        await convertElements("H", "symbol", "number");
+        const start = performance.now();
+        await convertElements("H He Li Be B C N O ".repeat(20000), "symbol", "number");
+        assert.ok(performance.now() - start < 500);
+    });
+});
