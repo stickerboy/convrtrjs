@@ -1,4 +1,4 @@
-import { isLetter, matchCase } from "../toolkit.js";
+import { letterTable, mapLetters } from "../toolkit.js";
 import { upperAlphabet } from "./common.js";
 
 /**
@@ -10,15 +10,8 @@ import { upperAlphabet } from "./common.js";
  */
 export default function rot(string, n = -13, alpha = upperAlphabet) {
     const length = alpha.length;
-    n = (n % length + length) % length; // Normalize n to ensure it's positive and within the alphabet range
-    let result = "";
-    for (const char of string) {
-        if (isLetter(char)) {
-            const currentPosition = alpha.indexOf(char.toUpperCase());
-            result += matchCase(char, alpha[(currentPosition + n) % length]);
-        } else {
-            result += char;
-        }
-    }
-    return result;
+    // Any whole number, positive or negative, as a shift of 0 to 25
+    const shift = ((n % length) + length) % length;
+    // Each letter becomes the one shift places along the alphabet, so the alphabet turned round by shift
+    return mapLetters(string, letterTable(alpha, alpha.slice(shift) + alpha.slice(0, shift)));
 }

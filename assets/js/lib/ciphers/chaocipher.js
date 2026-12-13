@@ -1,3 +1,5 @@
+import { codesToString } from "../toolkit.js";
+
 const LEFT = "HXUCZVAMDSLKPEFJRIGTWOBNYQ";
 const RIGHT = "PTLNBQDEOYSFAVZKGJRIHWXUMC";
 /**
@@ -8,20 +10,6 @@ const RIGHT = "PTLNBQDEOYSFAVZKGJRIHWXUMC";
  */
 function toWheel(letters) {
     return Uint8Array.from(letters, (letter) => letter.charCodeAt(0) - 65);
-}
-
-/**
- * Rotates a wheel by a given number of steps.
- *
- * @param {Array} wheel - The wheel array to rotate.
- * @param {number} steps - The number of steps to rotate.
- * @returns {Array} - The rotated wheel.
- */
-export function rotateWheel(wheel, steps) {
-    if (steps < 0) {
-        steps = wheel.length + steps;
-    }
-    return wheel.slice(steps).concat(wheel.slice(0, steps));
 }
 
 /**
@@ -117,10 +105,5 @@ export function runChaocipher(string, mode, inc_a, del_a, inc_b, del_b) {
         [left, spareLeft] = [spareLeft, left];
         [right, spareRight] = [spareRight, right];
     }
-    // In slices, as String.fromCharCode takes a limited number of arguments
-    let result = "";
-    for (let i = 0; i < codes.length; i += 8192) {
-        result += String.fromCharCode(...codes.subarray(i, i + 8192));
-    }
-    return result;
+    return codesToString(codes);
 }

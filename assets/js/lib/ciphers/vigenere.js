@@ -1,4 +1,4 @@
-import { isLetter, isUpperCase } from "../toolkit.js";
+import { applyKey } from "./common.js";
 
 /**
  * Encrypts a string using the Vigenère cipher.
@@ -6,29 +6,14 @@ import { isLetter, isUpperCase } from "../toolkit.js";
  * @param {string} string - The original string to be encrypted.
  * @param {string} key - The encryption key.
  * @returns {string} - The encrypted string.
+ * @throws {Error} - If the key is empty, or has anything but the letters A to Z.
  *
  * @example
  * // Input: "Hello, World!" with key "KEY"
  * // Output: "Rijvs Uyvjn!"
  */
 export function vigenereEncrypt(string, key) {
-    let result = "";
-
-    for (let i = 0, j = 0; i < string.length; i++) {
-        const c = string.charAt(i);
-        if (isLetter(c)) {
-            const keyChar = key[j % key.length];
-            if (isUpperCase(c)) {
-                result += String.fromCharCode((c.charCodeAt(0) - 65 + keyChar.toUpperCase().charCodeAt(0) - 65) % 26 + 65);
-            } else {
-                result += String.fromCharCode((c.charCodeAt(0) - 97 + keyChar.toLowerCase().charCodeAt(0) - 97) % 26 + 97);
-            }
-            j++;
-        } else {
-            result += c;
-        }
-    }
-    return result;
+    return applyKey(string, key, (letter, shift) => letter + shift);
 }
 
 /**
@@ -37,27 +22,12 @@ export function vigenereEncrypt(string, key) {
  * @param {string} string - The encrypted string to be decrypted.
  * @param {string} key - The decryption key.
  * @returns {string} - The original plaintext string.
+ * @throws {Error} - If the key is empty, or has anything but the letters A to Z.
  *
  * @example
  * // Input: "Rijvs Uyvjn!" with key "KEY"
  * // Output: "Hello, World!"
  */
 export function vigenereDecrypt(string, key) {
-    let result = "";
-
-    for (let i = 0, j = 0; i < string.length; i++) {
-        const c = string.charAt(i);
-        if (isLetter(c)) {
-            const keyChar = key[j % key.length];
-            if (isUpperCase(c)) {
-                result += String.fromCharCode((c.charCodeAt(0) - keyChar.toUpperCase().charCodeAt(0) + 26) % 26 + 65);
-            } else {
-                result += String.fromCharCode((c.charCodeAt(0) - keyChar.toLowerCase().charCodeAt(0) + 26) % 26 + 97);
-            }
-            j++;
-        } else {
-            result += c;
-        }
-    }
-    return result;
+    return applyKey(string, key, (letter, shift) => letter - shift);
 }

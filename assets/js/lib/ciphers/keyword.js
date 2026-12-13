@@ -1,11 +1,16 @@
-import { matchCase } from '../toolkit.js';
+import { letterTable, mapLetters } from '../toolkit.js';
 import { getCustomAlphabet, upperAlphabet } from './common.js';
 
 /**
  * Replaces each letter found in one alphabet with the letter at the same position in another, keeping its case.
+ *
+ * @param {string} string - The text.
+ * @param {string} from - The alphabet the text is in, 26 capitals.
+ * @param {string} to - The alphabet to change it to, 26 capitals.
+ * @returns {string} - The text, changed.
  */
 function translate(string, from, to) {
-    return string.replace(/[A-Za-z]/g, (c) => matchCase(c, to[from.indexOf(c.toUpperCase())]));
+    return mapLetters(string, letterTable(from, to));
 }
 
 /**

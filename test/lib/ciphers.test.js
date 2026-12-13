@@ -176,3 +176,42 @@ describe("rail fence with accented letters", () => {
         assert.equal(railFenceDecode(railFenceEncode("Café Жук", 2), 2), "CaféЖук");
     });
 });
+
+describe("letter tables and the keyed loop", () => {
+    const awkward = "Ünïcödé 😀 & <b>tags</b>\r\n\tZz Aa 0-9 [`{@";
+    it("leave everything but A to Z as it is, including the characters either side of the letters in ASCII", () => {
+        assert.equal(atbashCipher(awkward), "Ümïxöwé 😀 & <y>gzth</y>\r\n\tAa Zz 0-9 [`{@");
+        assert.equal(rot(awkward, 13), "Üaïpöqé 😀 & <o>gntf</o>\r\n\tMm Nn 0-9 [`{@");
+        assert.equal(vigenereEncrypt("[`{@ Az", "B"), "[`{@ Ba");
+    });
+    it("round-trip awkward text", () => {
+        assert.equal(vigenereDecrypt(vigenereEncrypt(awkward, "Key"), "Key"), awkward);
+        assert.equal(beaufortCipher(beaufortCipher(awkward, "Key"), "Key"), awkward);
+        assert.equal(keywordDecode(keywordEncode(awkward, "kryptos"), "kryptos"), awkward);
+        for (let n = -30; n <= 30; n++) {
+            assert.equal(rot(rot(awkward, n, getCustomAlphabet("KEY")), -n, getCustomAlphabet("KEY")), awkward, `shift ${n}`);
+        }
+    });
+    it("give the published examples", () => {
+        assert.equal(rot("Why did the chicken cross the road?", 13), "Jul qvq gur puvpxra pebff gur ebnq?");
+        assert.equal(rot("THE QUICK BROWN FOX", 3), "WKH TXLFN EURZQ IRA");
+        assert.equal(keywordEncode("flee at once. we are discovered!", "ZEBRAS"), "siaa zq lkba. va zoa rfpbluaoar!");
+        assert.equal(vigenereEncrypt("attack at dawn", "LeMoN"), "lxfopv ef rnhr");
+    });
+    it("refuse an empty key, or one with more than letters", () => {
+        for (const run of [vigenereEncrypt, vigenereDecrypt, beaufortCipher]) {
+            assert.throws(() => run("Hello", ""), /A key is required/);
+            assert.throws(() => run("Hello", "two words"), /only have the letters A to Z/);
+            assert.throws(() => run("Hello", "café"), /only have the letters A to Z/);
+        }
+    });
+    it("go through 1 MB quickly", () => {
+        const text = "The quick brown fox jumps over the lazy dog. ".repeat(23000);
+        for (const [name, run] of [["rot", () => rot(text, 3)], ["vigenere", () => vigenereEncrypt(text, "LEMON")],
+            ["beaufort", () => beaufortCipher(text, "LEMON")], ["keyword", () => keywordEncode(text, "ZEBRAS")], ["atbash", () => atbashCipher(text)]]) {
+            const start = performance.now();
+            run();
+            assert.ok(performance.now() - start < 400, name);
+        }
+    });
+});

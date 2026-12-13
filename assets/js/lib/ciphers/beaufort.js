@@ -1,5 +1,5 @@
-import { atbashCipher } from "./atbash.js";
-import { vigenereDecrypt } from "./vigenere.js";
+import { applyKey } from "./common.js";
+
 /**
  * Encrypts or decrypts a string using the Beaufort cipher.
  * The encryption and decryption process is identical.
@@ -7,6 +7,7 @@ import { vigenereDecrypt } from "./vigenere.js";
  * @param {string} string - The original string to be encrypted or decrypted.
  * @param {string} key - The encryption/decryption key.
  * @returns {string} - The encrypted or decrypted string.
+ * @throws {Error} - If the key is empty, or has anything but the letters A to Z.
  *
  * @example
  * // Input: "Hello, World!" with key "KEY"
@@ -16,8 +17,6 @@ import { vigenereDecrypt } from "./vigenere.js";
  * // Output: "Hello, World!"
  */
 export function beaufortCipher(string, key) {
-    const transformedString = atbashCipher(string);
-    const transformedKey = atbashCipher(key);
-
-    return vigenereDecrypt(transformedString, transformedKey);
+    // Each letter is the key's letter take away the text's, which is why the same step encrypts and decrypts
+    return applyKey(string, key, (letter, shift) => shift - letter);
 }

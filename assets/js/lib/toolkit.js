@@ -1,5 +1,58 @@
-export const alphabet	= " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-export const alphaRot  = " NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm";
+// The capital letters, in order
+export const UPPER_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/**
+ * Turns character codes into text, in slices, as String.fromCharCode takes a limited number of arguments.
+ *
+ * @param {Uint8Array|Uint16Array|number[]} codes - The character codes (UTF-16 units, or bytes as Latin-1).
+ * @returns {string} - The text.
+ */
+export function codesToString(codes) {
+    let text = "";
+    for (let i = 0; i < codes.length; i += 8192) {
+        text += String.fromCharCode.apply(null, codes.slice(i, i + 8192));
+    }
+    return text;
+}
+
+/**
+ * A table for mapLetters: each letter in one alphabet becomes the letter in the same place in another, in both
+ * cases, and every other character stays as it is.
+ *
+ * @param {string} from - The letters to change, in capitals, such as "ABC…Z".
+ * @param {string} to - What each becomes, in capitals, such as "ZYX…A" for Atbash.
+ * @returns {Uint16Array} - What each character code from 0 to 127 becomes.
+ */
+export function letterTable(from, to) {
+    const table = Uint16Array.from({ length: 128 }, (_, code) => code);
+    for (let i = 0; i < from.length; i++) {
+        const upper = from.charCodeAt(i);
+        const target = to.charCodeAt(i);
+        table[upper] = target;
+        table[upper | 32] = target | 32;
+    }
+    return table;
+}
+
+/**
+ * Changes each letter through a table from letterTable, a character code at a time, leaving everything else (and
+ * anything past ASCII, such as accented letters and emoji) as it is. Much quicker than replacing letter by letter.
+ *
+ * @param {string} string - The text.
+ * @param {Uint16Array} table - What each character code from 0 to 127 becomes.
+ * @returns {string} - The text, changed.
+ */
+export function mapLetters(string, table) {
+    const codes = new Uint16Array(string.length);
+    for (let i = 0; i < string.length; i++) {
+        const code = string.charCodeAt(i);
+        codes[i] = code < 128 ? table[code] : code;
+    }
+    return codesToString(codes);
+}
+
+// ROT13: each letter swaps with the one 13 places along
+const ROT13 = letterTable(UPPER_LETTERS, UPPER_LETTERS.slice(13) + UPPER_LETTERS.slice(0, 13));
 
 // Morse map
 export const morseTextDict = {
@@ -178,18 +231,13 @@ export function bytesToDecimal(bytes) {
 }
 
 /**
- * Writes bytes as Base64. Builds the text btoa needs in slices, as String.fromCharCode takes a limited number of
- * arguments.
+ * Writes bytes as Base64, from the one-character-per-byte text btoa needs.
  *
  * @param {Uint8Array|number[]} bytes - The byte values, 0 to 255.
  * @returns {string} - The Base64.
  */
 export function bytesToBase64(bytes) {
-    let binary = "";
-    for (let i = 0; i < bytes.length; i += 8192) {
-        binary += String.fromCharCode(...bytes.slice(i, i + 8192));
-    }
-    return btoa(binary);
+    return btoa(codesToString(bytes));
 }
 
 
@@ -342,7 +390,7 @@ export function bytesToHex(bytes, delimiter) {
  * @returns {string} - The Rot13-transformed string.
  */
 export function rot13(string) {
-    return string.replace(/[A-Za-z]/g, c => alphaRot[alphabet.indexOf(c)]);
+    return mapLetters(string, ROT13);
 }
 
 /**
@@ -356,12 +404,8 @@ export function bytesToString(bytes) {
     try {
         return new TextDecoder("utf-8", { fatal: true }).decode(array);
     } catch {
-        // Not valid UTF-8 - one character per byte, in chunks to stay within argument limits on large input
-        let result = "";
-        for (let i = 0; i < array.length; i += 8192) {
-            result += String.fromCharCode(...array.subarray(i, i + 8192));
-        }
-        return result;
+        // Not valid UTF-8 - one character per byte
+        return codesToString(array);
     }
 }
 
