@@ -1,4 +1,4 @@
-import { readBase64, writeBase64 } from '../../../lib/text/convrtrs.js';
+import { readBase64, writeBase64, base64PiecesNote } from '../../../lib/text/convrtrs.js';
 import { bindFormatPage } from '../../../ui/format-page.js';
 
 const alphabet = document.getElementById("base64Alphabet");
@@ -9,7 +9,10 @@ bindFormatPage({
     id: "base64",
     name: "Base64",
     tab: "Base64",
-    decode: (text) => readBase64(text),
+    decode: (text) => {
+        const read = readBase64(text);
+        return { ...read, note: base64PiecesNote(read.pieces) };
+    },
     encode: (bytes) => writeBase64(bytes, { urlSafe: alphabet.value === "url", padding: padding.checked, lineLength: Number(lines.value) }),
     watch: ["base64Alphabet", "base64Padding", "base64Lines"],
     flow: (mode) => {

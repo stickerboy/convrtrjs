@@ -161,17 +161,22 @@ export function readHex(string) {
 // Anything that isn't in either Base64 alphabet, padding or a space
 const NOT_BASE64 = /[^A-Za-z0-9+/=_\s-]/gu;
 
+// Where one piece of Base64 ends with padding and another starts, as = only belongs at the end
+const BETWEEN_PIECES = /(?<==)(?=[^=])/;
+
 /**
  * Reads Base64 as bytes, ignoring anything outside its alphabets, and listing what it ignored. Spaces and new lines
- * are left out without being listed, as long Base64 is often broken into lines.
+ * are left out without being listed, as long Base64 is often broken into lines. Padding (=) partway through means
+ * pieces of Base64 have been joined together, so each piece is read on its own and their bytes joined.
  *
  * @param {string} string - The Base64.
- * @returns {{bytes: Uint8Array, other: string[]}} - The bytes, and each character ignored, in order.
+ * @returns {{bytes: Uint8Array, other: string[], pieces: number}} - The bytes, each character ignored, in order, and
+ *   how many pieces of Base64 there were (1 unless some were joined together).
  * @throws {Error} - If there's text but no Base64 characters, or what's left isn't valid Base64.
  *
  * @example
- * // Input: "SGk*="
- * // Output: { bytes: [72, 105], other: ["*"] }
+ * // Input: "SGk*=" and "SGk=SGk="
+ * // Output: { bytes: [72, 105], other: ["*"], pieces: 1 } and { bytes: [72, 105, 72, 105], other: [], pieces: 2 }
  */
 export function readBase64(string) {
     const other = string.match(NOT_BASE64) ?? [];
@@ -179,7 +184,28 @@ export function readBase64(string) {
     if (other.length && !/[A-Za-z0-9+/_-]/.test(base64)) {
         throw new Error("There's no Base64 here: use A-Z, a-z, 0-9, + and /");
     }
-    return { bytes: base64ToBytes(base64), other };
+    const pieces = base64.split(BETWEEN_PIECES);
+    if (pieces.length === 1) {
+        return { bytes: base64ToBytes(base64), other, pieces: 1 };
+    }
+    const read = pieces.map(base64ToBytes);
+    const bytes = new Uint8Array(read.reduce((total, piece) => total + piece.length, 0));
+    let offset = 0;
+    for (const piece of read) {
+        bytes.set(piece, offset);
+        offset += piece.length;
+    }
+    return { bytes, other, pieces: pieces.length };
+}
+
+/**
+ * Says that Base64 was read as pieces joined together, for the line under a result.
+ *
+ * @param {number} pieces - How many pieces readBase64 found.
+ * @returns {string} The note, or "" for a single piece.
+ */
+export function base64PiecesNote(pieces) {
+    return pieces > 1 ? `Read as ${pieces.toLocaleString()} pieces of Base64 joined together` : "";
 }
 
 /**

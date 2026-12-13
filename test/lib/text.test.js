@@ -266,12 +266,12 @@ describe("what Convrtrs accepts", () => {
 describe("readHex, readBase64 and readDecimal", () => {
     it("read clean input with nothing ignored", () => {
         assert.deepEqual(convrtrs.readHex("0x48, 0x69"), { bytes: Uint8Array.from([72, 105]), other: [] });
-        assert.deepEqual(convrtrs.readBase64("SGk=\n"), { bytes: Uint8Array.from([72, 105]), other: [] });
+        assert.deepEqual(convrtrs.readBase64("SGk=\n"), { bytes: Uint8Array.from([72, 105]), other: [], pieces: 1 });
         assert.deepEqual(convrtrs.readDecimal("72, 105"), { bytes: Uint8Array.from([72, 105]), other: [] });
     });
     it("list what they ignore, in order", () => {
         assert.deepEqual(convrtrs.readHex("48 h69!"), { bytes: Uint8Array.from([72, 105]), other: ["h", "!"] });
-        assert.deepEqual(convrtrs.readBase64("SG*k=."), { bytes: Uint8Array.from([72, 105]), other: ["*", "."] });
+        assert.deepEqual(convrtrs.readBase64("SG*k=."), { bytes: Uint8Array.from([72, 105]), other: ["*", "."], pieces: 1 });
         assert.deepEqual(convrtrs.readDecimal("72-105."), { bytes: Uint8Array.from([72, 105]), other: ["-", "."] });
     });
     it("take an ignored character out of hex, but split decimal numbers at it", () => {
@@ -291,6 +291,21 @@ describe("readHex, readBase64 and readDecimal", () => {
     it("still refuse what's left if it isn't valid", () => {
         assert.throws(() => convrtrs.readBase64("S*"), /Not a valid Base64/);
         assert.throws(() => convrtrs.readDecimal("72 x 300", "bytes"), /up to 255/);
+    });
+    it("read Base64 pieces joined together, each ending in its own padding", () => {
+        const read = (base64) => {
+            const { bytes, pieces } = convrtrs.readBase64(base64);
+            return [toolkit.bytesToString(bytes), pieces];
+        };
+        assert.deepEqual(read("SGk=SGk="), ["HiHi", 2]);
+        assert.deepEqual(read("SGk=\nSGVsbG8h"), ["HiHello!", 2]);
+        assert.deepEqual(read("SA==aQ==IQ=="), ["Hi!", 3]);
+        assert.deepEqual(read("SGk= SGk= *"), ["HiHi", 2]);
+        // Without padding between them, pieces can't be told apart, so they're read as one, as before
+        assert.deepEqual(read("SGVsbG8hSGk="), ["Hello!Hi", 1]);
+        assert.throws(() => convrtrs.readBase64("SGk=S"), /Not a valid Base64/);
+        assert.equal(convrtrs.base64PiecesNote(1), "");
+        assert.equal(convrtrs.base64PiecesNote(3), "Read as 3 pieces of Base64 joined together");
     });
     it("read nothing as no bytes", () => {
         assert.deepEqual([...convrtrs.readHex("  ").bytes], []);

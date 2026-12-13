@@ -166,10 +166,13 @@ function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
     let text;
     let bytes;
     let other = [];
+    // Anything the decoder has to say about what it read, such as Base64 read as pieces joined together
+    let readNote = "";
     try {
         if (formats[source].decodeBytes) {
             const decoded = formats[source].decodeBytes(input);
             other = decoded.other ?? [];
+            readNote = home.base64PiecesNote(decoded.pieces ?? 1);
             bytes = Uint8Array.from(decoded.bytes ?? decoded);
             text = toolkit.bytesToString(bytes);
         } else {
@@ -199,7 +202,7 @@ function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
     if (!toolkit.isUtf8(bytes)) {
         setStatus("text", `From ${label(source)}. Not valid text, so one character per byte`);
     }
-    setStatus(source, (chained ? "Source, read from the Text box" : sourceStatus) + (source === "morse" ? unknownMorse(text, "code") : ""));
+    setStatus(source, (chained ? "Source, read from the Text box" : sourceStatus) + (source === "morse" ? unknownMorse(text, "code") : "") + (readNote ? `. ${readNote}` : ""));
     if (other.length > 0) {
         showOther(chained ? "text" : source, source, other);
     }

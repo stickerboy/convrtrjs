@@ -9,7 +9,7 @@ summary: >-
 {% from "macros/tool-frame.njk" import toolFrame %}
 {% set filename = page.fileSlug %}
 {% set intro %}
-    <p>Base64 writes every 3 bytes as 4 characters from A-Z, a-z, 0-9, + and /, padded with = at the end. The URL-safe kind uses - and _ in place of + and /. Both are read, with or without padding, and spaces and line breaks are ignored. Anything else, such as punctuation, is left out, and listed under the input so none of it is lost.</p>
+    <p>Base64 writes every 3 bytes as 4 characters from A-Z, a-z, 0-9, + and /, padded with = at the end. The URL-safe kind uses - and _ in place of + and /. Both are read, with or without padding, and spaces and line breaks are ignored. Padding partway through means pieces of Base64 have been joined together, as in <code class="tool-example">SGk=SGk=</code>, so each piece is read on its own, and the result says so. Anything else, such as punctuation, is left out, and listed under the input so none of it is lost.</p>
     <p>Alphabet, Padding and Line breaks choose how Encode writes Base64, and how the Base64 tab shows it: email (MIME) breaks lines every 76 characters, and PEM files, such as certificates, every 64. Encode reads the input as text.</p>
     <p>More on the <a href="https://en.wikipedia.org/wiki/Base64" class="text-convrtr">Base64</a> Wikipedia page.</p>
 {% endset %}
