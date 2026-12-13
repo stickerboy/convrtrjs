@@ -24,7 +24,7 @@ summary: >-
         <dt>Byte order</dt>
         <dd>While it sounds similar, byte order is a little different: this reverses the order of the bytes in the string, leaving each byte as it is, so <code class="tool-example">48 65 6c 6c 6f</code> becomes <code class="tool-example">6f 6c 6c 65 48</code></dd>
     </dl>
-    <p>Your hex can use any of the usual delimiters between bytes (spaces, hyphens, colons, commas, semicolons, new lines, \x, 0x or %), or none, and they can be mixed. The delimiter dropdown chooses how the result is written.</p>
+    <p>Your hex can use any of the usual delimiters between bytes (spaces, hyphens, colons, commas, semicolons, new lines, \x, 0x or %), or none, and they can be mixed. Anything else, such as letters past f hidden in it, is left out, and listed under the input so none of it is lost. The delimiter dropdown chooses how the result is written.</p>
 {% endset %}
 {% call toolSection(intro) %}
 {% call toolFrame(filename, "Reverse hex", placeholder = "Example: 48 65 6c 6c 6f", actions = [{ id: filename + "Run", label: "Reverse" }]) %}

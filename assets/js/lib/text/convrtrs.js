@@ -150,9 +150,6 @@ export function base64ToBytes(base64) {
     return bytes;
 }
 
-// One item of hex: a separator (see toolkit's HEX_SEPARATORS), a digit, or any other character
-const HEX_ITEM = /0x|\\x|%|[\s,;:-]|[0-9a-f]|[\s\S]/giu;
-
 /**
  * Reads hex as bytes, ignoring anything that isn't a hex digit or a separator, and listing what it ignored. An ignored
  * character is taken out rather than splitting the byte it's in, so "4g8" reads as 48, as letters can be hidden in hex
@@ -167,27 +164,11 @@ const HEX_ITEM = /0x|\\x|%|[\s,;:-]|[0-9a-f]|[\s\S]/giu;
  * // Output: { bytes: [72, 105], other: ["h", "!"] }
  */
 export function readHex(string) {
-    if (string.trim() === "") {
-        return { bytes: new Uint8Array(), other: [] };
-    }
-    if (toolkit.isValidHex(string)) {
-        return { bytes: Uint8Array.from(toolkit.hexToBytes(string)), other: [] };
-    }
-    let hex = "";
-    const other = [];
-    for (const [item] of string.matchAll(HEX_ITEM)) {
-        if (/^[0-9a-f]$/i.test(item)) {
-            hex += item;
-        } else if (/^(?:0x|\\x|%|[\s,;:-])$/i.test(item)) {
-            hex += " ";
-        } else {
-            other.push(item);
-        }
-    }
-    if (!/[0-9a-f]/i.test(hex)) {
+    const read = toolkit.scanHex(string);
+    if (read.bytes.length === 0 && string.trim() !== "") {
         throw new Error("There's no hex here: use 0-9 and a-f");
     }
-    return { bytes: Uint8Array.from(toolkit.hexToBytes(hex)), other };
+    return read;
 }
 
 // Anything that isn't in either Base64 alphabet, padding or a space

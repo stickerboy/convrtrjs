@@ -1,9 +1,12 @@
-import * as toolkit from "../../lib/toolkit.js";
 import { bindToolFrame } from "../../ui/tool-frame.js";
 import { renderFrequencies, characterCell, characterName } from "../../ui/frequencies.js";
 import * as frequencies from "../../lib/hex/frequencies.js";
+import { readHex } from "../../lib/text/convrtrs.js";
+import { ignoredPanel } from "../../ui/ignored.js";
 
 const delimiter = document.getElementById("frequenciesDelimiter");
+// Hex is read as Convrtrs reads it: anything that isn't hex or a separator is left out and listed under the input
+const ignored = ignoredPanel("frequenciesText", "Hex");
 
 // Single bytes, then runs of the same byte repeated
 const tables = [
@@ -27,7 +30,9 @@ bindToolFrame({
         button: "frequenciesRun",
         // The hex is read once, into runs of the same byte, and every table and figure is worked out from those
         run: (text) => {
-            const bytes = toolkit.hexToPairs(text);
+            ignored.set([]);
+            const { bytes, other } = readHex(text);
+            ignored.set(other);
             if (bytes.length === 0) {
                 throw new Error("there's no hex to count");
             }
@@ -54,4 +59,6 @@ bindToolFrame({
     watch: ["frequenciesDelimiter"],
     render: (results, output) => renderFrequencies(output, results),
     errorPrefix: "Couldn't count the hex",
+    onResult: ignored.show,
+    onClear: ignored.clear,
 });

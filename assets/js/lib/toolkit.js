@@ -265,49 +265,115 @@ export function bytesToBase64(bytes) {
 }
 
 
-// What can separate hex bytes when reading it, in any mix: whitespace (including new lines), hyphens, colons, commas,
-// semicolons, and the prefixes 0x, \x (either case) and % (URL encoding). So "48 65", "48-65", "0x48, 0x65",
-// "\x48\x65", "%48%65" and "4865" all read the same.
-const HEX_SEPARATORS = /(?:0x|\\x|%|[\s,;:-])+/gi;
+/**
+ * Whether a character code is whitespace, as \s matches it.
+ *
+ * @param {number} code - The character code (one UTF-16 unit).
+ * @returns {boolean} True for spaces, tabs, new lines and Unicode's other spaces.
+ */
+const isSpaceCode = (code) => code === 32 || (code >= 9 && code <= 13) || (code >= 0xA0 && /\s/.test(String.fromCharCode(code)));
 
 /**
- * Checks that a string is hex: hex digits, with any of the separators above between them.
+ * Reads hex in one pass, character by character. Bytes can be separated, in any mix, by whitespace (including new
+ * lines), hyphens, colons, commas, semicolons, and the prefixes 0x, \x (either case) and % (URL encoding), so "48 65",
+ * "48-65", "0x48, 0x65", "\x48\x65", "%48%65" and "4865" all read the same. A group of several bytes between
+ * separators ("4869 21") is read in pairs, and a digit left on its own is read as if it had a 0 before it. Anything else
+ * is left out without splitting the byte it's in, so "4g8" reads as 48, and listed.
+ *
+ * @param {string} string - The hex.
+ * @returns {{bytes: Uint8Array, other: string[]}} - The bytes, and each character left out, in order.
+ */
+export function scanHex(string) {
+    const bytes = new Uint8Array(string.length);
+    const other = [];
+    let count = 0;
+    // The first digit of a byte, waiting for its second
+    let first = -1;
+    let i = 0;
+    while (i < string.length) {
+        const code = string.charCodeAt(i);
+        const next = string.charCodeAt(i + 1) | 32;
+        let digit = -1;
+        if (code >= 48 && code <= 57) {
+            digit = code - 48;
+        } else if ((code | 32) >= 97 && (code | 32) <= 102) {
+            digit = (code | 32) - 87;
+        }
+        // 0x and \x are separators wherever they are, before any digit, as they're prefixes
+        const prefix = (code === 48 || code === 92) && next === 120;
+        if (digit >= 0 && !prefix) {
+            if (first < 0) {
+                first = digit;
+            } else {
+                bytes[count++] = first * 16 + digit;
+                first = -1;
+            }
+            i++;
+        } else if (prefix || code === 37 || code === 44 || code === 59 || code === 58 || code === 45 || isSpaceCode(code)) {
+            if (first >= 0) {
+                bytes[count++] = first;
+                first = -1;
+            }
+            i += prefix ? 2 : 1;
+        } else {
+            // A whole character, so an emoji is one, not two halves
+            const character = String.fromCodePoint(string.codePointAt(i));
+            other.push(character);
+            i += character.length;
+        }
+    }
+    if (first >= 0) {
+        bytes[count++] = first;
+    }
+    return { bytes: bytes.slice(0, count), other };
+}
+
+/**
+ * Checks that a string is hex: hex digits, with any of the separators scanHex reads between them.
  *
  * @param {string} string - The input string containing hexadecimal characters.
  * @returns {boolean} True if the input string is valid hexadecimal, otherwise false.
  */
 export function isValidHex(string) {
-    const digits = string.replace(HEX_SEPARATORS, "");
-    return digits.length > 0 && /^[0-9a-f]+$/i.test(digits);
+    const { bytes, other } = scanHex(string);
+    return bytes.length > 0 && other.length === 0;
 }
 
 /**
- * Splits hex into its bytes, as 2-digit hex strings (keeping their case), whichever separators it uses. A group of
- * several bytes between separators (e.g. "4869 21") is split into pairs, and a lone digit is read as 0-padded.
+ * Reads hex as bytes, whichever separators it uses (see scanHex), refusing anything else.
+ *
+ * @param {string} string - The hex.
+ * @returns {Uint8Array} - The bytes.
+ * @throws {Error} - If the hex contains invalid characters, or no hex digits.
+ */
+function strictHex(string) {
+    const { bytes, other } = scanHex(string);
+    if (bytes.length === 0 || other.length > 0) {
+        throw new Error("Hexadecimal contains invalid characters: use 0-9 and a-f, separated by spaces, hyphens, colons, commas, semicolons, 0x, \\x or %, or not at all");
+    }
+    return bytes;
+}
+
+/**
+ * Splits hex into its bytes, as 2-digit lowercase hex strings, whichever separators it uses (see scanHex).
  *
  * @param {string} string - The input hexadecimal string.
  * @returns {Array<string>} - The 2-digit hex string for each byte.
  * @throws {Error} - If the hexadecimal contains invalid characters.
  */
 export function hexToPairs(string) {
-    if (!isValidHex(string)) {
-        throw new Error("Hexadecimal contains invalid characters: use 0-9 and a-f, separated by spaces, hyphens, colons, commas, semicolons, 0x, \\x or %, or not at all");
-    }
-    return string.split(HEX_SEPARATORS)
-        .filter(Boolean)
-        .flatMap((group) => stringToArray(group, 2))
-        .map((pair) => pair.padStart(2, "0"));
+    return Array.from(strictHex(string), (byte) => HEX_BYTES[byte]);
 }
 
 /**
- * Parses hex into its byte values, whichever separators it uses.
+ * Parses hex into its byte values, whichever separators it uses (see scanHex).
  *
  * @param {string} string - The input hexadecimal string.
  * @returns {Array<number>} - The byte values.
  * @throws {Error} - If the hexadecimal contains invalid characters.
  */
 export function hexToBytes(string) {
-    return hexToPairs(string).map((pair) => parseInt(pair, 16));
+    return Array.from(strictHex(string));
 }
 
 // Delimiters that go before every byte, as [prefix, what joins the bytes]. "0x, " is the style of code byte arrays.

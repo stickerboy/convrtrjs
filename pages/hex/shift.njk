@@ -12,7 +12,7 @@ summary: >-
 {% set intro %}
     <p>A lazy shift: every byte moves up or down by the same amount. Positive numbers shift to the right, as in the +1 above, and negative numbers are allowed and shift to the left: shifted by -1, it becomes <code class="tool-example">47 64 6b 6b 6e</code> [Gdkkn].</p>
     <p>Shift by a pattern to move each byte by a different amount: the numbers are used in turn, starting again when they run out. A pattern of <code class="tool-example">1, 2</code> adds 1 to the first byte, 2 to the second, 1 to the third and so on, so <code class="tool-example">48 65 6c 6c 6f</code> becomes <code class="tool-example">49 67 6d 6e 70</code> [Igmnp]. Switch on Subtract to take each number away instead, for a pattern written as -pattern(27, 109, 32).</p>
-    <p>Your hex can use any of the usual delimiters between bytes (spaces, hyphens, colons, commas, semicolons, new lines, \x, 0x or %), or none, and they can be mixed. The delimiter dropdown chooses how the result is written.</p>
+    <p>Your hex can use any of the usual delimiters between bytes (spaces, hyphens, colons, commas, semicolons, new lines, \x, 0x or %), or none, and they can be mixed. Anything else, such as letters past f hidden in it, is left out, and listed under the input so none of it is lost. The delimiter dropdown chooses how the result is written.</p>
 {% endset %}
 {% call toolSection(intro) %}
 {% call toolFrame(filename, "Shift hex", placeholder = "Example: 48 65 6c 6c 6f", tabs = ["Text", "Hex", "Binary", "Base64", "Decimal"], actions = [{ id: filename + "Run", label: "Shift" }]) %}

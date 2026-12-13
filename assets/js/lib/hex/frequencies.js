@@ -1,22 +1,29 @@
 import * as toolkit from "../toolkit.js";
 
+// Each byte as 2 capital hex digits, worked out once
+const UPPER_HEX = Array.from({ length: 256 }, (_, byte) => byte.toString(16).toUpperCase().padStart(2, "0"));
+
 /**
  * Splits bytes into runs of the same byte, in order: "41 41 42" gives [{ byte: "41", length: 2 }, { byte: "42",
  * length: 1 }]. Read the hex once with this, then count it as many ways as needed.
  *
- * @param {string|string[]} hex - The hex, with any separator between bytes, or none; or its bytes from hexToPairs.
+ * @param {string|string[]|Uint8Array|number[]} hex - The hex, with any separator between bytes, or none; its bytes as
+ *   2-digit hex strings, from hexToPairs; or its bytes, such as from readHex.
  * @returns {{byte: string, length: number}[]} Each run's byte, in capitals, and how many times it repeats.
  * @throws {Error} - If hex is text with invalid characters.
  */
 export function hexRuns(hex) {
+    const bytes = typeof hex === "string" ? toolkit.hexToBytes(hex) : hex;
     const runs = [];
     let last = null;
-    for (const pair of typeof hex === "string" ? toolkit.hexToPairs(hex) : hex) {
-        const upper = pair.toUpperCase();
-        if (last?.byte === upper) {
+    let lastByte = -1;
+    for (const item of bytes) {
+        const byte = typeof item === "string" ? parseInt(item, 16) : item;
+        if (byte === lastByte) {
             last.length++;
         } else {
-            last = { byte: upper, length: 1 };
+            last = { byte: UPPER_HEX[byte], length: 1 };
+            lastByte = byte;
             runs.push(last);
         }
     }
@@ -34,10 +41,16 @@ export function hexRuns(hex) {
  */
 export function countHexRuns(runs, delimiter, runLength) {
     const counts = {};
+    // Each byte's run written once, rather than for every run of it
+    const keys = new Map();
     for (const { byte, length } of runs) {
         const count = Math.floor(length / runLength);
         if (count > 0) {
-            const key = toolkit.joinHex(Array(runLength).fill(byte), delimiter);
+            let key = keys.get(byte);
+            if (key === undefined) {
+                key = toolkit.joinHex(Array(runLength).fill(byte), delimiter);
+                keys.set(byte, key);
+            }
             counts[key] = (counts[key] || 0) + count;
         }
     }

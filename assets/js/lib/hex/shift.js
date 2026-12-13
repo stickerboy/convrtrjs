@@ -1,9 +1,20 @@
 import * as toolkit from "../toolkit.js";
 
 /**
+ * The bytes to shift: hex read strictly, or bytes already read, such as by readHex.
+ *
+ * @param {string|Uint8Array|number[]} hex - The hex, with any of the usual separators between bytes, or none; or its
+ *   bytes.
+ * @returns {Uint8Array|number[]} - The bytes.
+ * @throws {Error} - If hex is text with invalid characters.
+ */
+const bytesOf = (hex) => (typeof hex === "string" ? toolkit.hexToBytes(hex) : hex);
+
+/**
  * Shifts each byte of hex up or down by the same amount, wrapping round past ff and 00.
  *
- * @param {string} hexString - The hex, with any of the usual separators between bytes, or none.
+ * @param {string|Uint8Array|number[]} hexString - The hex, with any of the usual separators between bytes, or none; or
+ *   its bytes, such as from readHex.
  * @param {number|string} shiftValue - A whole number of any size, positive or negative, or its text.
  * @returns {Uint8Array} - The shifted bytes.
  * @throws {Error} - If the hex contains invalid characters, or the shift isn't a whole number.
@@ -16,13 +27,14 @@ export function shiftHexBytes(hexString, shiftValue) {
     } catch {
         throw new Error("The shift can only be a whole number, such as 1 or -3");
     }
-    return Uint8Array.from(toolkit.hexToBytes(hexString), (byte) => (byte + shift) & 0xFF);
+    return Uint8Array.from(bytesOf(hexString), (byte) => (byte + shift) & 0xFF);
 }
 
 /**
  * Shifts each byte of hex up or down by the same amount, wrapping round past ff and 00, and writes it as hex.
  *
- * @param {string} hexString - The hex, with any of the usual separators between bytes, or none.
+ * @param {string|Uint8Array|number[]} hexString - The hex, with any of the usual separators between bytes, or none; or
+ *   its bytes, such as from readHex.
  * @param {number|string} shiftValue - A whole number of any size, positive or negative, or its text.
  * @param {string} delimiter - The delimiter to write the result with.
  * @returns {string} - The shifted hex.
@@ -62,7 +74,8 @@ export function parseShiftPattern(pattern) {
  * 1, 2 adds 1 to the first byte, 2 to the second, 1 to the third and so on. Subtracting takes each number away instead,
  * for a pattern written as -pattern(27, 109, 32).
  *
- * @param {string} hexString - The hex, with any of the usual separators between bytes, or none.
+ * @param {string|Uint8Array|number[]} hexString - The hex, with any of the usual separators between bytes, or none; or
+ *   its bytes, such as from readHex.
  * @param {string|number[]} pattern - The shifts, such as "27, 109, 32" (see parseShiftPattern).
  * @param {boolean} [subtract=false] - Take each number away rather than adding it.
  * @returns {Uint8Array} - The shifted bytes.
@@ -75,7 +88,7 @@ export function parseShiftPattern(pattern) {
 export function shiftHexBytesByPattern(hexString, pattern, subtract = false) {
     const shifts = parseShiftPattern(pattern);
     const sign = subtract ? -1 : 1;
-    return Uint8Array.from(toolkit.hexToBytes(hexString), (byte, i) => (byte + sign * shifts[i % shifts.length]) & 0xFF);
+    return Uint8Array.from(bytesOf(hexString), (byte, i) => (byte + sign * shifts[i % shifts.length]) & 0xFF);
 }
 
 /**

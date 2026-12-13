@@ -1,12 +1,16 @@
 import * as toolkit from '../../lib/toolkit.js';
 import { bindToolFrame } from '../../ui/tool-frame.js';
 import * as shift from '../../lib/hex/shift.js';
+import { readHex } from '../../lib/text/convrtrs.js';
+import { ignoredPanel } from '../../ui/ignored.js';
 
 const delimiter = document.getElementById("shiftDelimiter");
 const by = document.getElementById("shiftBy");
 const amount = document.getElementById("shiftValue");
 const pattern = document.getElementById("shiftPattern");
 const subtract = document.getElementById("shiftSubtract");
+// Hex is read as Convrtrs reads it: anything that isn't hex or a separator is left out and listed under the input
+const ignored = ignoredPanel("shiftText", "Hex");
 
 // Shift by chooses which settings show: the one amount, or the pattern and its Subtract switch
 const amountField = document.getElementById("shiftAmountField");
@@ -26,16 +30,18 @@ showFields();
  * @param {string} amountText - The amount, as typed.
  * @param {string} shifts - The pattern, as typed.
  * @returns {Uint8Array} The shifted bytes.
- * @throws {Error} If the setting in use is empty or not whole numbers, or the hex isn't valid.
+ * @throws {Error} If the setting in use is empty or not whole numbers, or there's no hex.
  */
 function shiftBytes(text, amountText, shifts) {
-    if (patternFields[0].hidden) {
-        if (amountText.trim() === "") {
-            throw new Error("Give a number to shift each byte by, such as 1 or -3");
-        }
-        return shift.shiftHexBytes(text, amountText);
+    ignored.set([]);
+    if (patternFields[0].hidden && amountText.trim() === "") {
+        throw new Error("Give a number to shift each byte by, such as 1 or -3");
     }
-    return shift.shiftHexBytesByPattern(text, shifts, subtract.checked);
+    const { bytes, other } = readHex(text);
+    ignored.set(other);
+    return patternFields[0].hidden
+        ? shift.shiftHexBytes(bytes, amountText)
+        : shift.shiftHexBytesByPattern(bytes, shifts, subtract.checked);
 }
 
 // The shifted bytes in each format, one per output tab, all from the bytes themselves: bytes that aren't valid UTF-8
@@ -63,4 +69,6 @@ bindToolFrame({
         : ["Shift each byte by ", { value: amount.value }]),
     moveTab: "Hex",
     errorPrefix: "Couldn't shift the hex",
+    onResult: ignored.show,
+    onClear: ignored.clear,
 });

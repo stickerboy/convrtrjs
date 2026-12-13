@@ -104,3 +104,32 @@ export function showIgnored(after, items, name) {
     after.after(panel);
     return panel;
 }
+
+/**
+ * Lists what a tool frame's reader ignored, under its input, as the format pages and the hex tools do. Give each run's
+ * ignored items to set(), and pass show and clear to bindToolFrame as onResult and onClear. The list goes as soon as
+ * the input changes, as it's for the text it came from.
+ *
+ * @param {string} inputId - The tool's input box's id, such as "reverseText".
+ * @param {string} name - What was read, such as "Hex", for the downloaded file's name.
+ * @returns {{set: (items: string[]) => void, show: () => void, clear: () => void}} The panel's controls.
+ */
+export function ignoredPanel(inputId, name) {
+    const input = document.getElementById(inputId);
+    const pane = input.closest(".tool-pane");
+    let items = [];
+    const clear = () => clearIgnored(pane);
+    input.addEventListener("input", clear);
+    return {
+        set: (list) => {
+            items = list;
+        },
+        show: () => {
+            clear();
+            if (items.length > 0) {
+                showIgnored(pane.querySelector(".tool-pane__status"), items, name);
+            }
+        },
+        clear,
+    };
+}

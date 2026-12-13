@@ -1,6 +1,6 @@
 import * as toolkit from "../lib/toolkit.js";
 import { bindToolFrame, withNote } from "./tool-frame.js";
-import { showIgnored, clearIgnored } from "./ignored.js";
+import { ignoredPanel } from "./ignored.js";
 import { openInto } from "./format-link.js";
 
 /**
@@ -26,13 +26,12 @@ import { openInto } from "./format-link.js";
 export function bindFormatPage({ id, name, tab, decode, encode, encodeNote, flow, watch = [] }) {
     const input = document.getElementById(`${id}Text`);
     const frame = input.closest("[data-tool-frame]");
-    const pane = input.closest(".tool-pane");
     const ownTab = frame.querySelector(`[data-output-tabs] [data-tab="${tab}"]`);
 
-    // What the last run did, for the flow line and the list of ignored characters
+    // What the last run did, for the flow line, and the list of what it ignored
     let mode = "decode";
     let lastMode = "decode";
-    let ignored = [];
+    const ignored = ignoredPanel(`${id}Text`, name);
 
     /**
      * The result in every format, one per output tab, all from the bytes themselves.
@@ -56,9 +55,9 @@ export function bindFormatPage({ id, name, tab, decode, encode, encodeNote, flow
                 button: `${id}Decode`,
                 run: (text) => {
                     mode = "decode";
-                    ignored = [];
+                    ignored.set([]);
                     const { bytes, other = [], note = "" } = decode(text);
-                    ignored = other;
+                    ignored.set(other);
                     return withNote(results(bytes), note);
                 },
             },
@@ -66,7 +65,7 @@ export function bindFormatPage({ id, name, tab, decode, encode, encodeNote, flow
                 button: `${id}Encode`,
                 run: (text) => {
                     mode = "encode";
-                    ignored = [];
+                    ignored.set([]);
                     const all = results(new TextEncoder().encode(text));
                     return withNote(all, encodeNote?.(all[tab]) ?? "");
                 },
@@ -76,10 +75,7 @@ export function bindFormatPage({ id, name, tab, decode, encode, encodeNote, flow
         flow: () => flow(mode),
         errorPrefix: `Couldn't convert the ${name === "Base64" ? name : name.toLowerCase()}`,
         onResult: () => {
-            clearIgnored(pane);
-            if (ignored.length > 0) {
-                showIgnored(pane.querySelector(".tool-pane__status"), ignored, name);
-            }
+            ignored.show();
             // Encode shows the page's own tab the first time it runs, as that's what it made; after that, the tab
             // chosen stays
             if (mode === "encode" && lastMode !== "encode") {
@@ -87,11 +83,8 @@ export function bindFormatPage({ id, name, tab, decode, encode, encodeNote, flow
             }
             lastMode = mode;
         },
-        onClear: () => clearIgnored(pane),
+        onClear: ignored.clear,
     });
-
-    // The list is for the input it came from, so it goes as soon as the input changes
-    input.addEventListener("input", () => clearIgnored(pane));
 
     // Opened from Convrtrs, or a link, with text to decode
     openInto({ key: id, input, button: document.getElementById(`${id}Decode`) });

@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { reverseHexDigits, reverseHexBits, reverseHexByteOrder, reverseHexNibbles, reverseHexAllDigits } from "../../assets/js/lib/hex/reverse.js";
 import { shiftHexString, shiftHexBytes, shiftHexKey, shiftHexBytesByPattern, parseShiftPattern } from "../../assets/js/lib/hex/shift.js";
 import { bytesToBinary, bytesToDecimal, bytesToBase64, bytesToString } from "../../assets/js/lib/toolkit.js";
-import { generateHexFrequencies, longestHexRun } from "../../assets/js/lib/hex/frequencies.js";
-import { isValidHex, hexToPairs, hexToBytes, bytesToHex } from "../../assets/js/lib/toolkit.js";
+import { generateHexFrequencies, longestHexRun, hexRuns } from "../../assets/js/lib/hex/frequencies.js";
+import { isValidHex, hexToPairs, hexToBytes, bytesToHex, scanHex } from "../../assets/js/lib/toolkit.js";
+import { readHex } from "../../assets/js/lib/text/convrtrs.js";
 
 describe("hex reverse", () => {
     it("reverses the digits within each byte", () => {
@@ -134,8 +135,8 @@ describe("isValidHex", () => {
 });
 
 describe("hex helpers", () => {
-    it("splits hex into byte pairs, ignoring surrounding whitespace", () => {
-        assert.deepEqual(hexToPairs(" 48 6A\n"), ["48", "6A"]);
+    it("splits hex into byte pairs, ignoring surrounding whitespace, in lower case", () => {
+        assert.deepEqual(hexToPairs(" 48 6A\n"), ["48", "6a"]);
         assert.deepEqual(hexToPairs("4869 21"), ["48", "69", "21"]);
         assert.deepEqual(hexToPairs("\\x48\\x69"), ["48", "69"]);
         assert.deepEqual(hexToPairs(" 4869\n"), ["48", "69"]);
@@ -176,5 +177,59 @@ describe("hex tools with every delimiter", () => {
     });
     it("counts runs of 4 identical bytes (quad)", () => {
         assert.deepEqual(generateHexFrequencies("41 41 41 41 42", " ", 8), { "41 41 41 41": 1 });
+    });
+});
+
+describe("reading hex in one pass", () => {
+    const read = (hex) => {
+        const { bytes, other } = scanHex(hex);
+        return [bytesToHex(bytes, " "), other];
+    };
+    it("reads every separator, in any mix", () => {
+        assert.deepEqual(read("0x48, 0X65;6c:6c-6f\\x21%3f\t\n\u00a0 20"), ["48 65 6c 6c 6f 21 3f 20", []]);
+    });
+    it("reads groups in pairs from the left, with a lone digit as 0-padded", () => {
+        assert.deepEqual(read("486 7 abcde"), ["48 06 07 ab cd 0e", []]);
+    });
+    it("treats 0x and \\x as separators wherever they are", () => {
+        assert.deepEqual(read("10x5"), ["01 05", []]);
+        assert.deepEqual(read("00x1"), ["00 01", []]);
+    });
+    it("leaves out other characters without splitting the byte they're in, listing each whole", () => {
+        assert.deepEqual(read("4g8 6😀9 \\y"), ["48 69", ["g", "😀", "\\", "y"]]);
+    });
+    it("matches the old reader on every byte and separator", () => {
+        const all = Array.from({ length: 256 }, (_, byte) => byte.toString(16).padStart(2, "0"));
+        assert.deepEqual(hexToBytes(all.join("")), all.map((pair) => parseInt(pair, 16)));
+        assert.deepEqual(hexToBytes(all.join("0x").toUpperCase()), all.map((pair) => parseInt(pair, 16)));
+    });
+    it("is strict for hexToBytes and isValidHex, and lenient for readHex", () => {
+        assert.throws(() => hexToBytes("48 g"), /invalid characters/);
+        assert.throws(() => hexToBytes(" - "), /invalid characters/);
+        assert.equal(isValidHex("48 g"), false);
+        assert.deepEqual([...readHex("48 g").bytes], [0x48]);
+        assert.throws(() => readHex("g -"), /no hex here/);
+        assert.deepEqual(readHex("  "), { bytes: new Uint8Array(), other: [] });
+    });
+    it("reads 1,000,000 characters of hex quickly", () => {
+        const hex = "48 65 6c 6c 6f ".repeat(66667);
+        const start = performance.now();
+        scanHex(hex);
+        assert.ok(performance.now() - start < 300);
+    });
+});
+
+describe("hex tools reading bytes", () => {
+    const bytes = Uint8Array.from([0x48, 0x65, 0x6c]);
+    it("reverse takes bytes, as from readHex, and leaves them as they were", () => {
+        assert.equal(reverseHexDigits(bytes, " "), "84 56 c6");
+        assert.equal(reverseHexAllDigits(bytes, " "), "c6 56 84");
+        assert.equal(reverseHexByteOrder(bytes, " "), "6c 65 48");
+        assert.deepEqual([...bytes], [0x48, 0x65, 0x6c]);
+    });
+    it("shift and runs take bytes", () => {
+        assert.equal(bytesToHex(shiftHexBytes(bytes, 1), " "), "49 66 6d");
+        assert.deepEqual(hexRuns(Uint8Array.from([0x41, 0x41, 0x6c])), [{ byte: "41", length: 2 }, { byte: "6C", length: 1 }]);
+        assert.deepEqual(hexRuns(["41", "41"]), [{ byte: "41", length: 2 }]);
     });
 });
