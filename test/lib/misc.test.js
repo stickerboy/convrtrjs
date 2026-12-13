@@ -129,7 +129,12 @@ describe("periodic elements", () => {
         await assert.rejects(() => convertElements("Og", "symbol", "melt"), /Oganesson has no melting point/);
     });
     it("ignores case, and keeps the separator used", async () => {
-        assert.equal(await convertElements("se, n,TE", "symbol", "number"), "34, 7, 52");
+        assert.equal(await convertElements("se, n,TE", "symbol", "number"), "34, 7,52");
+        assert.equal(await convertElements("1, 8-26", "number", "symbol"), "H, O-Fe");
+        assert.equal(await convertElements("H\nHe\tLi", "symbol", "number"), "1\n2\t3");
+        assert.equal(await convertElements(" ,H He; ", "symbol", "number"), "1 2");
+        assert.equal(await convertElements("1, 8-26", "number", "symbol", true), "HOFe");
+        assert.equal(await convertElements("  ", "symbol", "number"), "");
         assert.equal(await convertElements("hydrogen", "name", "symbol"), "H");
     });
     it("matches on the property converted from only", async () => {

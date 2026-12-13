@@ -403,10 +403,10 @@ export function countUnknownMorse(result) {
  * @returns {string} - The Morsenary code representation of the input string.
  *
  * @example
- * // Input: "hello world" with default setting
- * // Output: ".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
- * // Input: "hello world" with custom setting (e.g., "default" or "reverse")
- * // Output: "01001000 01000101 01001100 01001100 01001111 00101100 00100000 01010111 01001111 01010010 01001100 01000100"
+ * // Input: "Hi" (bytes 01001000 01101001)
+ * // Output: ".-..-....--.-..-"
+ * // Input: "Hi", "flipped"
+ * // Output: "-.--.----..-.--."
  */
 export function stringToMorsenary(string, morsenarySetting = "default") {
     return bytesToMorsenary(new TextEncoder().encode(string), morsenarySetting);

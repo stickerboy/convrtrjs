@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { reverseHexDigits, reverseHexBits, reverseHexByteOrder, reverseHexNibbles, reverseHexAllDigits } from "../../assets/js/lib/hex/reverse.js";
-import { shiftHexString, shiftHexBytes, shiftHexKey, shiftHexBytesByPattern, parseShiftPattern } from "../../assets/js/lib/hex/shift.js";
+import { shiftHexString, shiftHexBytes, shiftHexBytesByPattern, parseShiftPattern } from "../../assets/js/lib/hex/shift.js";
 import { bytesToBinary, bytesToDecimal, bytesToBase64, bytesToString } from "../../assets/js/lib/toolkit.js";
 import { generateHexFrequencies, longestHexRun, hexRuns } from "../../assets/js/lib/hex/frequencies.js";
 import { isValidHex, hexToPairs, hexToBytes, bytesToHex, scanHex } from "../../assets/js/lib/toolkit.js";
@@ -76,11 +76,6 @@ describe("hex shift", () => {
         assert.equal(bytesToBinary(bytes), "10000000 11111111");
         assert.equal(bytesToBase64(bytes), "gP8=");
         assert.equal(bytesToString(shiftHexBytes("47 68", 1)), "Hi");
-    });
-    it("subtracts the key's bytes, showing bytes that aren't UTF-8 one character per byte", () => {
-        // H-k = 221 (Ý), e-e = 0, l-y = 243 (ó), l-k = 1, o-e = 10
-        assert.equal(shiftHexKey("Hello", "key"), "Ý\x00ó\x01\n");
-        assert.equal(shiftHexKey(shiftHexKey("Hi", "\x00"), "\x00"), "Hi");
     });
 });
 

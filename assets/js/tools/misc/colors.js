@@ -81,7 +81,7 @@ function renderColors(list, output) {
             `<span class="color-swatch__chip" style="background-color: #${c.hex}"></span>` +
             `<code class="color-swatch__hex">#${c.hex}${c.padded ? `<span aria-hidden="true"> *</span><span class="visually-hidden"> (padded)</span>` : ""}</code>` +
             `<span class="color-swatch__text">${escapeHtml(c.text.replace(/ /g, "␠").replace(/\n/g, "↵"))}</span></li>`).join("")}</ul>` +
-        (list.some((c) => c.padded) ? `<p class="color-results__note">* Padded with ${padding.value}</p>` : "");
+        (list.some((c) => c.padded) ? `<p class="color-results__note">* Padded with ${escapeHtml(padding.value)}</p>` : "");
     output.querySelector(".color-results__bar").after(drawGrid(hexes));
     output.dataset.copy = hexes.map((hex) => `#${hex}`).join("\n");
     output.querySelector("[data-save-image]").addEventListener("click", () => saveImage(hexes));

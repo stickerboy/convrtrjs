@@ -51,10 +51,11 @@ function findElements(elements, prop, value) {
  * hydrogen's atomic mass. Where several elements share a value, such as curium and berkelium's atomic mass of 247, all
  * of them are given, separated by /.
  *
- * @param {string} string - The values, separated by spaces, commas, colons, semicolons or hyphens.
+ * @param {string} string - The values, separated by spaces, new lines, tabs, commas, colons, semicolons or hyphens.
  * @param {string} sourceProp - The property the values are, e.g. "number".
  * @param {string} targetProp - The property to convert them to, e.g. "symbol".
- * @param {boolean} [removeDelimiters=false] - Join the results with nothing, rather than the first separator used.
+ * @param {boolean} [removeDelimiters=false] - Join the results with nothing, rather than keeping each separator as it
+ *   was typed.
  * @returns {Promise<string>} - The converted values.
  * @throws {Error} - If a value doesn't match any element, or no element it matches has a value for the property.
  *
@@ -64,17 +65,25 @@ function findElements(elements, prop, value) {
  */
 export async function convertElements(string, sourceProp, targetProp, removeDelimiters = false) {
     const ELEMENTS = await loadElements();
-    const values = string.trim().split(/[ ,:;-]+/).filter(Boolean);
+    // Values and the separators between them, in turn (values at even places), with any at either end left off
+    const trimmed = string.replace(/^[\s,:;-]+|[\s,:;-]+$/g, "");
+    if (trimmed === "") {
+        return "";
+    }
+    const parts = trimmed.split(/([\s,:;-]+)/);
     // Each different value is looked up once: text usually repeats the same few, and each lookup goes through every
     // element
     const converted = new Map();
-    const results = values.map((value) => {
-        if (!converted.has(value)) {
-            converted.set(value, convertOne(ELEMENTS, value, sourceProp, targetProp));
+    const results = parts.map((part, index) => {
+        if (index % 2 === 1) {
+            return removeDelimiters ? "" : part;
         }
-        return converted.get(value);
+        if (!converted.has(part)) {
+            converted.set(part, convertOne(ELEMENTS, part, sourceProp, targetProp));
+        }
+        return converted.get(part);
     });
-    return results.join(removeDelimiters ? "" : (string.match(/[ ,:;-]+/)?.[0] ?? " "));
+    return results.join("");
 }
 
 /**

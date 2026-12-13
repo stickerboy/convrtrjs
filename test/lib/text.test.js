@@ -5,6 +5,7 @@ import * as strings from "../../assets/js/lib/strings.js";
 import * as convrtrs from "../../assets/js/lib/text/convrtrs.js";
 import { flipText, flipCharacters } from "../../assets/js/lib/text/flip.js";
 import * as replace from "../../assets/js/lib/text/replace.js";
+import rot from "../../assets/js/lib/ciphers/rot.js";
 import { stringStats, characterFrequencies, textStats } from "../../assets/js/lib/text/frequencies.js";
 
 // Text to and from each format through bytes, as the tools do it
@@ -218,6 +219,13 @@ describe("what Convrtrs accepts", () => {
         assert.equal(toolkit.bytesToString(toolkit.decimalToBytes("233", "bytes")), "é");
         assert.throws(() => toolkit.decimalToBytes("8364", "bytes"), /up to 255/);
     });
+    it("reads a UTF-16 pair's halves as one character, and refuses a half on its own", () => {
+        assert.equal(decimalToString("55357 56832"), "😀");
+        assert.equal(decimalToString("72 55357 56832 105"), "H😀i");
+        assert.throws(() => toolkit.decimalToBytes("72 55357 105"), /55357 is half of a UTF-16 pair/);
+        assert.throws(() => toolkit.decimalToBytes("56832 55357"), /56832 is half/);
+        assert.throws(() => toolkit.decimalToBytes("57343", "code"), /57343 is half/);
+    });
     it("reads and writes Morse and Morsenary in other symbols", () => {
         const dit = { dot: "dit", dash: "dah" };
         assert.equal(convrtrs.stringToMorse("SOS", dit), "ditditdit dahdahdah ditditdit");
@@ -318,8 +326,8 @@ describe("morsenary", () => {
 
 describe("rot13 and reverse", () => {
     it("rot13", () => {
-        assert.equal(toolkit.rot13("Hello, World!"), "Uryyb, Jbeyq!");
-        assert.equal(toolkit.rot13(toolkit.rot13("Hello")), "Hello");
+        assert.equal(rot("Hello, World!", 13), "Uryyb, Jbeyq!");
+        assert.equal(rot(rot("Hello", 13), 13), "Hello");
     });
     it("reverses by character, keeping emoji intact", () => {
         assert.equal(toolkit.reverseString("abc"), "cba");

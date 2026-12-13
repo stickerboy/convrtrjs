@@ -90,28 +90,3 @@ export function shiftHexBytesByPattern(hexString, pattern, subtract = false) {
     const sign = subtract ? -1 : 1;
     return Uint8Array.from(bytesOf(hexString), (byte, i) => (byte + sign * shifts[i % shifts.length]) & 0xFF);
 }
-
-/**
- * Shifts the bytes of the input string based on the provided key bytes.
- * 
- * @param {string} string - The input string.
- * @param {Uint8Array} keyBytes - The key bytes.
- * @returns {string} - The shifted string, as UTF-8, or one character per byte if the bytes aren't valid UTF-8.
- */
-export function shiftHexPattern(string, keyBytes) {
-    const inputBytes = new TextEncoder().encode(string);
-    const shiftedBytes = inputBytes.map((byte, i) => (byte - keyBytes[i % keyBytes.length]) & 0xFF);
-    return toolkit.bytesToString(shiftedBytes);
-}
-
-/**
- * Shifts the bytes of the input string based on the provided key.
- * 
- * @param {string} string - The input string.
- * @param {string} key - The key string.
- * @returns {string} - The shifted string.
- */
-export function shiftHexKey(string, key) {
-    const keyBytes = new TextEncoder().encode(key);
-    return shiftHexPattern(string, keyBytes);
-}

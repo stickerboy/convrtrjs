@@ -7,6 +7,7 @@ import { ignoredSummary } from '../../ui/ignored.js';
 import { bindFormatLink, bindPageLink } from '../../ui/format-link.js';
 import { getLocalStorageItem, saveLocalStorage } from '../../ui/storage.js';
 import * as home from '../../lib/text/convrtrs.js';
+import rot from '../../lib/ciphers/rot.js';
 
 const hexDelimiter = () => document.getElementById("convrtrsDelimiter").value;
 
@@ -23,7 +24,7 @@ const formats = {
     base64:    { button: "b64Decode",    decodeBytes: (data) => home.readBase64(data),       encodeBytes: (bytes) => toolkit.bytesToBase64(bytes) },
     decimal:   { button: "decDecode",    decodeBytes: (data) => home.readDecimal(data),       encodeBytes: (bytes) => toolkit.bytesToDecimal(bytes) },
     reverse:   { button: "revDecode",    decode: (data) => toolkit.reverseString(data),            encode: (text) => toolkit.reverseString(text) },
-    rot13:     { button: "rot13Decode",  decode: (data) => toolkit.rot13(data),                    encode: (text) => toolkit.rot13(text) },
+    rot13:     { button: "rot13Decode",  decode: (data) => rot(data, 13),                         encode: (text) => rot(text, 13) },
     morse:     { button: "morseDecode",  decode: (data) => home.morseToString(data),               encode: (text) => home.stringToMorse(text) },
     morsenary: { button: "mrsnryDecode", decodeBytes: (data) => home.morsenaryToBytes(data, morsenarySetting.value), encodeBytes: (bytes) => home.bytesToMorsenary(bytes, morsenarySetting.value) },
 };

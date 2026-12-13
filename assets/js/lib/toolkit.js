@@ -51,8 +51,6 @@ export function mapLetters(string, table) {
     return codesToString(codes);
 }
 
-// ROT13: each letter swaps with the one 13 places along
-const ROT13 = letterTable(UPPER_LETTERS, UPPER_LETTERS.slice(13) + UPPER_LETTERS.slice(0, 13));
 
 // Morse map
 export const morseTextDict = {
@@ -431,15 +429,6 @@ export function bytesToHex(bytes, delimiter) {
 }
 
 /**
- * Applies the Rot13 algorithm to the string
- * @param {string} string - The input string.
- * @returns {string} - The Rot13-transformed string.
- */
-export function rot13(string) {
-    return mapLetters(string, ROT13);
-}
-
-/**
  * Turns bytes back into text: as UTF-8 if they're valid UTF-8, otherwise one character per byte (Latin-1),
  * so both UTF-8 text and older single-byte data decode as expected.
  * @param {number[]|Uint8Array} bytes - Byte values (0-255).
@@ -477,7 +466,8 @@ export function isUtf8(bytes) {
  * @param {"auto"|"bytes"|"code"} [readAs="auto"] - Read the numbers as bytes, as Unicode code points, or as bytes
  *   unless one is over 255.
  * @returns {Uint8Array} - The bytes.
- * @throws {Error} - If a value isn't a whole number, is beyond the Unicode range, or is over 255 when read as bytes.
+ * @throws {Error} - If a value isn't a whole number, is beyond the Unicode range, is over 255 when read as bytes, or is
+ *   half of a UTF-16 pair without the other half when read as code points.
  */
 export function decimalToBytes(string, readAs = "auto") {
     if (string.trim() === "") {
@@ -493,9 +483,35 @@ export function decimalToBytes(string, readAs = "auto") {
     if (readAs === "bytes" && numbers.some((n) => n > 255)) {
         throw new Error("Bytes only go up to 255: read the numbers as code points instead");
     }
-    return readAs !== "code" && numbers.every((n) => n <= 255)
-        ? Uint8Array.from(numbers)
-        : new TextEncoder().encode(numbers.map((n) => String.fromCodePoint(n)).join(""));
+    if (readAs !== "code" && numbers.every((n) => n <= 255)) {
+        return Uint8Array.from(numbers);
+    }
+    // 55296 to 57343 are halves of UTF-16 pairs (55357 56832 is 😀); one alone isn't a character, and would quietly
+    // become �
+    const lone = loneSurrogate(numbers);
+    if (lone !== undefined) {
+        throw new Error(`${lone} is half of a UTF-16 pair, not a character: give both halves, or the whole code point`);
+    }
+    return new TextEncoder().encode(numbers.map((n) => String.fromCodePoint(n)).join(""));
+}
+
+/**
+ * Finds the first number that's half of a UTF-16 pair (55296 to 57343) without its other half next to it.
+ *
+ * @param {number[]} numbers - Code points, as decimalToBytes reads them.
+ * @returns {number|undefined} The first lone half, or undefined if there isn't one.
+ */
+function loneSurrogate(numbers) {
+    const isHigh = (n) => n >= 0xD800 && n <= 0xDBFF;
+    const isLow = (n) => n >= 0xDC00 && n <= 0xDFFF;
+    for (let i = 0; i < numbers.length; i++) {
+        if (isHigh(numbers[i]) && isLow(numbers[i + 1])) {
+            i++;
+        } else if (isHigh(numbers[i]) || isLow(numbers[i])) {
+            return numbers[i];
+        }
+    }
+    return undefined;
 }
 
 /**
