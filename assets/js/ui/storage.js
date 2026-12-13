@@ -49,7 +49,7 @@ export function clearLocalStorage() {
  * Whether a tool starts open on its category page. Tools are saved by their folder and id, such as "hex/frequencies",
  * and start open unless they've been saved as closed.
  * @param {string} key - The tool's folder and id.
- * @returns {boolean}
+ * @returns {boolean} Whether it starts open.
  */
 export function isToolOpen(key) {
     return getLocalStorageItem(key) !== "false";
@@ -59,7 +59,7 @@ export function isToolOpen(key) {
  * Saves whether a tool starts open on its category page, as its section's collapse button and Settings both do.
  * @param {string} key - The tool's folder and id, such as "hex/frequencies".
  * @param {string} name - The tool's name, such as "Hex frequencies".
- * @param {boolean} open
+ * @param {boolean} open - Whether it starts open.
  * @returns {void}
  */
 export function saveToolOpen(key, name, open) {

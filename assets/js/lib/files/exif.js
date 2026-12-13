@@ -61,7 +61,12 @@ const TEXT_TAGS = new Set([
 // Bookkeeping, not information: where the Exif data keeps its other parts
 const SKIPPED = /IFD Pointer$|^(?:image|base64|type)$/;
 
-// A tag's value as text: ExifReader's description, which is readable (or its value, if it has none)
+/**
+ * A tag's value as text: ExifReader's description, which is readable (or its value, if it has none).
+ *
+ * @param {{description?: *, value?: *}} tag - The tag, as ExifReader gives it.
+ * @returns {string} The value as text.
+ */
 function describe(tag) {
     const value = tag.description ?? tag.value;
     return Array.isArray(value) ? value.join(", ") : String(value ?? "");
@@ -103,7 +108,20 @@ export function summariseExif(tags) {
             }),
     })).filter((group) => group.tags.length > 0);
 
+    /**
+     * A tag's value, found by its group and name.
+     *
+     * @param {string} group - The group's id, such as "gpsTags".
+     * @param {string} name - The tag's name.
+     * @returns {string|null} Its value, or null if the image doesn't have it.
+     */
     const find = (group, name) => groups.find((g) => g.id === group)?.tags.find((tag) => tag.name === name)?.value || null;
+    /**
+     * Keeps only the name and value pairs that have a value.
+     *
+     * @param {Array<[string, string|null]>} list - The pairs.
+     * @returns {Array<[string, string]>} Those with a value.
+     */
     const pairs = (list) => list.filter(([, value]) => value);
 
     const gps = tags.gps;
@@ -126,6 +144,13 @@ export function summariseExif(tags) {
         ["Created (IPTC)", find("iptc", "Date Created")],
     ]);
 
+    /**
+     * A tag's value as a whole number, such as the image's width.
+     *
+     * @param {string} group - The group's id.
+     * @param {string} name - The tag's name.
+     * @returns {number|null} The number, or null if it's missing or isn't one.
+     */
     const number = (group, name) => parseInt(find(group, name), 10) || null;
     return {
         groups,

@@ -4,9 +4,18 @@
 */
 import { getLocalStorageItem, saveLocalStorage } from "../ui/storage.js";
 
+/**
+ * Whether the device is set to dark mode.
+ *
+ * @returns {boolean} Whether it prefers dark.
+ */
 const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-// Get preferred theme value (from stored object or system preference)
+/**
+ * The theme to use: the one saved, or the device's own.
+ *
+ * @returns {string} "auto", "light" or "dark".
+ */
 const getPreferredTheme = () => {
     const storedTheme = getLocalStorageItem("theme");
     if (storedTheme) {
@@ -16,7 +25,12 @@ const getPreferredTheme = () => {
     return systemDark() ? "dark" : "light";
 };
 
-// Apply theme to document
+/**
+ * Applies a theme to the page, following the device for "auto".
+ *
+ * @param {string} theme - "auto", "light" or "dark".
+ * @returns {void}
+ */
 const setTheme = theme => {
     if (theme === 'auto') {
         document.documentElement.setAttribute('data-bs-theme', systemDark() ? 'dark' : 'light');
@@ -25,7 +39,13 @@ const setTheme = theme => {
     }
 };
 
-// Show active theme in UI
+/**
+ * Marks the chosen theme in the navbar's theme menu, and shows its icon on the menu's button.
+ *
+ * @param {string} theme - "auto", "light" or "dark".
+ * @param {boolean} [focus] - Whether to move focus to the menu's button.
+ * @returns {void}
+ */
 const showActiveTheme = (theme, focus = false) => {
     const themeSwitcher = document.querySelector("#bd-theme");
 
@@ -68,8 +88,10 @@ const showActiveTheme = (theme, focus = false) => {
 /**
  * Switches the theme ("auto", "light" or "dark"): applies it, marks it in the navbar's theme menu and tells the page
  * (a "convrtr:themechange" event, which Settings listens for). Saved unless save is false, as after Reset all settings.
- * @param {string} theme
- * @param {{ save?: boolean, focus?: boolean }} [options] - focus moves focus to the navbar's theme menu
+ * @param {string} theme - "auto", "light" or "dark".
+ * @param {{ save?: boolean, focus?: boolean }} [options] - Whether to save it, and whether to move focus to the
+ *   navbar's theme menu.
+ * @returns {void}
  */
 export function applyTheme(theme, { save = true, focus = false } = {}) {
     if (save) {

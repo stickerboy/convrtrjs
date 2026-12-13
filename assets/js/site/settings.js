@@ -13,7 +13,13 @@ if (page) {
     const sidebar = document.querySelector(".nav-bar .sidebar");
     const desktop = window.matchMedia("(min-width: 768px)");
 
-    // "Saved" beside what changed for a moment, and said once to screen readers
+    /**
+     * Shows "Saved" beside what changed for a moment, says it once to screen readers, and updates Your data.
+     *
+     * @param {string} id - The setting's id, as its "Saved" note's data-saved names it.
+     * @param {string} what - What was saved, such as "Theme", for screen readers.
+     * @returns {void}
+     */
     const saved = (id, what) => {
         const note = page.querySelector(`[data-saved="${id}"]`);
         if (note) {
@@ -25,7 +31,13 @@ if (page) {
         renderData();
     };
 
-    // A choice of a few values, as a row of buttons: marks the chosen one
+    /**
+     * Marks the chosen button in a row of buttons that offers a few values, such as the theme.
+     *
+     * @param {Element} group - The row of buttons.
+     * @param {string} value - The value chosen, as a button's data-value.
+     * @returns {void}
+     */
     const showSegments = (group, value) => {
         for (const button of group.querySelectorAll("button")) {
             button.setAttribute("aria-pressed", String(button.dataset.value === value));
@@ -34,6 +46,12 @@ if (page) {
 
     // ---------- Appearance ----------
     const theme = document.getElementById("settingTheme");
+    /**
+     * Marks the chosen theme in the Theme row.
+     *
+     * @param {string} value - "auto", "light" or "dark".
+     * @returns {void}
+     */
     const showTheme = (value) => showSegments(theme, value);
     theme.addEventListener("click", (event) => {
         const button = event.target.closest("button");
@@ -106,6 +124,11 @@ if (page) {
     // ---------- Caesar shift ----------
     // Saved once it's a whole number from 1 to 25; anything else goes back to what was saved when you leave the box
     const caesarShift = document.getElementById("settingCaesarShift");
+    /**
+     * Whether the Caesar shift box holds a whole number from 1 to 25, so it can be saved.
+     *
+     * @returns {boolean} Whether it can be saved.
+     */
     const validShift = () => /^\d+$/.test(caesarShift.value) && caesarShift.value >= 1 && caesarShift.value <= 25;
     caesarShift.addEventListener("input", () => {
         if (validShift()) {
@@ -128,13 +151,31 @@ if (page) {
 
     // ---------- Category pages ----------
     const categories = [...page.querySelectorAll("[data-settings-category]")];
+    /**
+     * The switches for each tool in a category, on its fold.
+     *
+     * @param {Element} category - The category's fold.
+     * @returns {HTMLInputElement[]} The switches.
+     */
     const toolSwitches = (category) => [...category.querySelectorAll("[data-tool-key]")];
+    /**
+     * Says how many of a category's tools start open, such as "2 of 3 open", on its fold.
+     *
+     * @param {Element} category - The category's fold.
+     * @returns {void}
+     */
     const countCategory = (category) => {
         const switches = toolSwitches(category);
         const open = switches.filter((input) => input.checked).length;
         category.querySelector("[data-category-count]").textContent =
             open === switches.length ? "All open" : open === 0 ? "All collapsed" : `${open} of ${switches.length} open`;
     };
+    /**
+     * Saves whether a tool starts open on its category page, from its switch.
+     *
+     * @param {HTMLInputElement} input - The tool's switch.
+     * @returns {void}
+     */
     const saveTool = (input) => saveToolOpen(input.dataset.toolKey, input.dataset.toolName, input.checked);
     for (const category of categories) {
         const name = category.dataset.categoryName;
@@ -161,6 +202,12 @@ if (page) {
     // ---------- Your data ----------
     const data = document.getElementById("settingsData");
     const toolNames = new Map([...page.querySelectorAll("[data-tool-key]")].map((input) => [input.dataset.toolKey, input.dataset.toolName]));
+    /**
+     * Gives text a capital first letter, such as "On" from "on".
+     *
+     * @param {string} text - The text.
+     * @returns {string} The text with a capital first letter.
+     */
     const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Saved values in plain words; anything else saved is listed by its own name
     const LABELS = {
@@ -186,8 +233,20 @@ if (page) {
         Tools: ["toolsLive", "convrtrsLive", "aboutOpen", "monoBoxes", "boxTextSize", "hexDelimiter"],
         "Tool defaults": ["chainDecoders", "preserveSpaces", "caesarShift", "morsenaryDigits"],
     };
+    /**
+     * Which of the page's groups a saved setting is listed under in Your data.
+     *
+     * @param {string} key - The setting's local storage key.
+     * @returns {string} The group's name, or "Other".
+     */
     const dataGroup = (key) => Object.keys(DATA_GROUPS).find((name) => DATA_GROUPS[name].includes(key)) ?? "Other";
 
+    /**
+     * Lists everything saved under Your data, by group and in plain words, and turns Reset and Export off when
+     * there's nothing to reset or export.
+     *
+     * @returns {void}
+     */
     function renderData() {
         const rows = [];
         const collapsed = [];
@@ -231,12 +290,24 @@ if (page) {
     const reset = document.getElementById("settingsReset");
     const undo = document.getElementById("settingsUndo");
     let before = null;
+    /**
+     * Applies what's saved now, after a reset, undo or import: the theme, the sidebar panel, the display settings
+     * and every control on the page.
+     *
+     * @returns {void}
+     */
     const applySaved = () => {
         applyTheme(getLocalStorageItem("theme") || "auto", { save: false });
         document.dispatchEvent(new CustomEvent("convrtr:sidebarpanel", { detail: { open: getLocalStorageItem("sidebarPanel") !== "closed", save: false } }));
         applyDisplayPreferences();
         showAll();
     };
+    /**
+     * Shows the Undo bar with a message, and moves focus to its button.
+     *
+     * @param {string} message - What was done, such as "All settings are back to how they start."
+     * @returns {void}
+     */
     const offerUndo = (message) => {
         document.getElementById("settingsUndoText").textContent = message;
         undo.hidden = false;
@@ -265,7 +336,19 @@ if (page) {
     // ---------- Export and import ----------
     // Every setting a file can carry: the name and description Settings saves it with, what it starts as, and the values
     // it can take. Anything else in a file is skipped, so importing can only set what Settings itself can.
+    /**
+     * The navbar theme menu's button for a theme, which has the theme's name and description.
+     *
+     * @param {string} value - "auto", "light" or "dark".
+     * @returns {HTMLElement|null} The button, if the page has it.
+     */
     const themeToggle = (value) => document.querySelector(`[data-bs-theme-value="${value}"]`);
+    /**
+     * The values a row of buttons offers, such as the theme's.
+     *
+     * @param {Element} group - The row of buttons.
+     * @returns {string[]} Each button's data-value.
+     */
     const valuesOf = (group) => [...group.querySelectorAll("button")].map((button) => button.dataset.value);
     const IMPORTABLE = new Map([
         ["theme", { name: (value) => themeToggle(value)?.dataset.themeName || "Theme", description: (value) => themeToggle(value)?.dataset.themeDescription || "", start: "auto", valid: (value) => valuesOf(theme).includes(value) }],
@@ -276,7 +359,21 @@ if (page) {
         ["hexDelimiter", { name: "Hex delimiter", description: "What goes between bytes when a tool writes hex", start: " ", valid: (value) => [...delimiter.options].some((option) => option.value === value) }],
         ...[...toolNames].map(([key, name]) => [key, { name, tool: true, start: "true", valid: (value) => value === "true" || value === "false" }]),
     ]);
+    /**
+     * A setting's name or description, which may depend on its value, as the theme's do.
+     *
+     * @param {string|((value: string) => string)} field - The text, or a function giving it from the value.
+     * @param {string} value - The setting's value.
+     * @returns {string} The text.
+     */
     const text = (field, value) => (typeof field === "function" ? field(value) : field);
+    /**
+     * Saves an imported setting with the name and description Settings saves it with.
+     *
+     * @param {string} key - The setting's key, one of IMPORTABLE's.
+     * @param {string} value - Its value, already checked as valid.
+     * @returns {void}
+     */
     const saveSetting = (key, value) => {
         const setting = IMPORTABLE.get(key);
         if (setting.tool) {
@@ -285,7 +382,13 @@ if (page) {
             saveLocalStorage(key, text(setting.name, value), value, text(setting.description, value));
         }
     };
-    // A setting and its value in plain words, as Your data shows them
+    /**
+     * A setting and its value in plain words, as Your data shows them.
+     *
+     * @param {string} key - The setting's key, one of IMPORTABLE's.
+     * @param {string} value - Its value.
+     * @returns {[string, string]} Its name and its value in words.
+     */
     const describe = (key, value) => (IMPORTABLE.get(key).tool
         ? [`${IMPORTABLE.get(key).name} on its category page`, value === "false" ? "Collapsed" : "Open"]
         : [LABELS[key][0], LABELS[key][1](value)]);
@@ -311,6 +414,15 @@ if (page) {
     const importBody = importPanel.querySelector("[data-import-body]");
     const importActions = importPanel.querySelector("[data-import-actions]");
     let importing = [];
+    /**
+     * Shows the import panel: what a file would change, or why it can't be imported.
+     *
+     * @param {string} title - The panel's heading.
+     * @param {string} body - Its content, as HTML (anything from the file is escaped before it gets here).
+     * @param {{error?: boolean, canApply?: boolean}} [options] - Whether it's an error, and whether Import can be
+     *   applied.
+     * @returns {void}
+     */
     const showImport = (title, body, { error = false, canApply = false } = {}) => {
         importTitle.textContent = title;
         importBody.innerHTML = body;
@@ -360,6 +472,12 @@ if (page) {
             showImport(`${file.name} has the same settings you have now`, skippedNote);
             return;
         }
+        /**
+         * A setting's value now, or what it starts as if nothing's saved.
+         *
+         * @param {string} key - The setting's key, one of IMPORTABLE's.
+         * @returns {string} Its value.
+         */
         const now = (key) => (getLocalStorageItem(key) === false ? IMPORTABLE.get(key).start : String(getLocalStorageItem(key)));
         const changes = importing.map(([key, value]) => {
             const [name, after] = describe(key, value);
@@ -385,6 +503,11 @@ if (page) {
     });
 
     // ---------- Show what's saved ----------
+    /**
+     * Sets every control on the page to what's saved, and lists it under Your data.
+     *
+     * @returns {void}
+     */
     function showAll() {
         showTheme(getLocalStorageItem("theme") || "auto");
         panel.checked = getLocalStorageItem("sidebarPanel") !== "closed";

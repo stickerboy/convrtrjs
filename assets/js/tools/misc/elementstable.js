@@ -10,9 +10,21 @@ const buttons = [...document.querySelectorAll(".periodic-element")];
 const legend = [...document.querySelectorAll(".periodic-legend__item")];
 let category = "";
 
+/**
+ * A value with its unit, or "Not known" if the element has none.
+ *
+ * @param {*} value - The value.
+ * @param {string} [unit] - Its unit, such as " K".
+ * @returns {string} The value, or "Not known".
+ */
 const known = (value, unit = "") => (value === null || value === undefined || value === "" ? "Not known" : `${value}${unit}`);
 
-// The chosen element's details, and the same as text for select, copy and download
+/**
+ * Shows the chosen element's details, and the same as text for select, copy and download.
+ *
+ * @param {number} number - The element's atomic number.
+ * @returns {void}
+ */
 function show(number) {
     const element = ELEMENTS.find((el) => el.number === number);
     for (const button of buttons) {
@@ -37,8 +49,13 @@ function show(number) {
         element.summary ?? "", element.source ?? ""].filter(Boolean).join("\n");
 }
 
-// Search, the Highlight dropdown and the legend narrow down together; elements that don't match are dimmed, not
-// hidden, so the table keeps its shape. An exact name, symbol or number is chosen as well.
+/**
+ * Narrows the table down by the search, the Highlight dropdown and the legend together. Elements that don't
+ * match are dimmed, not hidden, so the table keeps its shape; an exact name, symbol or number is chosen as
+ * well.
+ *
+ * @returns {void}
+ */
 function filter() {
     const query = search.value.trim().toLowerCase();
     const [property, value] = highlight.value.split(":");

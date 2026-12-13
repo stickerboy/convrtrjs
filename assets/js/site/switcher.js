@@ -34,10 +34,22 @@ if (dialog) {
     let pages = { term: "", state: "idle", results: [] };
     let pagefind;
 
+    /**
+     * Splits a search into its words, in lower case.
+     *
+     * @param {string} term - The search.
+     * @returns {string[]} Its words.
+     */
     const words = (term) => term.toLowerCase().split(/\s+/).filter(Boolean);
 
-    // Every word must appear in the name. Names starting with the search come first, then names with a word starting
-    // with it, then names that only contain it.
+    /**
+     * How well a name matches a search, where every word must appear in the name. Names starting with the search
+     * come first, then names with a word starting with it, then names that only contain it.
+     *
+     * @param {string} label - The name.
+     * @param {string[]} terms - The search's words, in lower case.
+     * @returns {number} The score, lowest first, or -1 if a word isn't in the name.
+     */
     const rank = (label, terms) => {
         const name = label.toLowerCase();
         let score = 0;
@@ -50,25 +62,57 @@ if (dialog) {
         return score;
     };
 
-    // Categories also match their short name, as the rail shows it, and tools their other names
+    /**
+     * How well a tool or page matches a search, by its best name: categories also match their short name, as the
+     * rail shows it, and tools their other names.
+     *
+     * @param {{label: string, short?: string, landing: boolean, aliases: string[]}} link - The tool or page.
+     * @param {string[]} terms - The search's words, in lower case.
+     * @returns {number} The best score, lowest first, or -1 if no name matches.
+     */
     const rankLink = (link, terms) => {
         const scores = [link.label, ...(link.landing ? [link.short] : []), ...link.aliases].map((name) => rank(name, terms)).filter((score) => score >= 0);
         return scores.length ? Math.min(...scores) : -1;
     };
 
-    // Pagefind falls back to matching the start of a word, so "zzqx" finds every Z and "brute force" finds "for".
-    // Keeps pages whose marked words start with a search word, or are a stem of one ("cipher" for "ciphers").
+    /**
+     * Whether a Pagefind result really mentions the search. Pagefind falls back to matching the start of a word, so
+     * "zzqx" finds every Z and "brute force" finds "for"; this keeps pages whose marked words start with a search
+     * word, or are a stem of one ("cipher" for "ciphers").
+     *
+     * @param {{excerpt?: string}} page - The result's data, with its excerpt.
+     * @param {string[]} terms - The search's words, in lower case.
+     * @returns {boolean} Whether to show it.
+     */
     const isRelevant = (page, terms) => {
         const marked = [...(page.excerpt ?? "").matchAll(/<mark>(.*?)<\/mark>/g)].map((match) => match[1].toLowerCase());
         return !marked.length || marked.some((word) => terms.some((term) =>
             word.startsWith(term) || (term.startsWith(word) && word.length >= Math.max(4, term.length - 2))));
     };
 
-    // The category or site page a result sits under, such as Changelog for a version, for its icon and label
+    /**
+     * The category or site page a result sits under, such as Changelog for a version, for its icon and label.
+     *
+     * @param {string} url - The result's address.
+     * @returns {object|undefined} The category or page's link, if there is one.
+     */
     const sectionOf = (url) => links.find((link) => link.url !== "/" && url.startsWith(link.url) && (link.landing || link.group === "Site"));
 
-    // Changelog versions read best newest first, so they follow the other pages in version order instead of relevance
+    /**
+     * The version number in a changelog page's address, so versions can be listed newest first rather than by
+     * relevance.
+     *
+     * @param {string} url - The page's address.
+     * @returns {number[]|undefined} Major, minor and patch, or undefined if it isn't a version's page.
+     */
     const version = (url) => url.match(/\/changelog\/(\d+)\.(\d+)\.(\d+)\//)?.slice(1).map(Number);
+    /**
+     * Sorts changelog versions newest first, after the other pages.
+     *
+     * @param {{url: string}} a - One result.
+     * @param {{url: string}} b - The other.
+     * @returns {number} Negative if a comes first, positive if b does, 0 to keep their order.
+     */
     const byVersion = (a, b) => {
         const [x, y] = [version(a.url), version(b.url)];
         if (!x || !y) {
@@ -77,7 +121,13 @@ if (dialog) {
         return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
     };
 
-    // Marks the first match of each word in the name
+    /**
+     * Marks the first match of each word in a name.
+     *
+     * @param {string} label - The name.
+     * @param {string[]} terms - The search's words, in lower case.
+     * @returns {string} The name as HTML, escaped, with the matches in mark tags.
+     */
     const highlight = (label, terms) => {
         const name = label.toLowerCase();
         const marked = new Array(label.length).fill(false);
@@ -96,6 +146,16 @@ if (dialog) {
         return html;
     };
 
+    /**
+     * One result in the list, numbered so the arrow keys can move between them.
+     *
+     * @param {string} url - Where it goes.
+     * @param {string} icon - Its Bootstrap icon's name, without bi-.
+     * @param {string} label - Its name, as HTML that's already escaped (it may have marks in it).
+     * @param {string} [detail] - What it is, such as "Category", shown at the end.
+     * @param {string} [excerpt] - Pagefind's excerpt of the page, as HTML, shown under its name.
+     * @returns {string} The result's HTML.
+     */
     const option = (url, icon, label, detail = "", excerpt = "") => {
         const id = `switcher-option-${options.length}`;
         options.push(url);
@@ -106,12 +166,31 @@ if (dialog) {
         </a>`;
     };
 
+    /**
+     * A group of results with a title, such as "Go to" or "Pages".
+     *
+     * @param {string} id - The title's id, which labels the group.
+     * @param {string} title - The title, as HTML that's already escaped.
+     * @param {string} content - The results' HTML.
+     * @returns {string} The group's HTML.
+     */
     const group = (id, title, content) => `<div class="switcher__group" role="group" aria-labelledby="${id}">
         <p class="switcher__group-title" id="${id}">${title}</p>${content}</div>`;
 
+    /**
+     * A line of text in the list, such as "Searching pages…".
+     *
+     * @param {string} text - The text, as HTML that's already escaped.
+     * @returns {string} Its HTML.
+     */
     const message = (text) => `<p class="switcher__message">${text}</p>`;
 
-    // Lists every tool by category when there's no search; otherwise the matching names, then pages mentioning it
+    /**
+     * Draws the list: every tool by category when there's no search; otherwise the matching names, then pages
+     * mentioning it.
+     *
+     * @returns {void}
+     */
     const render = () => {
         const term = input.value.trim();
         const terms = words(term);
@@ -171,6 +250,11 @@ if (dialog) {
         status.textContent = terms.length ? (count ? `${count} result${count === 1 ? "" : "s"}` : "No results") : "";
     };
 
+    /**
+     * Marks the active result, scrolls it into view, and tells screen readers which it is.
+     *
+     * @returns {void}
+     */
     const mark = () => {
         const current = document.getElementById(`switcher-option-${active}`);
         results.querySelectorAll("[aria-selected=true]").forEach((el) => el.setAttribute("aria-selected", "false"));
@@ -183,6 +267,11 @@ if (dialog) {
         }
     };
 
+    /**
+     * Loads Pagefind the first time it's needed, so pages that never search don't download it.
+     *
+     * @returns {Promise<object|null>} Pagefind, or null if it couldn't load (as when the site's built without it).
+     */
     const loadPagefind = () => {
         pagefind ??= import(dialog.dataset.pagefind)
             .then(async (module) => {
@@ -194,6 +283,13 @@ if (dialog) {
         return pagefind;
     };
 
+    /**
+     * Searches the text of every page, and draws the list again once the results are in, unless the search has
+     * changed meanwhile.
+     *
+     * @param {string} term - The search.
+     * @returns {Promise<void>}
+     */
     const searchPages = async (term) => {
         pages = { term, state: "loading", results: [] };
         const module = await loadPagefind();
@@ -214,6 +310,11 @@ if (dialog) {
         }
     };
 
+    /**
+     * Searches again as the search box changes, starting from the top of the list.
+     *
+     * @returns {void}
+     */
     const update = () => {
         const term = input.value.trim();
         active = 0;
@@ -224,6 +325,11 @@ if (dialog) {
         render();
     };
 
+    /**
+     * Opens the switcher with an empty search, and starts loading Pagefind.
+     *
+     * @returns {void}
+     */
     const open = () => {
         if (dialog.open) {
             return;
@@ -237,6 +343,12 @@ if (dialog) {
         loadPagefind();
     };
 
+    /**
+     * Moves the active result up or down, wrapping round at either end.
+     *
+     * @param {number} by - 1 for down, -1 for up.
+     * @returns {void}
+     */
     const move = (by) => {
         if (options.length) {
             active = (active + by + options.length) % options.length;
@@ -282,6 +394,13 @@ if (dialog) {
         }
     }
 
+    /**
+     * Whether a key press is going into somewhere you can type, so / types itself there rather than opening the
+     * switcher.
+     *
+     * @param {EventTarget|null} target - Where the key press went.
+     * @returns {Element|null|false} The box, dropdown or editable element it went into, if any.
+     */
     const isEditable = (target) => target instanceof Element && target.closest("input, textarea, select, [contenteditable]:not([contenteditable=false])");
 
     document.addEventListener("keydown", (event) => {

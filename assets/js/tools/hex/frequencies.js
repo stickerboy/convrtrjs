@@ -17,7 +17,12 @@ const tables = [
     { id: "runs5", name: "Runs of 5", runLength: 5 },
 ];
 
-// The byte as text, as hex editors show it, with names for bytes that can't be seen
+/**
+ * A byte as text, as hex editors show it (the Char column gives names for bytes that can't be seen).
+ *
+ * @param {{code: number}} row - The byte's row.
+ * @returns {string} The byte as a character.
+ */
 const charOf = (row) => String.fromCharCode(row.code);
 const columns = [
     { key: "value", label: "Value", mono: true, text: (row) => row.value },

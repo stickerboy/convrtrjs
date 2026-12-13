@@ -15,6 +15,11 @@ const ignored = ignoredPanel("shiftText", "Hex");
 // Shift by chooses which settings show: the one amount, or the pattern and its Subtract switch
 const amountField = document.getElementById("shiftAmountField");
 const patternFields = [document.getElementById("shiftPatternField"), document.getElementById("shiftSubtractField")];
+/**
+ * Shows the settings for how Shift by is set: the one amount, or the pattern and its Subtract switch.
+ *
+ * @returns {void}
+ */
 const showFields = () => {
     const byPattern = by.value === "pattern";
     amountField.hidden = byPattern;

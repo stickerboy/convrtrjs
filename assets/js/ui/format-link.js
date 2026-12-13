@@ -81,6 +81,11 @@ export function formatPageUrl(format, text) {
  * @returns {void}
  */
 export function bindPageLink(link, key, text, address = link.getAttribute("href")) {
+    /**
+     * Points the link at the page, with the text as it is now.
+     *
+     * @returns {void}
+     */
     const update = () => {
         link.href = pageUrl(address, key, text());
     };

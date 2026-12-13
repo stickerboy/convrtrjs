@@ -8,6 +8,11 @@ const shift = document.getElementById("caesarShift");
 const live = document.getElementById("caesarLive");
 const map = document.getElementById("caesarMap");
 
+/**
+ * The alphabet to shift through: A to Z, or reordered by the key.
+ *
+ * @returns {string} The alphabet, in capitals.
+ */
 const alphabet = () => (key.value ? getCustomAlphabet(key.value) : upperAlphabet);
 
 bindToolFrame({
@@ -31,7 +36,12 @@ bindToolFrame({
     errorPrefix: "Couldn't run the Caesar cipher",
 });
 
-// What the shift does to the first letter of the alphabet, e.g. "A → D", including any key's reordering
+/**
+ * Shows what the shift does to the first letter of the alphabet, such as "A → D", including any key's
+ * reordering.
+ *
+ * @returns {void}
+ */
 const showMap = () => {
     const letters = alphabet();
     const amount = parseInt(shift.value);
@@ -41,7 +51,12 @@ shift.addEventListener("input", showMap);
 key.addEventListener("input", showMap);
 showMap();
 
-// Previous and next step through the shifts, wrapping between 1 and 25, and apply the new one straight away
+/**
+ * Steps to the previous or next shift, wrapping between 1 and 25, and applies it straight away.
+ *
+ * @param {number} direction - 1 for next, -1 for previous.
+ * @returns {void}
+ */
 const step = (direction) => {
     const current = parseInt(shift.value) || 1;
     shift.value = ((current - 1 + direction + 25) % 25) + 1;

@@ -6,7 +6,12 @@ const output = document.getElementById("brailleResults");
 const toBraille = document.getElementById("brailleToBraille");
 const toText = document.getElementById("brailleToText");
 
-// Braille is shown larger, so its dots can be read
+/**
+ * Shows Braille larger, so its dots can be read, and text at the usual size.
+ *
+ * @param {boolean} isBraille - Whether the result is Braille.
+ * @returns {void}
+ */
 const sizeOutput = (isBraille) => output.classList.toggle("braille-output", isBraille);
 toBraille.addEventListener("click", () => sizeOutput(true));
 toText.addEventListener("click", () => sizeOutput(false));

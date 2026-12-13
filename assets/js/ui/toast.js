@@ -4,6 +4,7 @@
  * @param {string} content - The content of the toast.
  * @param {string} color - The color theme for the toast (optional).
  * @param {number} delay - The delay in milliseconds before the toast disappears (optional, default is 5000 milliseconds).
+ * @param {boolean} [autohide=true] - Whether it disappears on its own after the delay.
  * @returns {void}
  */
 export function showToast(heading, content, color, delay = 5000, autohide = true) {

@@ -24,6 +24,13 @@ export function compareVersions(a, b) {
 export function findReleases(releases, { query = "", sort = "version" } = {}) {
     const search = query.trim().toLowerCase();
     const found = releases.filter((release) => !search || release.version.includes(search) || release.text.toLowerCase().includes(search));
+    /**
+     * Sorts releases newest version first.
+     *
+     * @param {{version: string}} a - One release.
+     * @param {{version: string}} b - The other.
+     * @returns {number} Negative if a comes first.
+     */
     const newest = (a, b) => compareVersions(b.version, a.version);
     const order = {
         version: newest,

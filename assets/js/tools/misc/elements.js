@@ -4,6 +4,12 @@ import * as elements from '../../lib/misc/elements.js';
 const from = document.getElementById("elementPropFrom");
 const to = document.getElementById("elementPropTo");
 const removeDelimiters = document.getElementById("removeDelimiters");
+/**
+ * A property's name for the flow line, such as "atomic number".
+ *
+ * @param {HTMLSelectElement} select - The From or To dropdown.
+ * @returns {string} The chosen property's name, in lower case.
+ */
 const label = (select) => select.selectedOptions[0].textContent.replace(/^Element /, "").toLowerCase();
 
 bindToolFrame({

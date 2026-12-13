@@ -1,4 +1,8 @@
-// The element data is large (~260KB), so it's only fetched when first needed
+/**
+ * Loads the element data, which is large (about 260 KB), so it's only fetched when first needed.
+ *
+ * @returns {Promise<object[]>} Every element.
+ */
 const loadElements = () => import("../../data/elements.json", { with: { type: "json" } }).then((module) => module.default);
 
 // What each property is called in messages

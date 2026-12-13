@@ -26,8 +26,17 @@ const toolFunctions = {
 
 const select = document.getElementById("toolsSelect");
 const preserve = document.getElementById("toolsPreserveWhitespace");
-// Tools marked with an asterisk can keep spaces
+/**
+ * The tool chosen in the dropdown.
+ *
+ * @returns {HTMLOptionElement} Its option.
+ */
 const chosen = () => select.selectedOptions[0];
+/**
+ * Whether to keep spaces: Preserve spaces is on, and the tool can (those marked with an asterisk).
+ *
+ * @returns {boolean} Whether to keep them.
+ */
 const keepsSpaces = () => preserve.checked && chosen().textContent.includes("*");
 
 bindToolFrame({

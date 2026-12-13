@@ -118,6 +118,11 @@ export function ignoredPanel(inputId, name) {
     const input = document.getElementById(inputId);
     const pane = input.closest(".tool-pane");
     let items = [];
+    /**
+     * Removes the list of ignored characters from under the input.
+     *
+     * @returns {void}
+     */
     const clear = () => clearIgnored(pane);
     input.addEventListener("input", clear);
     return {

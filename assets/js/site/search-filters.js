@@ -16,8 +16,19 @@ window.addEventListener("DOMContentLoaded", () => {
     let counts = {};
     let totals = null;
 
+    /**
+     * Whether a filter chip is chosen.
+     *
+     * @param {HTMLElement} chip - The chip.
+     * @returns {boolean} Whether it's on.
+     */
     const isOn = (chip) => selected[chip.dataset.filter]?.includes(chip.dataset.value) ?? false;
 
+    /**
+     * Updates every chip: whether it's chosen, and how many pages it would find.
+     *
+     * @returns {void}
+     */
     const render = () => {
         for (const chip of chips) {
             const { filter, value } = chip.dataset;
@@ -31,7 +42,13 @@ window.addEventListener("DOMContentLoaded", () => {
         clear.hidden = !Object.keys(selected).length;
     };
 
-    // With a filter but no search term, list every page that matches it; with neither, show nothing as before
+    /**
+     * Searches with the chosen filters. With a filter but no search term, every page that matches it is listed;
+     * with neither, nothing is shown, as before.
+     *
+     * @param {Record<string, string[]>} filters - The values chosen for each filter.
+     * @returns {void}
+     */
     const apply = (filters) => {
         pagefind.faceted = Object.keys(filters).length > 0;
         pagefind.triggerFilters(filters);

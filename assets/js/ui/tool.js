@@ -1,6 +1,12 @@
 import { emptyContainerCheck, largeDataWarning } from "./input.js";
 import { showToast } from "./toast.js";
 
+/**
+ * Finds an element by its id, allowing for no id.
+ *
+ * @param {string} [id] - The id.
+ * @returns {HTMLElement|null} The element, or null.
+ */
 const byId = (id) => (id ? document.getElementById(id) : null);
 
 /**
@@ -60,6 +66,7 @@ export function readToolInput({ input, output, chain, key, limit, boxes }) {
  * @param {(result: any, output: HTMLElement) => void} [options.render] - Shows the result (default: as the output's text).
  * @param {boolean} [options.clear] - Empty the output when a check fails.
  * @param {string} [options.errorPrefix] - Text shown before the error message, e.g. "An error occurred trying to encrypt the string".
+ * @returns {void}
  */
 export function bindTool({ button, run, render, clear, errorPrefix, ...options }) {
     byId(button)?.addEventListener("click", () => {
@@ -72,7 +79,19 @@ export function bindTool({ button, run, render, clear, errorPrefix, ...options }
             return;
         }
 
+        /**
+         * Shows a result, drawn by the tool's render if it has one.
+         *
+         * @param {*} result - The result.
+         * @returns {void}
+         */
         const show = (result) => (render ? render(result, output) : (output.textContent = result));
+        /**
+         * Shows what went wrong in a toast.
+         *
+         * @param {Error} error - The error.
+         * @returns {void}
+         */
         const fail = (error) => showToast("Error", errorPrefix ? `${errorPrefix}: ${error.message}` : error.message, "danger");
         try {
             const result = run(values.text, ...values.keys);

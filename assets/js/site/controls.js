@@ -9,6 +9,7 @@ import * as toolkit from "../lib/toolkit.js";
  * Selects all text within an element (works with textareas and divs)
  * https://stackoverflow.com/a/20079910/3172872
  * @param {HTMLElement} element - The element containing the text to be selected.
+ * @param {boolean} [trim=false] - Trim a textarea's spaces from either end before selecting it.
  * @returns {void}
  */
 function selectAllText(element, trim = false) {

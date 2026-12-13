@@ -4,6 +4,12 @@ import { escapeHtml } from '../../ui/tool-frame.js';
 
 const MAX_FILES = 5;
 
+/**
+ * A file's size in bytes, KB from 1 KB up, or MB from 1 MB up.
+ *
+ * @param {number} bytes - The size in bytes.
+ * @returns {string} The size, such as "12.3 KB".
+ */
 const fileSize = (bytes) => bytes < 1024 ? `${bytes.toLocaleString()} byte${bytes === 1 ? "" : "s"}`
     : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
 /**
@@ -13,7 +19,19 @@ const fileSize = (bytes) => bytes < 1024 ? `${bytes.toLocaleString()} byte${byte
  * @returns {string} The message, with its first letter a capital.
  */
 const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+/**
+ * A byte as two hex digits, in capitals.
+ *
+ * @param {number} byte - The byte, 0 to 255.
+ * @returns {string} Its hex, such as "0A".
+ */
 const hexByte =(byte) => byte.toString(16).toUpperCase().padStart(2, "0");
+/**
+ * A byte as a character for the text column: itself if it's printable ASCII, otherwise a dot.
+ *
+ * @param {number} byte - The byte, 0 to 255.
+ * @returns {string} The character.
+ */
 const printable = (byte) => (byte >= 32 && byte < 127 ? String.fromCharCode(byte) : ".");
 
 /**
@@ -70,11 +88,24 @@ function verdictHtml({ match, extension, mismatch, empty, text }) {
         `<p class="file-verdict__badges">${extensions}<span class="file-badge">Header <code>${escapeHtml(match.header)}</code></span></p></div></div>`;
 }
 
-// The bytes read, 16 to a row, as hex and as text, with the header's bytes marked
+/**
+ * The bytes read, 16 to a row, as hex and as text, with the header's bytes marked.
+ *
+ * @param {Uint8Array} bytes - The file's first bytes.
+ * @param {{mask: boolean[]}|null} match - What its header matched, whose mask marks the header's bytes.
+ * @returns {string} The table's HTML, in a scrolling region.
+ */
 function dumpHtml(bytes, match) {
     const rows = [];
     for (let offset = 0; offset < bytes.length; offset += 16) {
         const row = [...bytes.slice(offset, offset + 16)];
+        /**
+         * Marks a byte if it's part of the header.
+         *
+         * @param {number} i - The byte's place in its row.
+         * @param {string} html - The byte as HTML, already escaped.
+         * @returns {string} The byte, in a mark tag if it's part of the header.
+         */
         const mark = (i, html) => (match?.mask[offset + i] ? `<mark>${html}</mark>` : html);
         rows.push(`<tr><th scope="row">${hexByte(offset >> 8)}${hexByte(offset & 255)}</th>` +
             `<td>${row.map((byte, i) => mark(i, hexByte(byte))).join(" ")}</td>` +
@@ -85,11 +116,25 @@ function dumpHtml(bytes, match) {
         `<tbody>${rows.join("")}</tbody></table></div>`;
 }
 
+/**
+ * The file's name, size and the type the browser gives it, at the top of its results.
+ *
+ * @param {File} file - The file.
+ * @returns {string} The summary's HTML.
+ */
 function summaryHtml(file) {
     return `<p class="file-summary"><span class="file-summary__name">${escapeHtml(file.name)}</span>` +
         `<span class="file-summary__meta">${fileSize(file.size)}${file.type ? ` · your browser calls it ${escapeHtml(file.type)}` : ""}</span></p>`;
 }
 
+/**
+ * A file's results as text, for select, copy and download: its name, type, any warning, and its first bytes
+ * as hex and as text.
+ *
+ * @param {{file: File, bytes: Uint8Array, verdict: object}} checked - The file, its first bytes and its
+ *   verdict (see verdictOf).
+ * @returns {string} The text.
+ */
 function copyText({ file, bytes, verdict }) {
     const { match, extension, mismatch, empty, text } = verdict;
     return [
@@ -119,6 +164,12 @@ bindFileDrop({
                 return { file, problem: readProblem(error) };
             }
         }));
+        /**
+         * What a file is, then its first bytes (unless it's empty).
+         *
+         * @param {{bytes: Uint8Array, verdict: object}} item - The file's first bytes and verdict.
+         * @returns {string} The HTML.
+         */
         const details = (item) => verdictHtml(item.verdict) + (item.verdict.empty ? "" : dumpHtml(item.bytes, item.verdict.match));
         if (checked.length === 1) {
             output.innerHTML = summaryHtml(checked[0].file) + details(checked[0]);

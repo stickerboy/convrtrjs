@@ -12,26 +12,63 @@ if (grid && sidebar && toggle) {
     const categories = [...sidebar.querySelectorAll("[data-category]")];
     const groups = [...sidebar.querySelectorAll(".sidebar-panel__group")];
     const pageGroup = sidebar.querySelector("[data-page-panel]");
+    /**
+     * The panel group a category on the rail shows.
+     *
+     * @param {Element} category - The category's button.
+     * @returns {HTMLElement|null} Its group.
+     */
     const groupOf = (category) => document.getElementById(category.getAttribute("aria-controls"));
     const current = categories.find((category) => category.classList.contains("active"));
+    /**
+     * The category whose group the panel is showing, if any.
+     *
+     * @returns {Element|undefined} The category's button.
+     */
     const expanded = () => categories.find((category) => category.getAttribute("aria-expanded") === "true");
     let shown = groups.find((group) => !group.hidden) || groupOf(current || categories[0]);
 
+    /**
+     * Whether the panel is open.
+     *
+     * @returns {boolean} Whether it's open.
+     */
     const isPanelOpen = () => sidebar.dataset.panel === "open";
+    /**
+     * Whether the sidebar is open as a drawer, below md.
+     *
+     * @returns {boolean} Whether it's open.
+     */
     const isDrawerOpen = () => grid.classList.contains("drawer-open");
 
+    /**
+     * Tells screen readers whether the header toggle has opened what it controls: the panel from md up, the
+     * drawer below.
+     *
+     * @returns {void}
+     */
     const syncToggle = () => toggle.setAttribute("aria-expanded", desktop.matches ? isPanelOpen() : isDrawerOpen());
 
-    // Only a choice made from md up is remembered; the drawer opens the panel for itself. Pages that close the panel
-    // themselves, such as the sitemap, don't change what other pages show.
+    /**
+     * Saves whether the panel is open. Only a choice made from md up is remembered, as the drawer opens the panel
+     * for itself, and pages that close the panel themselves, such as the sitemap, don't change what other pages
+     * show.
+     *
+     * @returns {void}
+     */
     const remember = () => {
         if (desktop.matches && sidebar.dataset.remember !== "false") {
             saveLocalStorage("sidebarPanel", "Sidebar panel", isPanelOpen() ? "open" : "closed", "Whether the list of tools beside the sidebar is shown");
         }
     };
 
-    // Shows a group in the panel (a category's pages, or the page's own content), or closes the panel when given null.
-    // A closing panel keeps its group while it slides away.
+    /**
+     * Shows a group in the panel (a category's pages, or the page's own content), or closes the panel when given
+     * null. A closing panel keeps its group while it slides away.
+     *
+     * @param {HTMLElement|null} group - The group to show, or null.
+     * @returns {void}
+     */
     const showPanel = (group) => {
         for (const category of categories) {
             category.setAttribute("aria-expanded", Boolean(group) && groupOf(category) === group);
@@ -46,6 +83,12 @@ if (grid && sidebar && toggle) {
         syncToggle();
     };
 
+    /**
+     * Opens or closes the sidebar as a drawer, below md, moving focus into it or back to the toggle.
+     *
+     * @param {boolean} open - Whether to open it.
+     * @returns {void}
+     */
     const setDrawer = (open) => {
         grid.classList.toggle("drawer-open", open);
         if (open) {

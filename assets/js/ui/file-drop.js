@@ -26,6 +26,7 @@ export function readProblem(error) {
  *   shows the results in output, a spare element whose contents move to the page when it's done, so anything kept for
  *   later should be the elements themselves, not found in output then. What it returns is shown in the status line.
  * @param {string} [options.errorPrefix] - Text shown before an error message, e.g. "Couldn't read the file".
+ * @returns {void}
  */
 export function bindFileDrop({ id, max = 1, run, errorPrefix = "Couldn't read the file" }) {
     const input = document.getElementById(`${id}Input`);
@@ -36,6 +37,13 @@ export function bindFileDrop({ id, max = 1, run, errorPrefix = "Couldn't read th
 
     // Each read is counted, so a slow file finishing after a newer one doesn't replace its result
     let reads = 0;
+    /**
+     * Reads the chosen or dropped files and shows the results. Each read is counted, so a slow file finishing
+     * after a newer one doesn't replace its result.
+     *
+     * @param {FileList|File[]} chosen - The files.
+     * @returns {Promise<void>}
+     */
     const read = async (chosen) => {
         const files = [...chosen];
         if (files.length === 0) {

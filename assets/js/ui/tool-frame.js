@@ -11,6 +11,12 @@ export { escapeHtml };
 // Live typing stops here, where the large data warning starts; the buttons still work up to the 1 million cap
 const LIVE_LIMIT = 200000;
 
+/**
+ * Finds an element by its id.
+ *
+ * @param {string} id - The id.
+ * @returns {HTMLElement|null} The element, if the page has it.
+ */
 const byId = (id) => document.getElementById(id);
 // Up to this length, the input is counted on every key; past it, after a short pause, as counting text that isn't
 // plain ASCII takes a few milliseconds for every 10,000 characters
@@ -101,6 +107,7 @@ export function leftOutNote(missing, what) {
  *   more beside it, such as Lookahead's file type and preview.
  * @param {() => void} [options.onClear] - Called when the result is cleared, such as by a problem or an emptied input,
  *   so whatever onResult showed goes too.
+ * @returns {void}
  */
 export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeFlow, render, moveTab, errorPrefix = "Something went wrong", limit, onResult, onClear }) {
     const input = byId(`${id}Text`);
@@ -118,7 +125,17 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
     const boxSet = inputList
         ? bindInputList(inputList, { onChange: () => typed(), status: byId(`${id}InputStatus`) })
         : null;
+    /**
+     * The input boxes: the input list's, or the one input.
+     *
+     * @returns {HTMLTextAreaElement[]} The boxes, in order.
+     */
     const boxes = () => (boxSet ? boxSet.boxes() : [input]);
+    /**
+     * All the input boxes' text together, to check whether there's any and how long it is.
+     *
+     * @returns {string} The text.
+     */
     const allText = () => boxes().map((box) => box.value).join("");
 
     // The output is a div of text, hidden while it's empty, so a problem empties it rather than leaving an old result
@@ -130,6 +147,11 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
     let results = null;
     let tab = tabs[0]?.dataset.tab;
 
+    /**
+     * Empties the result, its count and any tab values, and lets the tool clear whatever it showed beside it.
+     *
+     * @returns {void}
+     */
     const clearOutput = () => {
         results = null;
         output.replaceChildren();
@@ -138,7 +160,13 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         onClear?.();
     };
 
-    // Typing only changes the input, so only its count needs updating then
+    /**
+     * Counts the characters in the input (or each input box) and the result. Typing only changes the input, so only
+     * its count needs updating then.
+     *
+     * @param {{output?: boolean}} [options] - Whether to count the result too (default: yes).
+     * @returns {void}
+     */
     const updateCounts = ({ output: withOutput = true } = {}) => {
         if (boxSet) {
             // Each box has its own count, beside its label, once it has text
@@ -153,6 +181,14 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         }
     };
 
+    /**
+     * Shows a message on the status line, red for an error, marks the field it's about as invalid, and updates the
+     * counts.
+     *
+     * @param {string} [message] - The message, or nothing to clear it.
+     * @param {{error?: boolean, field?: HTMLElement|null}} [options] - Whether it's an error, and the field at fault.
+     * @returns {void}
+     */
     const setStatus = (message = "", { error = false, field = null } = {}) => {
         status.textContent = message;
         status.classList.toggle("text-danger", error);
@@ -162,15 +198,32 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         updateCounts();
     };
 
+    /**
+     * The current mode's name, as its button says it, such as "Encrypt".
+     *
+     * @returns {string} The name.
+     */
     const modeName = () => current.el.textContent.trim();
 
     // "Encrypt with key World" on the line above the result, saying what made it, so it only changes when the result does
     const flow = frame.querySelector("[data-flow]");
     const liveHint = frame.querySelector("[data-live-hint]");
+    /**
+     * Writes the line above the result saying what made it, such as "Encrypt with key World", so it only changes
+     * when the result does.
+     *
+     * @returns {void}
+     */
     const drawFlow = () => {
         if (!flow) {
             return;
         }
+        /**
+         * A value in the flow line, in bold.
+         *
+         * @param {string} text - The value.
+         * @returns {HTMLElement} A b element holding it.
+         */
         const bold = (text) => Object.assign(document.createElement("b"), { textContent: text });
         const step = document.createElement("span");
         if (describeFlow) {
@@ -184,12 +237,22 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         }
         flow.replaceChildren(step);
     };
-    // The line under Live typing, following the mode
+    /**
+     * Writes the line under Live typing, following the mode: "Results update as you type", or which button to press.
+     *
+     * @returns {void}
+     */
     const describe = () => {
         liveHint.textContent = live.checked ? "Results update as you type" : `Press ${modeName()} to see results`;
     };
 
-    // A tool with one action has no mode to show, so its button stays an ordinary button
+    /**
+     * Makes a mode current, showing its button as pressed. A tool with one action has no mode to show, so its button
+     * stays an ordinary button.
+     *
+     * @param {{el: HTMLElement}} mode - The mode, from modes.
+     * @returns {void}
+     */
     const setMode = (mode) => {
         current = mode;
         for (const button of buttons.length > 1 ? buttons : []) {
@@ -201,7 +264,11 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         describe();
     };
 
-    // A field that's empty when it's required, or doesn't match its pattern, and what to say about it
+    /**
+     * Finds a field that's empty when it's required, or doesn't match its pattern, and what to say about it.
+     *
+     * @returns {{field: HTMLElement, message: string}|null} The field and message, or null if they're all fine.
+     */
     const fieldProblem = () => {
         for (const field of fields) {
             const value = field.el.value;
@@ -215,6 +282,14 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         return null;
     };
 
+    /**
+     * Runs a mode on the input and shows the result, or the problem. Typing reports problems on the status line;
+     * pressing a button checks the input as readToolInput does, with toasts.
+     *
+     * @param {{run: Function}} mode - The mode to run.
+     * @param {{typed?: boolean}} [options] - Whether this run comes from typing rather than a button.
+     * @returns {void}
+     */
     const run = (mode, { typed = false } = {}) => {
         let texts;
         if (typed) {
@@ -256,6 +331,12 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
             texts = values.texts;
         }
 
+        /**
+         * Shows a result, with its note if it has one, and says so if it's empty.
+         *
+         * @param {*} value - What the mode gave: its result, or a NotedResult.
+         * @returns {void}
+         */
         const show = (value) => {
             const { result, note } = value instanceof NotedResult ? value : { result: value, note: "" };
             if (render) {
@@ -271,6 +352,12 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
             // The result stays hidden when it's empty, so say so rather than seeming to do nothing
             setStatus(isResult && output.textContent === "" ? ["The result is empty", note].filter(Boolean).join(". ") : note);
         };
+        /**
+         * Shows what went wrong, as a toast too if a button was pressed, and clears the result.
+         *
+         * @param {Error} error - The error.
+         * @returns {void}
+         */
         const fail = (error) => {
             if (!typed) {
                 showToast("Error", `${errorPrefix}: ${error.message}`, "danger");
@@ -350,7 +437,14 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         }, () => showToast("Error", "Couldn't copy to the clipboard", "danger"));
     });
 
-    // Output tabs: click, or arrow keys, Home and End, as tabs do; the result shows the chosen tab's
+    /**
+     * Chooses an output tab, by click or by the arrow keys, Home and End, as tabs do; the result shows the chosen
+     * tab's value.
+     *
+     * @param {HTMLElement} button - The tab.
+     * @param {boolean} [focus] - Whether to move focus to it, as the keys do.
+     * @returns {void}
+     */
     const selectTab = (button, focus = false) => {
         tab = button.dataset.tab;
         for (const other of tabs) {
@@ -435,6 +529,7 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
  * @param {Array<{label: string, value: string}>|Array<{name: string, note?: string, rows: Array<{label: string, value: string}>}>} items
  *   Rows, or groups of rows with a heading and an optional note.
  * @param {string} [count] - Shown under the list, e.g. "16 hashes".
+ * @returns {void}
  */
 export function renderResults(output, items, count = "") {
     output.innerHTML = items.map((item) => (item.rows
@@ -447,7 +542,7 @@ export function renderResults(output, items, count = "") {
 /**
  * One row of results (see renderResults): a label, the value, and a button that copies the value.
  *
- * @param {{label: string, value: string}} row
+ * @param {{label: string, value: string}} row - The row's label and value.
  * @returns {string} The row's HTML.
  */
 export function resultRow({ label, value }) {

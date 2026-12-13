@@ -136,12 +136,24 @@ for (const output of document.querySelectorAll("[data-kit-frequencies]")) {
     });
 }
 
+/**
+ * Reads a CSS rgb() or rgba() colour, as getComputedStyle gives it.
+ *
+ * @param {string} css - The colour.
+ * @returns {{r: number, g: number, b: number, a: number}} Its channels, with alpha 1 if it has none.
+ */
 const parse = (css) => {
     const [r, g, b, a = 1] = css.match(/[\d.]+/g).map(Number);
     return { r, g, b, a };
 };
 
-// Blend a translucent colour over an opaque one
+/**
+ * Blends a translucent colour over an opaque one, giving the colour that's seen.
+ *
+ * @param {{r: number, g: number, b: number, a: number}} fg - The translucent colour.
+ * @param {{r: number, g: number, b: number}} bg - The opaque colour under it.
+ * @returns {{r: number, g: number, b: number, a: number}} The colour seen, opaque.
+ */
 const flatten = (fg, bg) => ({
     r: fg.r * fg.a + bg.r * (1 - fg.a),
     g: fg.g * fg.a + bg.g * (1 - fg.a),
@@ -149,11 +161,23 @@ const flatten = (fg, bg) => ({
     a: 1,
 });
 
+/**
+ * A colour as hex, with its opacity as a percentage if it's translucent.
+ *
+ * @param {{r: number, g: number, b: number, a: number}} colour - The colour.
+ * @returns {string} Such as "#156052" or "#156052 / 50%".
+ */
 const toHex = ({ r, g, b, a }) => {
     const hex = "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
     return a < 1 ? `${hex} / ${Math.round(a * 100)}%` : hex;
 };
 
+/**
+ * A colour's relative luminance, as WCAG defines it.
+ *
+ * @param {{r: number, g: number, b: number}} colour - The colour.
+ * @returns {number} Its luminance, 0 (black) to 1 (white).
+ */
 const luminance = ({ r, g, b }) => {
     const [R, G, B] = [r, g, b].map((v) => {
         v /= 255;
@@ -162,6 +186,13 @@ const luminance = ({ r, g, b }) => {
     return 0.2126 * R + 0.7152 * G + 0.0722 * B;
 };
 
+/**
+ * The WCAG contrast ratio between two colours.
+ *
+ * @param {{r: number, g: number, b: number}} a - One colour.
+ * @param {{r: number, g: number, b: number}} b - The other.
+ * @returns {number} The ratio, 1 to 21.
+ */
 const contrast = (a, b) => {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);

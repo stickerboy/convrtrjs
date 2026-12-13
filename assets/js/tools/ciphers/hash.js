@@ -36,7 +36,12 @@ const list = document.getElementById("hashResults");
 const check = document.getElementById("hashCheck");
 const checkResult = document.getElementById("hashCheckResult");
 
-// "Check a hash": highlights the row whose hash matches what's pasted, ignoring case, spaces, colons and a 0x prefix
+/**
+ * "Check a hash": highlights the row whose hash matches what's pasted, ignoring case, spaces, colons and a 0x
+ * prefix, and says whether one does.
+ *
+ * @returns {void}
+ */
 const applyCheck = () => {
     const wanted = check.value.toLowerCase().replace(/^0x|[\s:-]/g, "");
     let match = null;

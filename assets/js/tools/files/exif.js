@@ -8,12 +8,39 @@ const convrtrsUrl = document.querySelector("[data-convrtrs-link]").href;
 const LINK_LIMIT = 10000;
 const ENCODING_NAMES = { binary: "binary", hex: "hex", base64: "Base64" };
 
+/**
+ * A file's size in KB, or MB from 1 MB up.
+ *
+ * @param {number} bytes - The size in bytes.
+ * @returns {string} The size, such as "12.3 KB".
+ */
 const fileSize = (bytes) => bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
+/**
+ * A latitude or longitude in degrees, with its direction, such as "55.86100° N".
+ *
+ * @param {number} value - The degrees, negative for south or west.
+ * @param {string} positive - The direction for positive values, "N" or "E".
+ * @param {string} negative - The direction for negative values, "S" or "W".
+ * @returns {string} The degrees and direction.
+ */
 const degrees = (value, positive, negative) => `${Math.abs(value).toFixed(5)}° ${value >= 0 ? positive : negative}`;
+/**
+ * A count and a word, plural unless there's one, such as "3 tags".
+ *
+ * @param {number} count - How many.
+ * @param {string} word - The word for one.
+ * @returns {string} The count and word.
+ */
 const plural = (count, word) => `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`;
 
-// A value, marked if it's a text field, with what it looks encoded as and a link to decode it in Convrtrs. The value
-// goes in the link after #, so it isn't sent anywhere, and Convrtrs only ever puts it in a box as text.
+/**
+ * A tag's value, marked if it's a text field, with what it looks encoded as and a link to decode it in
+ * Convrtrs. The value goes in the link after #, so it isn't sent anywhere, and Convrtrs only ever puts it in
+ * a box as text.
+ *
+ * @param {{value: string, text?: boolean, encoding?: string}} tag - The tag.
+ * @returns {string} The value's HTML, escaped.
+ */
 function valueHtml(tag) {
     const value = escapeHtml(tag.value || "—");
     if (!tag.text) {
@@ -27,12 +54,33 @@ function valueHtml(tag) {
     return `<mark>${value}</mark>${hint}`;
 }
 
+/**
+ * Rows of a list of tags, each a name and a value.
+ *
+ * @param {Array<[string, string]>} rows - Each tag's name, and its value as HTML that's already escaped.
+ * @returns {string} The rows' HTML.
+ */
 const rowsHtml = (rows) => rows.map(([name, html]) => `<dt>${escapeHtml(name)}</dt><dd>${html}</dd>`).join("");
+/**
+ * One of the highlight cards, such as Location.
+ *
+ * @param {string} title - The card's title.
+ * @param {Array<[string, string]>} rows - Its tags, each a name and a value as escaped HTML.
+ * @param {{icon?: string, warn?: boolean, extra?: string}} [options] - An icon's HTML before the title,
+ *   whether to mark it as a warning, and HTML to add after the tags, such as a link.
+ * @returns {string} The card's HTML.
+ */
 const card = (title, rows, { icon = "", warn = false, extra = "" } = {}) =>
     `<section class="exif-card${warn ? " exif-card--warn" : ""}"><h3 class="exif-card__title">${icon}${title}</h3>` +
     `<dl class="exif-tags">${rowsHtml(rows)}</dl>${extra}</section>`;
 
-// The highlights: text fields, location, camera and dates, each only when the image has it
+/**
+ * The highlights: text fields, location, camera and dates, each only when the image has it.
+ *
+ * @param {{textFields: object[], location: object|null, camera: Array<[string, string]>, dates: Array<[string, string]>}} summary
+ *   - What summariseExif found.
+ * @returns {string} The cards' HTML, or "" if there are none.
+ */
 function cardsHtml({ textFields, location, camera, dates }) {
     const cards = [];
     if (textFields.length) {
@@ -58,7 +106,13 @@ function cardsHtml({ textFields, location, camera, dates }) {
     return cards.length ? `<div class="exif-cards">${cards.join("")}</div>` : "";
 }
 
-// Every tag, in a fold per group, closed; filtering opens the groups with a match
+/**
+ * Every tag, in a fold per group, closed; filtering opens the groups with a match.
+ *
+ * @param {{name: string, tags: {name: string, value: string}[]}[]} groups - The tags, by group.
+ * @param {string} query - The filter, or "" for every tag.
+ * @returns {{html: string, count: number}} The folds' HTML, and how many tags they show.
+ */
 function foldsHtml(groups, query) {
     const search = query.trim().toLowerCase();
     const shown = groups.map((group) => ({ ...group, tags: group.tags.filter((tag) =>
@@ -75,6 +129,12 @@ function foldsHtml(groups, query) {
     };
 }
 
+/**
+ * Every tag as text, for select, copy and download: each group's name, then its tags, one per line.
+ *
+ * @param {{name: string, tags: {name: string, value: string}[]}[]} groups - The tags, by group.
+ * @returns {string} The text.
+ */
 const copyText = (groups) => groups.map((group) =>
     [group.name, ...group.tags.map((tag) => `${tag.name}: ${tag.value}`)].join("\n")).join("\n\n");
 
@@ -82,6 +142,12 @@ bindFileDrop({
     id: "exif",
     errorPrefix: "Couldn't read the image",
     run: async ([file], output) => {
+        /**
+         * The file's type, size and dimensions, for the line under its name.
+         *
+         * @param {object|undefined} summary - What summariseExif found, if anything.
+         * @returns {string} The details, separated by dots.
+         */
         const meta = (summary) => [summary?.groups.find((g) => g.id === "file")?.tags.find((t) => t.name === "FileType")?.value || file.type,
             fileSize(file.size), summary?.width && summary?.height ? `${summary.width} × ${summary.height}` : null].filter(Boolean).join(" · ");
         let summary;
@@ -92,6 +158,12 @@ bindFileDrop({
                 throw error;
             }
         }
+        /**
+         * The file's name and details at the top of the results.
+         *
+         * @param {string} [badges] - Badges' HTML, such as the tag count.
+         * @returns {string} The heading's HTML.
+         */
         const heading = (badges = "") => `<div class="file-summary"><span class="file-summary__name">${escapeHtml(file.name)}</span>` +
             `<span class="file-summary__meta">${escapeHtml(meta(summary))}</span>${badges}</div>`;
         if (!summary?.count) {

@@ -39,6 +39,12 @@ function adjustBits(group, { backwards = false, swap = false }) {
  * // Output: { bytes: [72, 105], other: ["0b", ",", "0b"] }
  */
 export function readBinary(string, { bits: size = 8, backwards = false, swap = false } = {}) {
+    /**
+     * Whether binary read as bits comes to whole characters, at the chosen number of bits each.
+     *
+     * @param {{bits: Uint8Array}} split - The bits, from scanBinary.
+     * @returns {boolean} Whether the count divides evenly.
+     */
     const whole = (split) => split.bits.length % size === 0;
     let split = toolkit.scanBinary(string, true);
     if (!whole(split)) {
@@ -335,6 +341,12 @@ function fromSymbols(string, { dot, dash }) {
     if (dot === "." && dash === "-") {
         return string;
     }
+    /**
+     * Escapes a symbol for a regular expression, so any characters can be a dot or dash.
+     *
+     * @param {string} symbol - The symbol.
+     * @returns {string} It, with regular expression characters escaped.
+     */
     const escape = (symbol) => symbol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const pattern = new RegExp([dot, dash].sort((a, b) => b.length - a.length).map(escape).join("|"), "g");
     return string.replace(pattern, (symbol) => (symbol === dot ? "." : "-"));
@@ -519,6 +531,12 @@ export function morsenaryToBytes(string, morsenarySetting = "default", symbols =
 // Text a person could read: letters, numbers, punctuation, symbols and spaces, but not control characters or the
 // replacement character that bytes which aren't UTF-8 decode to
 const READABLE = /[\p{L}\p{M}\p{N}\p{P}\p{S}\p{Zs}\n\r\t]/gu;
+/**
+ * Whether text reads as text: at least 3 characters, 90% of them readable (see READABLE).
+ *
+ * @param {string} text - The decoded text.
+ * @returns {boolean} Whether it looks like text.
+ */
 const isReadable = (text) => {
     const characters = [...text];
     const readable = (text.replace(/�/g, "").match(READABLE) ?? []).length;
@@ -539,6 +557,12 @@ const isReadable = (text) => {
  */
 export function guessEncoding(text) {
     const trimmed = text.trim();
+    /**
+     * Whether decoding the input one way gives readable text.
+     *
+     * @param {(text: string) => string} decode - The decoder, which may throw.
+     * @returns {boolean} Whether it decoded to readable text.
+     */
     const decodes = (decode) => {
         try {
             return isReadable(decode(trimmed));
@@ -546,8 +570,21 @@ export function guessEncoding(text) {
             return false;
         }
     };
-    // Bytes as UTF-8 only: the tools fall back to one character per byte, which reads as accented letters
+    /**
+     * Bytes as UTF-8 only: the tools fall back to one character per byte, which reads as accented letters, so
+     * that fallback would count as readable when it isn't.
+     *
+     * @param {number[]} bytes - The bytes.
+     * @returns {string} The text.
+     * @throws {TypeError} If the bytes aren't valid UTF-8.
+     */
     const utf8 = (bytes) => new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(bytes));
+    /**
+     * Binary as bytes, 8 digits at a time, with anything but 0 and 1 left out.
+     *
+     * @param {string} binary - The binary.
+     * @returns {number[]} The bytes.
+     */
     const bits = (binary) => binary.replace(/[^01]/g, "").match(/.{8}/g).map((byte) => parseInt(byte, 2));
     // Binary is also valid hex, and hex is also valid Base64, so they're tried in that order
     if (/^[01]{8}(?:[\s,]*[01]{8}){2,}$/.test(trimmed) && decodes((binary) => utf8(bits(binary)))) {

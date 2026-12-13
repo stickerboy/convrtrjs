@@ -115,7 +115,13 @@ export function inArray(string, array) {
 // flag, a family emoji, or a letter followed by an accent typed separately. Missing only in very old browsers.
 const graphemeSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
 
-// Plain ASCII, where every character is one code point, apart from \r\n, which counts as one character
+/**
+ * Whether text is plain ASCII, where every character is one code point, apart from a Windows line break (CR
+ * LF), which counts as one character.
+ *
+ * @param {string} string - The text.
+ * @returns {boolean} Whether it's all ASCII.
+ */
 const isAscii = (string) => /^[\0-\x7F]*$/.test(string);
 
 /**
@@ -503,7 +509,19 @@ export function decimalToBytes(string, readAs = "auto") {
  * @returns {number|undefined} The first lone half, or undefined if there isn't one.
  */
 function loneSurrogate(numbers) {
+    /**
+     * Whether a number is the first half of a UTF-16 pair.
+     *
+     * @param {number} n - The number.
+     * @returns {boolean} Whether it's 55296 to 56319.
+     */
     const isHigh = (n) => n >= 0xD800 && n <= 0xDBFF;
+    /**
+     * Whether a number is the second half of a UTF-16 pair.
+     *
+     * @param {number|undefined} n - The number, or undefined past the end.
+     * @returns {boolean} Whether it's 56320 to 57343.
+     */
     const isLow = (n) => n >= 0xDC00 && n <= 0xDFFF;
     for (let i = 0; i < numbers.length; i++) {
         if (isHigh(numbers[i]) && isLow(numbers[i + 1])) {

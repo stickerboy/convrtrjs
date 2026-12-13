@@ -4,6 +4,11 @@ import { fibonacci } from "./common.js";
  * Shifts each ASCII letter of the text by the Smithy keyword shifts (direction 1 encrypts, -1 decrypts).
  * The text is processed as UTF-8 bytes - the key position advances once per byte - and everything other than
  * A-Z / a-z is left unchanged, so non-ASCII characters come through intact.
+ *
+ * @param {string} string - The text.
+ * @param {string} key - The keyword.
+ * @param {1|-1} direction - 1 to encrypt, -1 to decrypt.
+ * @returns {string} The shifted text.
  */
 function smithyShift(string, key, direction) {
     const fib = fibonacci(key.length);

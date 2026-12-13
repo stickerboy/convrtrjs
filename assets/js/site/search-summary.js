@@ -3,10 +3,27 @@
 
 import { escapeHtml } from "../ui/escape.js";
 
+/**
+ * A value in a badge, such as the number of results.
+ *
+ * @param {string|number} value - The value.
+ * @returns {string} The badge's HTML, with the value escaped.
+ */
 const badge = (value) => `<span class="badge text-bg-convrtr">${escapeHtml(value)}</span>`;
+/**
+ * A value in bold brand colour, such as the search term.
+ *
+ * @param {string} value - The value.
+ * @returns {string} Its HTML, escaped.
+ */
 const formatText = (value) => `<span class="text-convrtr"><strong>${escapeHtml(value)}</strong></span>`;
 
 class ConvrtrSummary extends HTMLElement {
+    /**
+     * Sets up the summary once it's on the page, and connects to Pagefind's search when it's ready.
+     *
+     * @returns {void}
+     */
     connectedCallback() {
         if (this.containerEl) {
             return;
@@ -26,6 +43,11 @@ class ConvrtrSummary extends HTMLElement {
         }
     }
 
+    /**
+     * Listens to Pagefind's search instance for results, once Pagefind's components have loaded.
+     *
+     * @returns {void}
+     */
     connect() {
         const manager = window.PagefindComponents?.getInstanceManager();
         const instance = manager?.getInstance(this.getAttribute("instance") || "default");
@@ -53,6 +75,12 @@ class ConvrtrSummary extends HTMLElement {
         }, this);
     }
 
+    /**
+     * Says how many pages were found, and for what, or that nothing was.
+     *
+     * @param {object|null} searchResult - Pagefind's result, with the term, filters and results.
+     * @returns {void}
+     */
     onResults(searchResult) {
         if (!searchResult) {
             return;
@@ -76,6 +104,14 @@ class ConvrtrSummary extends HTMLElement {
         );
     }
 
+    /**
+     * Shows one of Pagefind's translated summary strings, filled in with the values.
+     *
+     * @param {string} key - The translation's key, such as "many_results".
+     * @param {Record<string, string>} values - The values to fill in, as escaped HTML.
+     * @param {string} fallback - What to show if there's no translation.
+     * @returns {void}
+     */
     render(key, values, fallback) {
         // values are pre-escaped badge HTML; translation strings are our own, so innerHTML is safe here
         this.containerEl.innerHTML = this.instance.translate(key, values) || fallback;

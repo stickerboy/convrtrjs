@@ -9,6 +9,11 @@ import { getLocalStorageItem, saveLocalStorage } from '../../ui/storage.js';
 import * as home from '../../lib/text/convrtrs.js';
 import rot from '../../lib/ciphers/rot.js';
 
+/**
+ * The delimiter chosen for writing hex.
+ *
+ * @returns {string} The delimiter, such as " ".
+ */
 const hexDelimiter = () => document.getElementById("convrtrsDelimiter").value;
 
 // Morsenary conversions use the ". = 0" / "- = 0" setting chosen on the page
@@ -28,7 +33,19 @@ const formats = {
     morse:     { button: "morseDecode",  decode: (data) => home.morseToString(data),               encode: (text) => home.stringToMorse(text) },
     morsenary: { button: "mrsnryDecode", decodeBytes: (data) => home.morsenaryToBytes(data, morsenarySetting.value), encodeBytes: (bytes) => home.bytesToMorsenary(bytes, morsenarySetting.value) },
 };
+/**
+ * A format's box.
+ *
+ * @param {string} id - The format, such as "hex".
+ * @returns {HTMLTextAreaElement} Its box.
+ */
 const box = (id) => document.getElementById(`form-${id}`);
+/**
+ * A format's name, as its card shows it.
+ *
+ * @param {string} id - The format, such as "hex".
+ * @returns {string} Its name, such as "Hexadecimal".
+ */
 const label = (id) => box(id).closest(".card").querySelector(".card-label").textContent.trim();
 
 const live = document.getElementById("liveTyping");
@@ -39,7 +56,14 @@ const announcer = document.getElementById("convrtrsAnnounce");
 // cap. Boxes over 100,000 characters are held rather than drawn (ui/held.js), so long results don't freeze the page.
 const LIVE_LIMIT = 20000;
 
-// The line under each box: where its text came from, or what's wrong with it, and its length
+/**
+ * Writes the line under a box: where its text came from, or what's wrong with it, and its length.
+ *
+ * @param {string} id - The box's format.
+ * @param {string} [message] - What to say.
+ * @param {{error?: boolean}} [options] - Whether it's an error, which marks the box as invalid.
+ * @returns {void}
+ */
 function setStatus(id, message = "", { error = false } = {}) {
     const card = box(id).closest(".card");
     const status = document.getElementById(`convrtrs-${id}-status`);
@@ -119,14 +143,27 @@ function markNotUpdated(source) {
 }
 
 let announceTimer;
+/**
+ * Tells screen readers what a conversion did, after a short pause, so typing doesn't announce every key.
+ *
+ * @param {string} message - What happened.
+ * @returns {void}
+ */
 const announce = (message) => {
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => (announcer.textContent = message), 800);
 };
 
-// Decode one box to text and bytes, then fill every other box with whichever its format writes.
-// With "Chain decoders" ticked, each decoder reads from the Text box instead of its own.
-// Typing (live) reads the box being typed in, and reports problems under the box rather than in a toast.
+/**
+ * Decodes one box to text and bytes, then fills every other box with whichever its format writes. With Chain
+ * decoders on, each decoder reads from the Text box instead of its own. Typing (live) reads the box being
+ * typed in, and reports problems under the box rather than in a toast.
+ *
+ * @param {string} source - The format to decode from, such as "hex".
+ * @param {{typed?: boolean, sourceStatus?: string}} [options] - Whether this comes from typing, and what the
+ *   source box's line says.
+ * @returns {void}
+ */
 function convertFrom(source, { typed = false, sourceStatus = "Source" } = {}) {
     const chained = !typed && source !== "text" && chain.checked;
     let input;

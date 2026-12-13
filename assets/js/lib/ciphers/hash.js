@@ -1,4 +1,9 @@
-// Hashing via @noble/hashes (https://github.com/paulmillr/noble-hashes), loaded on first use
+/**
+ * Loads @noble/hashes (https://github.com/paulmillr/noble-hashes) on first use, so pages that never hash
+ * don't download it.
+ *
+ * @returns {Promise<object>} Its hash functions and helpers, together.
+ */
 const loadNoble = () => Promise.all([
     import("@noble/hashes/legacy.js"),
     import("@noble/hashes/sha2.js"),

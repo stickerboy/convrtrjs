@@ -140,6 +140,15 @@ function drawPages(state, pages) {
     const nav = make("nav", "px-2");
     nav.setAttribute("aria-label", "Changelog navigation");
     const ul = make("ul", "pagination flex-wrap");
+    /**
+     * One link in the page list, or the current page or a disabled arrow as plain text.
+     *
+     * @param {string} label - What it says, such as "2" or "Next".
+     * @param {number} page - The page it goes to.
+     * @param {{current?: boolean, disabled?: boolean, aria?: string}} [options] - Whether it's the current
+     *   page, or can't be used, and a label for screen readers.
+     * @returns {HTMLElement} The list item.
+     */
     const item = (label, page, { current = false, disabled = false, aria } = {}) => {
         const li = make("li", `page-item${current ? " active" : ""}${disabled ? " disabled" : ""}`);
         const target = current || disabled ? make("span", "page-link", label) : make("a", "page-link", label);

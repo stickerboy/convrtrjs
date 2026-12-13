@@ -4,6 +4,12 @@ import { countGraphemes, graphemes } from "../lib/toolkit.js";
 // The most characters drawn as glyphs
 const LIMIT = 10000;
 
+/**
+ * A count of characters, such as "12 characters".
+ *
+ * @param {number} count - How many.
+ * @returns {string} The count and word.
+ */
 const characters = (count) => `${count.toLocaleString()} character${count === 1 ? "" : "s"}`;
 
 /**
@@ -16,6 +22,7 @@ const characters = (count) => `${count.toLocaleString()} character${count === 1 
  * @param {string} options.filename - What the image downloads as, e.g. "pigpen-glyphs.png".
  * @param {object} [options.image] - How the image is drawn, as createImage takes it, such as a different font (default:
  *   the glyphs' own font, at 6rem).
+ * @returns {void}
  */
 export function bindGlyphKeyboard({ id, filename, image = {} }) {
     const text = document.getElementById(`${id}Text`);
@@ -25,13 +32,24 @@ export function bindGlyphKeyboard({ id, filename, image = {} }) {
     const count = frame.querySelector("[data-count-input]");
     const keys = new Map([...frame.querySelectorAll("[data-glyph]")].map((key) => [key.dataset.key.toUpperCase(), key.dataset.glyph]));
 
+    /**
+     * Shows a message on the status line, red for an error.
+     *
+     * @param {string} [message] - The message, or nothing to clear it.
+     * @param {boolean} [error] - Whether it's an error.
+     * @returns {void}
+     */
     const setStatus = (message = "", error = false) => {
         status.textContent = message;
         status.classList.toggle("text-danger", error);
     };
 
-    // Each character as its glyph, keeping spaces and new lines; characters with no glyph are left out, and listed.
-    // Past the limit, nothing is drawn: that many glyphs are too many to read, or to save as one image.
+    /**
+     * Draws each character as its glyph, keeping spaces and new lines; characters with no glyph are left out, and
+     * listed. Past the limit, nothing is drawn: that many glyphs are too many to read, or to save as one image.
+     *
+     * @returns {void}
+     */
     const draw = () => {
         count.textContent = characters(countGraphemes(text.value));
         if (text.value.length > LIMIT) {
@@ -54,8 +72,13 @@ export function bindGlyphKeyboard({ id, filename, image = {} }) {
         setStatus(missing.size ? `No glyph for ${list}${missing.size > 5 ? " and others" : ""}, so left out of the glyphs` : "");
     };
 
-    // Types at the cursor, replacing any selection, as a keyboard would. Focus stays on the key, so a phone's own
-    // keyboard doesn't open over the glyphs.
+    /**
+     * Types at the cursor, replacing any selection, as a keyboard would. Focus stays on the key, so a phone's own
+     * keyboard doesn't open over the glyphs.
+     *
+     * @param {string} insert - What to type.
+     * @returns {void}
+     */
     const type = (insert) => {
         text.setRangeText(insert, text.selectionStart, text.selectionEnd, "end");
         draw();

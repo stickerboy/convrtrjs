@@ -2,6 +2,12 @@ import { isToolOpen, removeOldToolStates, saveToolOpen } from "../ui/storage.js"
 
 removeOldToolStates();
 
+/**
+ * Whether a Bootstrap tooltip is showing.
+ *
+ * @param {object|null} instance - The tooltip.
+ * @returns {boolean} Whether it's showing.
+ */
 function isTooltipVisible(instance) {
     const tip = instance?.tip;
     return tip && tip.classList.contains("show");
@@ -10,7 +16,12 @@ function isTooltipVisible(instance) {
 // Toggles are only shown (and active) on category landing pages
 const sectionToggles = Array.from(document.querySelectorAll(".landing-page .section-toggle"));
 if (sectionToggles.length > 0) {
-    // Tools start open unless they were saved as closed, here or in Settings
+    /**
+     * Opens or collapses each tool on a category page as saved: tools start open unless they were saved as
+     * closed, here or in Settings.
+     *
+     * @returns {void}
+     */
     function restoreOptions() {
         for (const sectionToggle of sectionToggles) {
             const section = sectionToggle.closest(".section");

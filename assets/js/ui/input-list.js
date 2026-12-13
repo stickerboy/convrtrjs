@@ -21,18 +21,38 @@ export function bindInputList(list, { onChange = () => {}, status } = {}) {
     const label = list.dataset.label ?? "";
     const min = Number(list.dataset.min ?? 0);
     const max = Number(list.dataset.max ?? Infinity);
+    /**
+     * Each box's item in the list, with its label and remove button.
+     *
+     * @returns {HTMLElement[]} The items, in order.
+     */
     const items = () => [...list.querySelectorAll("[data-input-item]")];
+    /**
+     * The boxes, in order.
+     *
+     * @returns {HTMLTextAreaElement[]} The boxes.
+     */
     const boxes = () => items().map((item) => item.querySelector("[data-input-box]"));
     const baseId = boxes()[0].id;
 
+    /**
+     * Says what happened in the status element, for screen readers.
+     *
+     * @param {string} message - What happened, such as "Added string 3".
+     * @returns {void}
+     */
     const say = (message) => {
         if (status) {
             status.textContent = message;
         }
     };
 
-    // Each box's label, id and remove button follow its place in the list; remove buttons only show above the minimum,
-    // and Add only below the maximum
+    /**
+     * Gives each box the label, id and remove button that follow its place in the list. Remove buttons only show
+     * above the minimum, and Add only below the maximum.
+     *
+     * @returns {void}
+     */
     const renumber = () => {
         const all = items();
         all.forEach((item, i) => {
@@ -51,7 +71,11 @@ export function bindInputList(list, { onChange = () => {}, status } = {}) {
         }
     };
 
-    // A new box is a copy of the first, emptied
+    /**
+     * Adds a box at the end, a copy of the first, emptied.
+     *
+     * @returns {HTMLTextAreaElement} The new box.
+     */
     const addBox = () => {
         const item = items()[0].cloneNode(true);
         const box = item.querySelector("[data-input-box]");
@@ -63,6 +87,12 @@ export function bindInputList(list, { onChange = () => {}, status } = {}) {
         return box;
     };
 
+    /**
+     * Removes a box, moves focus to the box that took its place (or the last one), and says so.
+     *
+     * @param {HTMLElement} item - The box's item.
+     * @returns {void}
+     */
     const removeBox = (item) => {
         const all = items();
         const index = all.indexOf(item);
@@ -104,6 +134,12 @@ export function bindInputList(list, { onChange = () => {}, status } = {}) {
         onChange();
     });
 
+    /**
+     * Puts text in the first box and empties the rest, taking a list back to its fewest boxes.
+     *
+     * @param {string} text - The text.
+     * @returns {void}
+     */
     const fill = (text) => {
         if (label) {
             while (items().length > Math.max(min, 1)) {
