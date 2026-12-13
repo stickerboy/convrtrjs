@@ -437,7 +437,8 @@ export function bytesToHex(bytes, delimiter) {
 export function bytesToString(bytes) {
     const array = Uint8Array.from(bytes);
     try {
-        return new TextDecoder("utf-8", { fatal: true }).decode(array);
+        // ignoreBOM keeps a byte order mark at the start, as it is part of the bytes
+        return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(array);
     } catch {
         // Not valid UTF-8 - one character per byte
         return codesToString(array);

@@ -652,3 +652,49 @@ describe("reading binary in one pass", () => {
         assert.ok(performance.now() - start < 300);
     });
 });
+
+describe("published values", () => {
+    // RFC 4648, section 10: the test vectors for Base64
+    const BASE64 = [["", ""], ["f", "Zg=="], ["fo", "Zm8="], ["foo", "Zm9v"], ["foob", "Zm9vYg=="], ["fooba", "Zm9vYmE="], ["foobar", "Zm9vYmFy"]];
+    it("writes and reads RFC 4648's Base64 test vectors", () => {
+        for (const [text, base64] of BASE64) {
+            assert.equal(convrtrs.writeBase64(new TextEncoder().encode(text)), base64, `writes "${text}"`);
+            assert.equal(convrtrs.base64ToString(base64), text, `reads "${base64}"`);
+        }
+    });
+
+    // RFC 3629, section 7: its examples of text and their UTF-8 bytes (the last starts with a byte order mark)
+    const UTF8 = [
+        ["A≢Α.", "41 e2 89 a2 ce 91 2e", "65 8802 913 46"],
+        ["한국어", "ed 95 9c ea b5 ad ec 96 b4", "54620 44397 50612"],
+        ["日本語", "e6 97 a5 e6 9c ac e8 aa 9e", "26085 26412 35486"],
+        ["﻿\u{233B4}", "ef bb bf f0 a3 8e b4", "65279 144308"],
+    ];
+    it("writes and reads RFC 3629's UTF-8 examples as hex and as code points", () => {
+        for (const [text, hex, codePoints] of UTF8) {
+            const bytes = new TextEncoder().encode(text);
+            assert.equal(convrtrs.writeHex(bytes), hex);
+            assert.equal(toolkit.bytesToString(convrtrs.readHex(hex).bytes), text);
+            assert.equal(convrtrs.writeDecimal(bytes, { as: "code" }), codePoints);
+            assert.equal(toolkit.bytesToString(toolkit.decimalToBytes(codePoints, "code")), text);
+        }
+    });
+
+    // ITU-R M.1677-1, part I: every letter, figure and punctuation mark in the international Morse code
+    const ITU_MORSE = {
+        A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", "É": "..-..", F: "..-.", G: "--.", H: "....", I: "..", J: ".---",
+        K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-",
+        V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..",
+        1: ".----", 2: "..---", 3: "...--", 4: "....-", 5: ".....", 6: "-....", 7: "--...", 8: "---..", 9: "----.", 0: "-----",
+        ".": ".-.-.-", ",": "--..--", ":": "---...", "?": "..--..", "'": ".----.", "-": "-....-", "/": "-..-.",
+        "(": "-.--.", ")": "-.--.-", "\"": ".-..-.", "=": "-...-", "+": ".-.-.", "@": ".--.-.",
+    };
+    it("writes and reads every character in ITU-R M.1677-1", () => {
+        for (const [character, code] of Object.entries(ITU_MORSE)) {
+            assert.equal(convrtrs.stringToMorse(character), code, character);
+            assert.equal(convrtrs.morseToString(code), character, code);
+        }
+        // PARIS, the standard word for timing Morse speed
+        assert.equal(convrtrs.stringToMorse("PARIS"), ".--. .- .-. .. ...");
+    });
+});

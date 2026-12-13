@@ -105,6 +105,11 @@ describe("periodic elements", () => {
         assert.equal(await convertElements("H He Li", "symbol", "name"), "Hydrogen Helium Lithium");
         assert.equal(await convertElements("H He Li", "symbol", "number"), "1 2 3");
     });
+    it("matches IUPAC's names and symbols, including the newest elements", async () => {
+        assert.equal(await convertElements("26 79 82 92", "number", "symbol"), "Fe Au Pb U");
+        assert.equal(await convertElements("113 115 117 118", "number", "name"), "Nihonium Moscovium Tennessine Oganesson");
+        assert.equal(await convertElements("Nh Mc Ts Og", "symbol", "number"), "113 115 117 118");
+    });
     it("converts numbers to symbols, optionally without delimiters", async () => {
         assert.equal(await convertElements("1 2 3", "number", "symbol"), "H He Li");
         assert.equal(await convertElements("1 2 3", "number", "symbol", true), "HHeLi");

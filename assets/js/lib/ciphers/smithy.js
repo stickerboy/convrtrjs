@@ -17,7 +17,8 @@ function smithyShift(string, key, direction) {
         }
         return byte;
     });
-    return new TextDecoder().decode(bytes);
+    // ignoreBOM keeps a byte order mark at the start, so the text comes back exactly as it was
+    return new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
 }
 
 /**

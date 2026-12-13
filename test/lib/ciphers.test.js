@@ -14,6 +14,8 @@ describe("atbash", () => {
     it("mirrors each letter, keeping case and other characters", () => {
         assert.equal(atbashCipher("Hello World!"), "Svool Dliow!");
         assert.equal(atbashCipher("abcxyz ABCXYZ"), "zyxcba ZYXCBA");
+        // The usual published example: WIZARD is DRAZIW read backwards, and is its own Atbash
+        assert.equal(atbashCipher("WIZARD"), "DRAZIW");
     });
     it("is its own inverse", () => {
         assert.equal(atbashCipher(atbashCipher("The quick brown fox")), "The quick brown fox");
@@ -166,6 +168,8 @@ describe("smithy", () => {
     });
     it("keeps non-ASCII characters intact", () => {
         assert.equal(smithyDecrypt(smithyEncrypt("Café ✓ 😀", "key"), "key"), "Café ✓ 😀");
+        // A byte order mark at the start is kept, not dropped as a decoder would by default
+        assert.equal(smithyDecrypt(smithyEncrypt("﻿Hi", "key"), "key"), "﻿Hi");
         assert.match(smithyEncrypt("Café ✓", "key"), /^[A-Za-z]{3}é ✓$/);
     });
 });
