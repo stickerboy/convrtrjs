@@ -616,3 +616,27 @@ describe("keeping spaces and line breaks", () => {
         assert.equal(strings.stripSpecialChars(s), "a1b2c3d4");
     });
 });
+
+describe("reading binary in one pass", () => {
+    it("reads bits, leaves out spaces, and lists everything else whole", () => {
+        const { bits, other } = toolkit.scanBinary("01 x😀\n1\u00a00");
+        assert.deepEqual([...bits], [0, 1, 1, 0]);
+        assert.deepEqual(other, ["x", "😀"]);
+    });
+    it("reads 0b as a prefix only at the start of a group and before a bit", () => {
+        assert.deepEqual(toolkit.scanBinary("0b01 0B1").other, ["0b", "0B"]);
+        assert.deepEqual(toolkit.scanBinary("10b1").other, ["b"]);
+        assert.deepEqual(toolkit.scanBinary("a0b1").other, ["a", "b"]);
+        assert.deepEqual(toolkit.scanBinary("0b 1").other, ["b"]);
+        assert.deepEqual(toolkit.scanBinary("0b01", false).other, ["b"]);
+    });
+    it("reads and writes 1,000,000 characters quickly", () => {
+        const binary = "01001000 ".repeat(111111);
+        let start = performance.now();
+        const { bytes } = convrtrs.readBinary(binary);
+        assert.ok(performance.now() - start < 300);
+        start = performance.now();
+        convrtrs.writeBinary(bytes, { backwards: true, swap: true });
+        assert.ok(performance.now() - start < 300);
+    });
+});

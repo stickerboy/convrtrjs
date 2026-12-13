@@ -11,26 +11,6 @@ export function isValidBinaryLength(string) {
 }
 
 /**
- * Splits binary into its bits and everything else, apart from spaces and new lines, in the order they appear.
- *
- * @param {string} string - The binary string.
- * @param {RegExp} pattern - What one item is: a bit, a 0b prefix if they're read, or any other character.
- * @returns {{bits: string, other: string[]}} - The bits, and the other items.
- */
-function splitBinary(string, pattern) {
-    let bits = "";
-    const other = [];
-    for (const [item] of string.matchAll(pattern)) {
-        if (item === "0" || item === "1") {
-            bits += item;
-        } else if (item.trim() !== "") {
-            other.push(item);
-        }
-    }
-    return { bits, other };
-}
-
-/**
  * Reverses each character's bits and swaps 0s and 1s, as the Binary page's settings say. Both undo themselves, so the
  * same call reads and writes.
  *
@@ -60,22 +40,29 @@ function adjustBits(group, { backwards = false, swap = false }) {
  */
 export function readBinary(string, { bits: size = 8, backwards = false, swap = false } = {}) {
     const whole = (split) => split.bits.length % size === 0;
-    let split = splitBinary(string, /(?<![0-9a-z])0b(?=[01])|[\s\S]/giu);
+    let split = toolkit.scanBinary(string, true);
     if (!whole(split)) {
-        const plain = splitBinary(string, /[\s\S]/gu);
+        const plain = toolkit.scanBinary(string, false);
         split = whole(plain) ? plain : split;
     }
-    if (split.bits === "" && split.other.length > 0) {
+    const { bits, other } = split;
+    if (bits.length === 0 && other.length > 0) {
         throw new Error("There's no binary here: use 0 and 1");
     }
     if (!whole(split)) {
-        throw new Error(`Not a valid Binary string, ${split.bits.length} bits isn't divisible by ${size}`);
+        throw new Error(`Not a valid Binary string, ${bits.length} bits isn't divisible by ${size}`);
     }
-    const groups = split.bits.match(new RegExp(`.{${size}}`, "g")) ?? [];
-    return {
-        bytes: Uint8Array.from(groups, (group) => parseInt(adjustBits(group, { backwards, swap }), 2)),
-        other: split.other,
-    };
+    // Each character's bits, read in the order the settings say, swapped if they say so
+    const flip = swap ? 1 : 0;
+    const bytes = new Uint8Array(bits.length / size);
+    for (let byte = 0, start = 0; byte < bytes.length; byte++, start += size) {
+        let value = 0;
+        for (let k = 0; k < size; k++) {
+            value = (value << 1) | (bits[start + (backwards ? size - 1 - k : k)] ^ flip);
+        }
+        bytes[byte] = value;
+    }
+    return { bytes, other };
 }
 
 /**
@@ -97,9 +84,9 @@ export function writeBinary(bytes, { bits: size = 8, backwards = false, swap = f
     if (size === 7 && values.some((byte) => byte > 127)) {
         throw new Error("7 bits only holds characters up to 127, such as plain English letters: use 8 bits for this text");
     }
-    return values
-        .map((byte) => adjustBits(byte.toString(2).padStart(size, "0"), { backwards, swap }))
-        .join(spaces ? " " : "");
+    // Each byte's binary with these settings, worked out once, so long data is written a byte at a time
+    const table = Array.from({ length: 256 }, (_, byte) => adjustBits(byte.toString(2).padStart(size, "0"), { backwards, swap }));
+    return values.map((byte) => table[byte]).join(spaces ? " " : "");
 }
 
 /**

@@ -305,6 +305,52 @@ export function scanHex(string) {
 }
 
 /**
+ * Whether a character code is a letter A to Z (either case) or a digit, which a 0b prefix can't follow.
+ *
+ * @param {number} code - The character code.
+ * @returns {boolean} True for 0-9, A-Z and a-z.
+ */
+const isAlphanumericCode = (code) => (code >= 48 && code <= 57) || ((code | 32) >= 97 && (code | 32) <= 122);
+
+/**
+ * Reads binary in one pass, character by character: each 0 and 1 is a bit, spaces and new lines are left out, and
+ * anything else is left out and listed. With prefixes, 0b at the start of a group (not straight after a letter or
+ * digit) and before a bit is read as a prefix, listed as one item, rather than as a 0 and a b.
+ *
+ * @param {string} string - The binary.
+ * @param {boolean} [prefixes=true] - Whether to read 0b as a prefix.
+ * @returns {{bits: Uint8Array, other: string[]}} - Each bit, 0 or 1, and each item left out, in order.
+ */
+export function scanBinary(string, prefixes = true) {
+    const bits = new Uint8Array(string.length);
+    const other = [];
+    let count = 0;
+    let i = 0;
+    while (i < string.length) {
+        const code = string.charCodeAt(i);
+        if (code === 48 || code === 49) {
+            const next = string.charCodeAt(i + 1);
+            const after = string.charCodeAt(i + 2);
+            if (prefixes && code === 48 && (next | 32) === 98 && (after === 48 || after === 49) && !isAlphanumericCode(string.charCodeAt(i - 1))) {
+                other.push(string.slice(i, i + 2));
+                i += 2;
+                continue;
+            }
+            bits[count++] = code - 48;
+            i++;
+        } else if (isSpaceCode(code)) {
+            i++;
+        } else {
+            // A whole character, so an emoji is one, not two halves
+            const character = String.fromCodePoint(string.codePointAt(i));
+            other.push(character);
+            i += character.length;
+        }
+    }
+    return { bits: bits.slice(0, count), other };
+}
+
+/**
  * Checks that a string is hex: hex digits, with any of the separators scanHex reads between them.
  *
  * @param {string} string - The input string containing hexadecimal characters.
