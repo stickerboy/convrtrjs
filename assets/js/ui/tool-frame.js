@@ -575,6 +575,10 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         },
     });
 
+    // The header's Clear data empties the boxes and the result, and its Undo puts them back: count them again
+    document.addEventListener("convrtr:reset", () => setStatus());
+    document.addEventListener("convrtr:restored", () => updateCounts());
+
     setMode(current);
     setStatus();
 }

@@ -1,0 +1,31 @@
+{#-
+    What the header's Clear data button asks before it clears anything (site/clear-data.js): the text in this page's
+    boxes, saved work and settings, each saying what it holds. Only the page's boxes start ticked. The form closes the
+    dialog with "clear" or "cancel" as its returnValue; Escape cancels too.
+#}
+<dialog class="clear-data" id="clearData" aria-labelledby="clearDataTitle" aria-describedby="clearDataIntro" data-pagefind-ignore="all">
+    <form method="dialog">
+        <h2 class="clear-data__title" id="clearDataTitle">Clear data</h2>
+        <p class="clear-data__intro" id="clearDataIntro">Choose what to clear from this browser. You can undo it straight after.</p>
+        <fieldset class="clear-data__choices">
+            <legend class="visually-hidden">What to clear</legend>
+            {%- for choice in [
+                { name: "page", label: "Text in this page's boxes" },
+                { name: "work", label: "Saved work" },
+                { name: "settings", label: "Settings" }
+            ] %}
+            <label class="clear-data__choice">
+                <input class="form-check-input" type="checkbox" name="{{ choice.name }}" aria-describedby="clearData-{{ choice.name }}">
+                <span>
+                    <span class="clear-data__name">{{ choice.label }}</span>
+                    <small class="clear-data__detail" id="clearData-{{ choice.name }}" data-detail="{{ choice.name }}"></small>
+                </span>
+            </label>
+            {%- endfor %}
+        </fieldset>
+        <div class="clear-data__actions">
+            <button type="submit" value="cancel" class="btn btn-outline-convrtr">Cancel</button>
+            <button type="submit" value="clear" class="btn btn-outline-danger btn-icon-text" data-clear-go><i class="bi bi-recycle" aria-hidden="true"></i>Clear</button>
+        </div>
+    </form>
+</dialog>

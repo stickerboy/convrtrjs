@@ -267,7 +267,7 @@ export async function putAllWork(records) {
  * and the line under the input that says so ("Your work from 2 hours ago · Clear it"), with Undo.
  *
  * Work is saved a second after the tool last changed, and when the page is left. With every box empty, the tool's
- * kept work is forgotten. Work isn't brought back over text already in the tool, such as text opened from a link.
+ * kept work is forgotten, as it is when the header's Clear data empties the page ("convrtr:reset"). Work isn't brought back over text already in the tool, such as text opened from a link.
  *
  * @param {object} options
  * @param {string} options.key - The tool's folder and id, such as "ciphers/vigenere".
@@ -477,14 +477,16 @@ export function bindKeepWork({ key, name, toggle, hint, line, read, write, clear
             timer = setTimeout(save, SAVE_DELAY);
         }
     });
-    // The header's Clear data clears saved work and settings, so it's off again
+    // The header's Clear data emptied the page's boxes, so the tool's kept work goes too; its Undo puts them back, so
+    // they're kept again
     document.addEventListener("convrtr:reset", () => {
-        clearTimeout(timer);
-        dirty = false;
-        toggle.checked = false;
         showLine();
-        describe();
+        if (usable && isKeeping()) {
+            dirty = true;
+            save();
+        }
     });
+    document.addEventListener("convrtr:restored", changed);
     window.addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {

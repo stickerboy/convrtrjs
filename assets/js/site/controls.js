@@ -1,10 +1,7 @@
 import copyToClipboard from "../ui/clipboard.js";
-import { clearLocalStorage } from "../ui/storage.js";
-import { clearAllWork } from "../ui/work.js";
 import { showToast } from "../ui/toast.js";
 import { downloadText } from "../ui/download.js";
-import { textOf, isHeld, showHeld, clearHeld } from "../ui/held.js";
-import * as toolkit from "../lib/toolkit.js";
+import { textOf, isHeld, showHeld } from "../ui/held.js";
 
 /**
  * Selects all text within an element (works with textareas and divs)
@@ -30,56 +27,7 @@ function selectAllText(element, trim = false) {
     }
 }
 
-const textareas = document.querySelectorAll(".form-control, .data-to-copy");
-const resetButtons = document.querySelectorAll(".btn-reset-data");
-
-if (resetButtons.length > 0) {
-    resetButtons.forEach(resetBtn => {
-        resetBtn.addEventListener("click", function () {
-            const tooltip = bootstrap.Tooltip.getInstance(resetBtn);
-            let dtcLength = 0;
-
-            [...textareas].forEach(ta => {
-                if (toolkit.inArray(ta.localName, ["div", "tbody"])) {
-                    if (ta.innerHTML.length !== 0) {
-                        dtcLength += ta.innerHTML.length;
-                        ta.innerHTML = "";
-                    }
-                } else if (ta.localName === "textarea") {
-                    // A box too long to show holds its text (ui/held.js)
-                    dtcLength += textOf(ta).length;
-                    clearHeld(ta);
-                    ta.value = "";
-                } else {
-                    if (ta.value !== undefined && ta.value.length !== 0) {
-                        dtcLength += ta.value.length;
-                        ta.value = "";
-                    }
-                }
-            });
-
-            // For pages that show something about the boxes, such as the line under each one in Convrtrs
-            document.dispatchEvent(new CustomEvent("convrtr:reset"));
-
-            resetBtn.querySelector(".bi").classList.add("convrtr-spin");
-            // Settings and Keep my work's saved work both go
-            clearLocalStorage();
-            clearAllWork();
-
-            setTimeout(() => {
-                resetBtn.querySelector(".bi").classList.remove("convrtr-spin");
-                tooltip?.hide();
-
-                if (dtcLength === 0) {
-                    showToast("Information", "Local storage successfully cleared", "info", 3000);
-                } else {
-                    showToast("Notice", "All data successfully cleared", "convrtr", 3000);
-                }
-            }, 1000);
-        });
-    });
-}
-
+// The header's Clear data button is site/clear-data.js
 
 // The select, copy and download buttons act on the .data-to-copy.active element in their tool pane (macros/tool-frame.njk),
 // or in their card for tools without one. Results drawn as HTML, such as tables, can give their text in data-copy.

@@ -42,11 +42,10 @@
                     {%- set excludedPages = ["404", "search"] %}
                 {%- if pageId not in excludedPages %}
                     <li class="nav-item">
-                        <button type="button" class="btn btn-md btn-link text-light btn-reset-data" id="resetData" 
-                                aria-label="Clear all data inside textareas" title="Clear data"
+                        <button type="button" class="btn btn-md btn-link text-light btn-reset-data" id="resetData"
+                                aria-label="Clear data…" aria-haspopup="dialog" title="Clear data"
                                 data-bs-toggle="tooltip" data-bs-placement="bottom">
                             <i class="bi bi-recycle" aria-hidden="true" focusable="false"></i>
-                            <span class="visually-hidden mx-2" focusable="false" aria-hidden="false">Clear all data</span>
                         </button>
                     </li>
                 {%- endif %}
@@ -100,10 +99,9 @@
                             {%- if pageId not in excludedPages %}
                             <li>
                                 <button type="button" class="dropdown-item d-flex align-items-center rounded-0 btn-reset-data"
-                                    id="resetDataAlt" aria-label="Clear all data inside textareas" title="Clear data">
+                                    id="resetDataAlt" aria-haspopup="dialog">
                                     <i class="bi me-2 opacity-75 theme-icon bi-recycle" aria-hidden="true" focusable="false"></i>
-                                    Clear data <span class="visually-hidden mx-2" focusable="false" aria-hidden="false">inside
-                                        textareas</span>
+                                    Clear data…
                                 </button>
                             </li>
                             {%- endif %}

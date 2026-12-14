@@ -15,4 +15,11 @@
         border-bottom-left-radius: var(--bs-toast-border-radius);
         border-bottom-right-radius: var(--bs-toast-border-radius);
     }
+
+    // A button after the message, such as Undo: on its own line, 44px tall
+    .toast-action {
+        display: flex;
+        min-height: 2.75rem;
+        margin-top: 0.5rem;
+    }
 }

@@ -337,6 +337,9 @@ function openLink() {
     convertFrom(id, { typed: true, sourceStatus: "Source, opened from a link" });
     box(id).focus();
 }
+// The header's Clear data's Undo puts the boxes back: count them again
+document.addEventListener("convrtr:restored", () => Object.keys(formats).forEach((id) => setStatus(id)));
+
 // Keep my work: the box last typed in, and which box it was. The others are filled from it again, as they are when
 // typing, unless it's too long to convert as you type, when its button does it.
 const keeper = bindKeepWork({

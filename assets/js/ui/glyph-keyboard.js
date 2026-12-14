@@ -126,6 +126,10 @@ export function bindGlyphKeyboard({ id, filename, image = {} }) {
         createImage(glyphs.textContent, { font, ...image, filename, width: glyphs.offsetWidth, ...(transparent ? { bgcolor: "rgba(0, 0, 0, 0)" } : {}) });
     });
 
+    // The header's Clear data empties the message, and its Undo puts it back: draw the glyphs again
+    document.addEventListener("convrtr:reset", draw);
+    document.addEventListener("convrtr:restored", draw);
+
     // Keep my work: the message, drawn again when it comes back
     const section = frame.closest("[data-section-key]");
     const keeper = bindKeepWork({

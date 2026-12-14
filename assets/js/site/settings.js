@@ -636,6 +636,9 @@ if (page) {
         showWork();
     });
 
+    // The header's Clear data can clear settings and saved work, and put them back
+    document.addEventListener("convrtr:datachanged", applySaved);
+
     // ---------- Show what's saved ----------
     /**
      * Sets every control on the page to what's saved, and lists it under Your data.
