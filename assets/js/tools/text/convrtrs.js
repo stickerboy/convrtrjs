@@ -6,6 +6,7 @@ import { showToast } from '../../ui/toast.js';
 import { ignoredSummary } from '../../ui/ignored.js';
 import { bindFormatLink, bindPageLink } from '../../ui/format-link.js';
 import { getLocalStorageItem, saveLocalStorage } from '../../ui/storage.js';
+import { bindKeepWork } from '../../ui/work.js';
 import * as home from '../../lib/text/convrtrs.js';
 import rot from '../../lib/ciphers/rot.js';
 
@@ -77,6 +78,8 @@ function setStatus(id, message = "", { error = false } = {}) {
 
 // Boxes whose text was typed, pasted or opened from a link, rather than filled in by a conversion
 const entered = new Set();
+// The box last typed in, which Keep my work keeps: the rest are filled from it
+let lastEntered = null;
 
 /**
  * Says how many characters or codes Morse doesn't have, for the line under a box.
@@ -253,6 +256,8 @@ for (const [id, format] of Object.entries(formats)) {
     let timer;
     box(id).addEventListener("input", () => {
         entered.add(id);
+        lastEntered = id;
+        keeper.changed();
         setStatus(id);
         box(id).closest(".card").querySelector(".convrtr-ignored")?.remove();
         if (live.checked) {
@@ -296,6 +301,7 @@ morsenarySetting.addEventListener("change", () => {
 // The navbar's Reset empties the boxes
 document.addEventListener("convrtr:reset", () => {
     entered.clear();
+    lastEntered = null;
     clearOther();
     Object.keys(formats).forEach((id) => clearHeld(box(id)));
     Object.keys(formats).forEach((id) => setStatus(id));
@@ -326,9 +332,45 @@ function openLink() {
     }
     fillBox(box(id), text);
     entered.add(id);
+    lastEntered = id;
+    keeper.changed();
     convertFrom(id, { typed: true, sourceStatus: "Source, opened from a link" });
     box(id).focus();
 }
+// Keep my work: the box last typed in, and which box it was. The others are filled from it again, as they are when
+// typing, unless it's too long to convert as you type, when its button does it.
+const keeper = bindKeepWork({
+    key: document.querySelector("[data-section-key]")?.dataset.sectionKey ?? "text/convrtrs",
+    name: "Convrtrs",
+    toggle: document.getElementById("convrtrsKeep"),
+    hint: document.getElementById("convrtrsKeepHint"),
+    line: document.getElementById("convrtrsWork"),
+    read: () => (lastEntered ? { inputs: [textOf(box(lastEntered))], box: lastEntered } : { inputs: Object.keys(formats).map((id) => textOf(box(id))) }),
+    write: ({ inputs, box: id }) => {
+        if (!Object.hasOwn(formats, id)) {
+            return;
+        }
+        const text = inputs[0] ?? "";
+        fillBox(box(id), text);
+        entered.add(id);
+        lastEntered = id;
+        if (text.length > LIVE_LIMIT) {
+            setStatus(id, `Too long to convert as you type: use ${id === "text" ? "Encode" : "Decode"}`);
+        } else {
+            convertFrom(id, { typed: true });
+        }
+    },
+    clear: () => {
+        entered.clear();
+        lastEntered = null;
+        clearOther();
+        for (const id of Object.keys(formats)) {
+            fillBox(box(id), "");
+            setStatus(id);
+        }
+    },
+});
+
 openLink();
 // A link followed while the page is already open
 window.addEventListener("hashchange", openLink);

@@ -24,6 +24,9 @@ We use **local storage** in your browser to remember:
 - Your **theme preferences** (light or dark mode)
 - The **visibility state** of tools (which ones you’ve hidden or shown)
 - Whether the **sidebar panel** is open or closed
+- Your other **settings**, such as live typing, text size and the hex delimiter
+
+If you turn on **Keep my work**, we also keep what you type into tools, and their settings, in your browser's **IndexedDB**, so your work is still there after a refresh. It's off unless you turn it on, it's forgotten after 7 days without changes unless you choose otherwise, and it's never included when you export your settings. You can see and clear it on **[Settings → Your data](/settings/#work)**.
 
 This data stays on your device and is **not shared** with us or any third parties.
 
@@ -31,7 +34,7 @@ This data stays on your device and is **not shared** with us or any third partie
 
 Under GDPR and the ePrivacy Directive, local storage is treated similarly to cookies. However, consent is **not required** when the data stored is:
 
-- **Strictly necessary** for providing a service the user has requested (e.g., remembering tool visibility, theme preferences or whether the sidebar panel is open).
+- **Strictly necessary** for providing a service the user has requested (e.g., remembering tool visibility, theme preferences or whether the sidebar panel is open, or keeping your work when you've asked for it to be kept).
 
 We ensure that local storage is used only for functionality that improves your experience and does not track or profile you.
 
@@ -51,6 +54,7 @@ You can see, export or reset everything saved at any time on **[Settings → You
 
 - You can **see, export or reset your saved settings** on **[Settings → Your data](/settings/#data)**, with an undo if you change your mind.
 - You can **clear your browser’s local storage** at any time to reset your preferences.
+- You can **turn off Keep my work** on any tool or in Settings, which clears the work it kept, or clear it one tool at a time.
 - You can **[opt out of Google Analytics tracking<i class="bi bi-box-arrow-up-right opacity-75 ms-1" focusable="false" aria-hidden="true"></i>](https://support.google.com/analytics/answer/181881)** using browser extensions like Google Analytics Opt-out.  
 - You can view and change **<a href="#" id="open_preferences_center" class="text-convrtr">your cookies preferences</a>** (this opens in a modal pop-up).
 

@@ -31,8 +31,8 @@
     placeholder } (e.g. { label: "String", min: 2, max: 10, add: "Add a string" }); it starts with min boxes, labelled
     "String 1", "String 2"…, and the tool's run gets every box's text in order. ui/input-list.js runs it.
 
-    id prefixes every element id: <id>Text, <id>Results, <id>Status, <id>Live. name labels the panes for screen readers
-    and names downloads.
+    id prefixes every element id: <id>Text, <id>Results, <id>Status, <id>Live, <id>Keep, <id>Work. name labels the panes
+    for screen readers and names downloads.
 #}
 
 {#- "Save as image" and its transparent background switch, under what's saved, on the right #}
@@ -44,6 +44,24 @@
     </div>
     <button type="button" class="btn btn-light btn-icon-text" id="{{ id }}Image"><i class="bi bi-image" aria-hidden="true"></i>Save as image</button>
 </div>
+{% endmacro %}
+
+{#-
+    The Keep my work switch, beside Live typing (ui/work.js runs it), and the line under a tool's input that says its
+    work was brought back, with Clear it and Undo. It's a live region, so what it says is read out when it changes, as
+    focus moves to its button.
+#}
+{% macro keepSwitch(id) %}
+<div class="form-check form-switch tool-frame__live tool-frame__keep">
+    <input class="form-check-input" type="checkbox" role="switch" id="{{ id }}Keep" aria-describedby="{{ id }}KeepHint" data-keep-work>
+    <label class="form-check-label" for="{{ id }}Keep">
+        Keep my work
+        <small class="tool-frame__live-hint" id="{{ id }}KeepHint" data-keep-hint></small>
+    </label>
+</div>
+{% endmacro %}
+{% macro workLine(id) %}
+<span class="tool-work" id="{{ id }}Work" aria-live="polite" data-work-line></span>
 {% endmacro %}
 
 {#-
@@ -93,6 +111,7 @@
             <button type="button" class="btn btn-outline-convrtr btn-icon-text tool-inputs__add" data-input-add><i class="bi bi-plus-lg" aria-hidden="true"></i>{{ inputList.add or "Add another" }}</button>
             {%- endif %}
             <div class="tool-pane__status">
+                {{ workLine(id) }}
                 <span id="{{ id }}InputStatus" role="status"></span>
                 {%- if not hasResults %}
                 <span id="{{ id }}Status" role="status"></span>
@@ -106,6 +125,7 @@
             </div>
             <textarea id="{{ id }}Text" class="form-control tool-pane__box" rows="{{ 4 if hasResults else 6 }}" placeholder="{{ placeholder }}" autocomplete="off" data-input-box{% if not hasResults %} aria-describedby="{{ id }}Status"{% endif %}></textarea>
             <div class="tool-pane__status">
+                {{ workLine(id) }}
                 <span id="{{ id }}InputStatus" role="status"></span>
                 {%- if not hasResults %}
                 <span id="{{ id }}Status" role="status"></span>
@@ -116,12 +136,15 @@
         {%- endif %}
 {%- endset %}
 {%- set liveSwitch %}
+        <div class="tool-frame__switches">
         <div class="form-check form-switch tool-frame__live">
             <input class="form-check-input" type="checkbox" role="switch" id="{{ id }}Live" aria-describedby="{{ id }}LiveHint">
             <label class="form-check-label" for="{{ id }}Live">
                 Live typing
                 <small class="tool-frame__live-hint" id="{{ id }}LiveHint" data-live-hint></small>
             </label>
+        </div>
+        {{ keepSwitch(id) }}
         </div>
 {%- endset %}
 <div class="tool-frame" data-tool-frame>
@@ -261,6 +284,7 @@
             <textarea id="{{ id }}Text" class="form-control tool-pane__box data-to-copy active" rows="3" placeholder="{{ placeholder }}"
                 autocomplete="off" spellcheck="false" aria-describedby="{{ id }}Status"></textarea>
             <div class="tool-pane__status">
+                {{ workLine(id) }}
                 <span id="{{ id }}Status" role="status"></span>
                 <span data-count-input></span>
             </div>
@@ -280,6 +304,7 @@
                 <button type="button" class="btn btn-light glyph-frame__space" data-key=" ">Space</button>
                 <button type="button" class="btn btn-light btn-icon-text" data-backspace><i class="bi bi-backspace" aria-hidden="true"></i>Backspace</button>
                 <button type="button" class="btn btn-light" data-clear>Clear</button>
+                {{ keepSwitch(id) }}
             </div>
         </div>
         <div class="tool-pane">

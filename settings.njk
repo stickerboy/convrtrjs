@@ -158,7 +158,7 @@ settingsGroups:
 
         <section class="settings-group" id="data" aria-labelledby="data-title">
             <h2 class="settings-group__title" id="data-title"><i class="bi bi-database" aria-hidden="true"></i>Your data</h2>
-            <p class="settings-group__intro">Settings are saved in this browser's local storage. Nothing is sent anywhere, and nothing you type into a tool is saved. <a class="text-convrtr" href="/community/privacy/">What we store and why</a></p>
+            <p class="settings-group__intro">Settings are saved in this browser's local storage. What you type into a tool is only kept if you turn on Keep my work, and then only in this browser. Nothing is sent anywhere. <a class="text-convrtr" href="/community/privacy/">What we store and why</a></p>
             <details class="tool-fold settings-data__fold">
                 <summary>
                     <i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i>What's saved
@@ -186,10 +186,10 @@ settingsGroups:
                     <button type="button" class="btn btn-outline-convrtr" id="settingsImportCancel">Cancel</button>
                 </div>
             </div>
-            <div class="setting settings-data__reset">
+            <div class="setting">
                 <div class="setting__text">
                     <span class="setting__name">Reset all settings</span>
-                    <small class="setting__hint">Puts everything back as it started. You can undo this straight after.</small>
+                    <small class="setting__hint">Puts every setting back as it started. Saved work stays. You can undo this straight after.</small>
                 </div>
                 <div class="setting__actions">
                     <button type="button" class="btn btn-outline-danger btn-icon-text" id="settingsReset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Reset<span class="visually-hidden"> all settings</span></button>
@@ -198,6 +198,55 @@ settingsGroups:
             <p class="settings-data__undo" id="settingsUndo" hidden>
                 <span id="settingsUndoText"></span>
                 <button type="button" class="btn btn-outline-convrtr" id="settingsUndoButton">Undo</button>
+            </p>
+
+            {#- Keep my work (ui/work.js): the same setting as the switch on each tool, how long work is kept, and what's kept #}
+            <div class="setting" id="work">
+                <div class="setting__text">
+                    <label class="setting__name" for="settingKeepWork">Keep my work</label>
+                    <small class="setting__hint" id="settingKeepWork-hint">Keeps what you type into tools, and their settings, in this browser, so it's still there after a refresh. Each tool's own switch changes this too.</small>
+                </div>
+                <div class="setting__end">
+                    {{ savedNote("settingKeepWork") }}
+                    <div class="form-check form-switch setting__control">
+                        <input class="form-check-input" type="checkbox" role="switch" id="settingKeepWork" aria-describedby="settingKeepWork-hint">
+                    </div>
+                </div>
+            </div>
+            <div class="setting">
+                <div class="setting__text">
+                    <span class="setting__name" id="settingKeepFor-label">Keep it for</span>
+                    <small class="setting__hint" id="settingKeepFor-hint">Work you haven't changed for this long is forgotten, the next time you open a tool or this page.</small>
+                </div>
+                <div class="setting__end">
+                    {{ savedNote("settingKeepFor") }}
+                    <div class="setting-segments setting__control" role="group" aria-labelledby="settingKeepFor-label" aria-describedby="settingKeepFor-hint" id="settingKeepFor">
+                        <button type="button" aria-pressed="false" data-value="1">1 day</button>
+                        <button type="button" aria-pressed="false" data-value="7">7 days</button>
+                        <button type="button" aria-pressed="false" data-value="30">30 days</button>
+                        <button type="button" aria-pressed="false" data-value="forever">Until I clear it</button>
+                    </div>
+                </div>
+            </div>
+            <details class="tool-fold settings-data__fold settings-work">
+                <summary>
+                    <i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i>Saved work
+                    <small id="settingsWorkCount"></small>
+                </summary>
+                <div class="settings-data__body" id="settingsWork"></div>
+            </details>
+            <div class="setting settings-data__reset">
+                <div class="setting__text">
+                    <span class="setting__name">Clear all saved work</span>
+                    <small class="setting__hint">Forgets what every tool kept. Your settings stay. You can undo this straight after.</small>
+                </div>
+                <div class="setting__actions">
+                    <button type="button" class="btn btn-outline-danger btn-icon-text" id="settingsWorkClear"><i class="bi bi-trash3" aria-hidden="true"></i>Clear<span class="visually-hidden"> all saved work</span></button>
+                </div>
+            </div>
+            <p class="settings-data__undo" id="settingsWorkUndo" hidden>
+                <span id="settingsWorkUndoText"></span>
+                <button type="button" class="btn btn-outline-convrtr" id="settingsWorkUndoButton">Undo</button>
             </p>
         </section>
 

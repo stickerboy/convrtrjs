@@ -318,6 +318,17 @@
         }
     }
 
+    // Saved work: how much and how old, then its Clear button, in line with the tool's name
+    &__list.settings-work__list > div {
+        align-items: center;
+    }
+    &__list.settings-work__list dd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.25rem;
+        align-items: center;
+    }
+
     &__undo {
         display: flex;
         flex-wrap: wrap;

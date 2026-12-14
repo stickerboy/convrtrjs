@@ -1,5 +1,6 @@
 import { createImage } from "./image.js";
 import { countGraphemes, graphemes } from "../lib/toolkit.js";
+import { bindKeepWork } from "./work.js";
 
 // The most characters drawn as glyphs
 const LIMIT = 10000;
@@ -15,7 +16,8 @@ const characters = (count) => `${count.toLocaleString()} character${count === 1 
 /**
  * Wires up a glyph tool built with the glyphFrame macro (macros/tool-frame.njk). The message box holds the text: its
  * glyphs are drawn as it changes, and the glyph keys type their letters into it where the cursor is. Element ids all
- * start with the frame's id: <id>Text, <id>Glyphs, <id>Status, <id>Image, <id>Transparent.
+ * start with the frame's id: <id>Text, <id>Glyphs, <id>Status, <id>Image, <id>Transparent, <id>Keep, <id>Work. Keep my
+ * work (ui/work.js) keeps the message.
  *
  * @param {object} options
  * @param {string} options.id - The frame's id, usually the page's file slug.
@@ -82,8 +84,12 @@ export function bindGlyphKeyboard({ id, filename, image = {} }) {
     const type = (insert) => {
         text.setRangeText(insert, text.selectionStart, text.selectionEnd, "end");
         draw();
+        keeper.changed();
     };
-    text.addEventListener("input", draw);
+    text.addEventListener("input", () => {
+        draw();
+        keeper.changed();
+    });
     frame.querySelectorAll("[data-key]").forEach((key) => key.addEventListener("click", () => type(key.dataset.key)));
     frame.querySelector("[data-backspace]").addEventListener("click", () => {
         const { selectionStart: start, selectionEnd: end, value } = text;
@@ -95,11 +101,13 @@ export function bindGlyphKeyboard({ id, filename, image = {} }) {
             const removed = before.pop().length;
             text.setRangeText("", start - removed, start, "end");
             draw();
+            keeper.changed();
         }
     });
     frame.querySelector("[data-clear]").addEventListener("click", () => {
         text.value = "";
         draw();
+        keeper.changed();
     });
 
     const button = document.getElementById(`${id}Image`);
@@ -116,6 +124,25 @@ export function bindGlyphKeyboard({ id, filename, image = {} }) {
         // The glyphs in the font they're shown in, larger
         const font = `6rem ${getComputedStyle(glyphs).fontFamily}`;
         createImage(glyphs.textContent, { font, ...image, filename, width: glyphs.offsetWidth, ...(transparent ? { bgcolor: "rgba(0, 0, 0, 0)" } : {}) });
+    });
+
+    // Keep my work: the message, drawn again when it comes back
+    const section = frame.closest("[data-section-key]");
+    const keeper = bindKeepWork({
+        key: section?.dataset.sectionKey ?? id,
+        name: section?.querySelector("[data-section-name]")?.dataset.sectionName ?? id,
+        toggle: document.getElementById(`${id}Keep`),
+        hint: frame.querySelector("[data-keep-hint]"),
+        line: document.getElementById(`${id}Work`),
+        read: () => ({ inputs: [text.value] }),
+        write: ({ inputs }) => {
+            text.value = inputs[0] ?? "";
+            draw();
+        },
+        clear: () => {
+            text.value = "";
+            draw();
+        },
     });
 
     draw();

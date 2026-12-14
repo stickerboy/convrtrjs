@@ -4,6 +4,7 @@ import { showToast } from "./toast.js";
 import { getLocalStorageItem, saveLocalStorage } from "./storage.js";
 import { countGraphemes } from "../lib/toolkit.js";
 import { escapeHtml } from "./escape.js";
+import { bindKeepWork } from "./work.js";
 
 // Also given from here, as the tools import it with the frame
 export { escapeHtml };
@@ -77,8 +78,9 @@ export function leftOutNote(missing, what) {
 
 /**
  * Wires up a tool built with the toolFrame macro (macros/tool-frame.njk): its action buttons, live typing, the status
- * line, the line above the result saying what made it, and "Move to input". Element ids all start with the frame's id: <id>Text, <id>Results, <id>Status,
- * <id>Live.
+ * line, the line above the result saying what made it, "Move to input", and Keep my work (ui/work.js), which keeps the
+ * boxes' text, the fields, the watched settings and the mode. Element ids all start with the frame's id: <id>Text,
+ * <id>Results, <id>Status, <id>Live, <id>Keep, <id>Work.
  *
  * Each action button is also the tool's mode: it's shown as pressed, and live typing reruns the last one used.
  * Pressing a button checks the input as readToolInput does, with toasts; typing reports problems in the status line.
@@ -118,6 +120,8 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
     const fields = [key].flat().map((field) => ({ ...field, el: byId(field.id) }));
     const buttons = modes.map((mode) => ({ ...mode, el: byId(mode.button) }));
     let current = buttons[0];
+    // Keep my work, set up once the rest is; typing tells it something changed
+    let keeper = null;
 
     // A frame with several input boxes (the macro's inputs or inputList): each box's text goes to the run in order.
     // A swap, or removing a box with text in it, counts as typing.
@@ -378,6 +382,7 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
     for (const mode of buttons) {
         mode.el.addEventListener("click", () => {
             setMode(mode);
+            keeper?.changed();
             run(mode);
         });
     }
@@ -392,6 +397,7 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
      * @returns {void}
      */
     function typed() {
+        keeper?.changed();
         clearTimeout(countTimer);
         if (allText().length > COUNT_NOW_LIMIT) {
             countTimer = setTimeout(() => updateCounts({ output: false }), 150);
@@ -508,12 +514,65 @@ export function bindToolFrame({ id, modes, key = [], watch = [], flow: describeF
         inputStatus.textContent = "Moved from the result";
         clearTimeout(movedTimer);
         movedTimer = setTimeout(() => (inputStatus.textContent = ""), 4000);
+        keeper?.changed();
         if (live.checked) {
             run(current, { typed: true });
         } else {
             clearOutput();
             setStatus(`Press ${modeName()} to run the tool on it again`);
         }
+    });
+
+    // Keep my work: the boxes' text, the fields and settings the tool reads, and its mode. Results aren't kept, as
+    // they're made again from these.
+    const settingEls = [...fields.map((field) => field.el), ...watch.map(byId)].filter(Boolean);
+    const section = frame.closest("[data-section-key]");
+    keeper = bindKeepWork({
+        key: section?.dataset.sectionKey ?? id,
+        name: section?.querySelector("[data-section-name]")?.dataset.sectionName ?? id,
+        toggle: byId(`${id}Keep`),
+        hint: frame.querySelector("[data-keep-hint]"),
+        line: byId(`${id}Work`),
+        read: () => ({
+            inputs: boxes().map((box) => box.value),
+            fields: Object.fromEntries(settingEls.map((el) => [el.id, el.type === "checkbox" ? el.checked : el.value])),
+            mode: current.button,
+        }),
+        write: ({ inputs, fields: values = {}, mode }) => {
+            if (boxSet) {
+                boxSet.setTexts(inputs);
+            } else {
+                input.value = inputs[0] ?? "";
+            }
+            // Each setting as it was, told it changed so the tool's own code follows, such as a hint that depends on it
+            for (const [settingId, value] of Object.entries(values)) {
+                const el = settingEls.find((setting) => setting.id === settingId);
+                if (!el || (el.localName === "select" && ![...el.options].some((option) => option.value === value))) {
+                    continue;
+                }
+                if (el.type === "checkbox") {
+                    el.checked = Boolean(value);
+                } else {
+                    el.value = value;
+                }
+                el.dispatchEvent(new Event("input", { bubbles: true }));
+                el.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            setMode(buttons.find((button) => button.button === mode) ?? current);
+            // Run once, now, rather than again when live typing's wait is up
+            clearTimeout(timer);
+            updateCounts({ output: false });
+            run(current, { typed: true });
+        },
+        clear: () => {
+            if (boxSet) {
+                boxSet.fill("");
+            } else {
+                input.value = "";
+            }
+            clearOutput();
+            setStatus();
+        },
     });
 
     setMode(current);

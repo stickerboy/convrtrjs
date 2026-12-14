@@ -55,7 +55,13 @@
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem;
+        align-items: center;
         margin-top: 0.5rem;
+
+        // Keep my work, after the keys, on the right while there's room
+        .tool-frame__keep {
+            margin-left: auto;
+        }
     }
 
     &__space {

@@ -1,5 +1,6 @@
 import copyToClipboard from "../ui/clipboard.js";
 import { clearLocalStorage } from "../ui/storage.js";
+import { clearAllWork } from "../ui/work.js";
 import { showToast } from "../ui/toast.js";
 import { downloadText } from "../ui/download.js";
 import { textOf, isHeld, showHeld, clearHeld } from "../ui/held.js";
@@ -61,7 +62,9 @@ if (resetButtons.length > 0) {
             document.dispatchEvent(new CustomEvent("convrtr:reset"));
 
             resetBtn.querySelector(".bi").classList.add("convrtr-spin");
+            // Settings and Keep my work's saved work both go
             clearLocalStorage();
+            clearAllWork();
 
             setTimeout(() => {
                 resetBtn.querySelector(".bi").classList.remove("convrtr-spin");

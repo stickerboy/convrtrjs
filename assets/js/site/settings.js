@@ -1,7 +1,10 @@
 // The Settings page (settings.njk). Each setting saves as soon as it changes, with the same key and value as the control
 // elsewhere on the site that sets it, so they always agree. Your data lists what's saved, exports it to a file and
 // imports one (showing what would change first), and Reset all settings clears it. Reset and import offer an Undo.
+// Keep my work's settings and saved work are kept apart from the rest: Reset leaves them alone, export never includes
+// them, and Clear all saved work, with its own Undo, leaves the settings alone.
 import { getLocalStorageItem, isToolOpen, saveLocalStorage, saveToolOpen } from "../ui/storage.js";
+import * as work from "../ui/work.js";
 import { applyDisplayPreferences } from "./preferences.js";
 import { applyTheme } from "./theme.js";
 import { escapeHtml } from "../ui/escape.js";
@@ -254,6 +257,10 @@ if (page) {
         const order = Object.keys(LABELS);
         const keys = Object.keys(localStorage).sort((a, b) => ((order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)) || a.localeCompare(b));
         for (const key of keys) {
+            // Shown with saved work, below, rather than with the settings Reset puts back
+            if (key === work.KEEP_KEY || key === work.KEEP_FOR_KEY) {
+                continue;
+            }
             if (toolNames.has(key)) {
                 if (!isToolOpen(key)) {
                     collapsed.push(toolNames.get(key));
@@ -317,6 +324,12 @@ if (page) {
     reset.addEventListener("click", () => {
         before = Object.entries(localStorage);
         localStorage.clear();
+        // Saved work stays, so whether it's kept, and for how long, stay too
+        for (const [key, value] of before) {
+            if (key === work.KEEP_KEY || key === work.KEEP_FOR_KEY) {
+                localStorage.setItem(key, value);
+            }
+        }
         applySaved();
         offerUndo("All settings are back to how they start.");
     });
@@ -502,6 +515,127 @@ if (page) {
         document.getElementById("settingsImportButton").focus();
     });
 
+    // ---------- Keep my work ----------
+    const keepWork = document.getElementById("settingKeepWork");
+    const keepWorkHint = document.getElementById("settingKeepWork-hint");
+    const keepFor = document.getElementById("settingKeepFor");
+    const workList = document.getElementById("settingsWork");
+    const workClear = document.getElementById("settingsWorkClear");
+    const workUndo = document.getElementById("settingsWorkUndo");
+    let workBefore = null;
+    let workUsable = true;
+
+    /**
+     * Lists each tool's saved work under Saved work, newest first, with how much and how old, and a Clear button for
+     * each. Clear all is turned off when there's nothing to clear.
+     *
+     * @returns {Promise<void>} Once it's drawn.
+     */
+    const renderWork = async () => {
+        const records = workUsable ? await work.listWork() : [];
+        const now = Date.now();
+        workList.innerHTML = records.length
+            ? `<dl class="settings-data__list settings-work__list">${records.map((record) => `<div><dt>${escapeHtml(record.name)}</dt><dd>` +
+                `<span>${work.workSize(record.inputs)} · ${work.timeAgo(now - record.updated)} ago</span>` +
+                `<button type="button" class="btn btn-link tool-work__action" data-clear-work="${escapeHtml(record.key)}">Clear<span class="visually-hidden"> ${escapeHtml(record.name)}'s work</span></button></dd></div>`).join("")}</dl>`
+            : `<p class="settings-data__empty">${!workUsable ? "This browser can't keep work." : work.isKeeping() ? "No saved work yet." : "No saved work. Turn on Keep my work to keep what you type."}</p>`;
+        document.getElementById("settingsWorkCount").textContent = records.length ? `${records.length} tool${records.length === 1 ? "" : "s"}` : "Nothing saved";
+        workClear.disabled = records.length === 0;
+    };
+
+    /**
+     * Shows saved work's Undo bar with a message, and moves focus to its button.
+     *
+     * @param {string} message - What was done, such as "All saved work cleared."
+     * @param {object[]} records - The records to put back if Undo is pressed.
+     * @param {boolean} [turnOn] - Whether Undo turns Keep my work back on too.
+     * @returns {void}
+     */
+    const offerWorkUndo = (message, records, turnOn = false) => {
+        workBefore = { records, turnOn };
+        document.getElementById("settingsWorkUndoText").textContent = message;
+        workUndo.hidden = false;
+        document.getElementById("settingsWorkUndoButton").focus();
+        status.textContent = message;
+    };
+
+    keepWork.addEventListener("change", async () => {
+        work.setKeeping(keepWork.checked);
+        saved("settingKeepWork", "Keep my work");
+        if (!keepWork.checked) {
+            // Off always means nothing is kept
+            const records = await work.clearAllWork();
+            await renderWork();
+            if (records.length) {
+                offerWorkUndo("Keep my work is off, and saved work is cleared.", records, true);
+            }
+        } else {
+            await renderWork();
+        }
+    });
+    keepFor.addEventListener("click", async (event) => {
+        const button = event.target.closest("button");
+        if (button) {
+            work.setKeepFor(button.dataset.value);
+            showSegments(keepFor, button.dataset.value);
+            saved("settingKeepFor", "Keep it for");
+            await renderWork();
+        }
+    });
+    workList.addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-clear-work]");
+        if (!button) {
+            return;
+        }
+        const records = await work.listWork();
+        const record = records.find((item) => item.key === button.dataset.clearWork);
+        if (!record) {
+            return;
+        }
+        await work.deleteWork(record.key);
+        await renderWork();
+        offerWorkUndo(`${record.name}'s work cleared.`, [record]);
+    });
+    workClear.addEventListener("click", async () => {
+        const records = await work.clearAllWork();
+        await renderWork();
+        offerWorkUndo("All saved work cleared.", records);
+    });
+    document.getElementById("settingsWorkUndoButton").addEventListener("click", async () => {
+        if (workBefore) {
+            await work.putAllWork(workBefore.records);
+            if (workBefore.turnOn) {
+                work.setKeeping(true);
+                keepWork.checked = true;
+            }
+            workBefore = null;
+        }
+        await renderWork();
+        workUndo.hidden = true;
+        (workClear.disabled ? keepWork : workClear).focus();
+        status.textContent = "Saved work restored";
+    });
+
+    /**
+     * Sets Keep my work's controls to what's saved, and lists saved work.
+     *
+     * @returns {void}
+     */
+    const showWork = () => {
+        keepWork.checked = workUsable && work.isKeeping();
+        showSegments(keepFor, work.keepFor());
+        renderWork();
+    };
+    work.canKeepWork().then((ok) => {
+        workUsable = ok;
+        if (!ok) {
+            keepWork.disabled = true;
+            keepWorkHint.textContent = "Can't keep work in this browser. Some private windows don't allow it.";
+            workClear.disabled = true;
+        }
+        showWork();
+    });
+
     // ---------- Show what's saved ----------
     /**
      * Sets every control on the page to what's saved, and lists it under Your data.
@@ -517,6 +651,7 @@ if (page) {
         for (const setting of SEGMENTS) {
             showSegments(document.getElementById(setting.id), getLocalStorageItem(setting.key) || setting.start);
         }
+        showWork();
         caesarShift.value = getLocalStorageItem("caesarShift") || "3";
         const savedDelimiter = getLocalStorageItem("hexDelimiter");
         delimiter.value = savedDelimiter === false ? " " : savedDelimiter;

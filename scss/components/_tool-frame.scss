@@ -33,13 +33,22 @@
         border-bottom: var(--bs-border-width) solid var(--bs-border-color);
     }
 
+    // Live typing and Keep my work, together on the right, or on the left too when they have to wrap
+    &__switches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        align-items: center;
+        margin-left: auto;
+    }
+
     // Laid out with flex rather than Bootstrap's float, as the two-line label is a block: same 0.5rem gap as other switches
     &__live {
         display: flex;
         gap: 0.5rem;
         align-items: center;
         padding: 0;
-        margin: 0 0 0 auto;
+        margin: 0;
 
         .form-check-input {
             flex-shrink: 0;
@@ -54,7 +63,7 @@
         }
     }
 
-    // A second line under "Live typing" saying what happens with it on or off
+    // A second line under "Live typing" or "Keep my work" saying what happens with it on
     &__live-hint {
         font-size: 0.8125rem;
         color: var(--bs-secondary-color);
@@ -85,7 +94,7 @@
         align-items: center;
         justify-content: space-between;
 
-        .tool-frame__live {
+        .tool-frame__switches {
             margin: 0;
         }
     }
@@ -393,6 +402,28 @@
         [data-count-output] {
             margin-left: auto;
         }
+    }
+}
+
+// The line under a tool's input saying its work was brought back (ui/work.js), with Clear it or Undo after it: a
+// button that reads as a link, 44px tall for touch. Empty, it takes no room.
+.tool-work {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    &:empty {
+        display: none;
+    }
+
+    &__action {
+        --bs-btn-padding-x: 0.375rem;
+        --bs-btn-padding-y: 0;
+        --bs-btn-color: var(--bs-link-color);
+        min-height: 2.75rem;
+        font-size: inherit;
+        font-weight: 600;
+        text-decoration: underline;
     }
 }
 

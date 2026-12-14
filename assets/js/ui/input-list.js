@@ -11,8 +11,9 @@
  * @param {() => void} [options.onChange] - Called when the boxes' text changes other than by typing: a swap, or a box
  *   removed.
  * @param {HTMLElement} [options.status] - Where to say what happened, such as "Added string 3".
- * @returns {{boxes: () => HTMLTextAreaElement[], fill: (text: string) => void}} The boxes in order, and fill, which puts
- *   text in the first box and empties the rest, taking a list back to its fewest boxes.
+ * @returns {{boxes: () => HTMLTextAreaElement[], fill: (text: string) => void, setTexts: (texts: string[]) => void}} The
+ *   boxes in order; fill, which puts text in the first box and empties the rest, taking a list back to its fewest boxes;
+ *   and setTexts, which puts each text in a box of its own.
  */
 export function bindInputList(list, { onChange = () => {}, status } = {}) {
     const pane = list.parentElement;
@@ -152,5 +153,28 @@ export function bindInputList(list, { onChange = () => {}, status } = {}) {
         });
     };
 
-    return { boxes, fill };
+    /**
+     * Puts each text in a box of its own, in order, adding or removing boxes for a list to have as many as the texts
+     * (within its fewest and most). Kept work comes back this way.
+     *
+     * @param {string[]} texts - The text for each box.
+     * @returns {void}
+     */
+    const setTexts = (texts) => {
+        if (label) {
+            const want = Math.min(Math.max(texts.length, min, 1), max);
+            while (items().length > want) {
+                items().at(-1).remove();
+            }
+            while (items().length < want) {
+                addBox();
+            }
+            renumber();
+        }
+        boxes().forEach((box, i) => {
+            box.value = texts[i] ?? "";
+        });
+    };
+
+    return { boxes, fill, setTexts };
 }
