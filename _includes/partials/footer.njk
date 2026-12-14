@@ -4,6 +4,8 @@
             <p class="mb-1">
                 &copy; <a href="{{ pkg.authorUrl }}" title="{{ pkg.authorDesc }}" class="text-convrtr">{{ pkg.author }}</a> {% year %}. Content licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="text-convrtr-link">CC BY-NC-SA 4.0</a>.<br />
                 Powered by <a href="https://www.11ty.dev/" title="Eleventy, a simpler static site generator" class="text-convrtr">11ty</a>, <a href="https://getbootstrap.com/" title="Bootstrap - an HTML, CSS, and JS library" class="text-convrtr">Bootstrap</a> and <a href="https://pages.github.com/" title="GitHub pages - websites hosted directly from your GitHub repository" class="text-convrtr">GitHub Pages</a>
+                {#- Opens the cookie card (site/consent.js); goes to the privacy policy's section on it without scripts #}
+                · <a href="/community/privacy/#cookies" class="text-convrtr" data-consent-open aria-controls="consent">Cookie settings</a>
             </p>
         </div>
         <div class="py-4 px-3 px-sm-4 pt-2">

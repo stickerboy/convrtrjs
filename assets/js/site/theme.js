@@ -77,12 +77,6 @@ const showActiveTheme = (theme, focus = false) => {
     themeSwitcher.setAttribute("aria-label", themeSwitcherLabel);
 
     if (focus) themeSwitcher.focus();
-
-    const cookieTheme = document.querySelector("#termsfeed-com---nb");
-    if (cookieTheme) {
-        cookieTheme.classList.remove("termsfeed-com---palette-dark", "termsfeed-com---palette-light");
-        cookieTheme.classList.add(`termsfeed-com---palette-${theme === "auto" ? (systemDark() ? "dark" : "light") : theme}`);
-    }
 };
 
 /**

@@ -158,7 +158,8 @@ settingsGroups:
 
         <section class="settings-group" id="data" aria-labelledby="data-title">
             <h2 class="settings-group__title" id="data-title"><i class="bi bi-database" aria-hidden="true"></i>Your data</h2>
-            <p class="settings-group__intro">Settings are saved in this browser's local storage. What you type into a tool is only kept if you turn on Keep my work, and then only in this browser. Nothing is sent anywhere. <a class="text-convrtr" href="/community/privacy/">What we store and why</a></p>
+            <p class="settings-group__intro">Settings are saved in this browser's local storage. What you type into a tool is only kept if you turn on Keep my work, and then only in this browser. Nothing you type or open is ever sent anywhere. <a class="text-convrtr" href="/community/privacy/">What we store and why</a></p>
+            {{ switchSetting("settingAnalytics", "Analytics cookies", "Lets Google Analytics count visits, to see which tools people use. Turning it off deletes its cookies.") }}
             <details class="tool-fold settings-data__fold">
                 <summary>
                     <i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i>What's saved

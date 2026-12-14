@@ -3,7 +3,8 @@
 // imports one (showing what would change first), and Reset all settings clears it. Reset and import offer an Undo.
 // Keep my work's settings and saved work are kept apart from the rest: Reset leaves them alone, export never includes
 // them, and Clear all saved work, with its own Undo, leaves the settings alone.
-import { getLocalStorageItem, isToolOpen, saveLocalStorage, saveToolOpen } from "../ui/storage.js";
+import { getLocalStorageItem, isKeptApart, isToolOpen, saveLocalStorage, saveToolOpen } from "../ui/storage.js";
+import * as consent from "../ui/consent.js";
 import * as work from "../ui/work.js";
 import { applyDisplayPreferences } from "./preferences.js";
 import { applyTheme } from "./theme.js";
@@ -257,8 +258,8 @@ if (page) {
         const order = Object.keys(LABELS);
         const keys = Object.keys(localStorage).sort((a, b) => ((order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)) || a.localeCompare(b));
         for (const key of keys) {
-            // Shown with saved work, below, rather than with the settings Reset puts back
-            if (key === work.KEEP_KEY || key === work.KEEP_FOR_KEY) {
+            // Shown with their own switches, below, rather than with the settings Reset puts back
+            if (isKeptApart(key)) {
                 continue;
             }
             if (toolNames.has(key)) {
@@ -324,9 +325,9 @@ if (page) {
     reset.addEventListener("click", () => {
         before = Object.entries(localStorage);
         localStorage.clear();
-        // Saved work stays, so whether it's kept, and for how long, stay too
+        // Saved work stays, so whether it's kept, and for how long, stay too, as does the analytics choice
         for (const [key, value] of before) {
-            if (key === work.KEEP_KEY || key === work.KEEP_FOR_KEY) {
+            if (isKeptApart(key)) {
                 localStorage.setItem(key, value);
             }
         }
@@ -635,6 +636,28 @@ if (page) {
         }
         showWork();
     });
+
+    // ---------- Analytics cookies ----------
+    // The same choice as the cookie card's (site/consent.js); either one changes the other
+    const analytics = document.getElementById("settingAnalytics");
+    const analyticsHint = document.getElementById("settingAnalytics-hint");
+    const analyticsAbout = analyticsHint.textContent;
+    /**
+     * Sets the switch to the saved choice, and says when it was made.
+     *
+     * @returns {void}
+     */
+    const showAnalytics = () => {
+        const choice = consent.getConsent();
+        analytics.checked = choice?.choice === consent.ALLOWED;
+        analyticsHint.textContent = `${analyticsAbout} ${consent.consentText(choice)}`;
+    };
+    analytics.addEventListener("change", () => {
+        consent.setConsent(analytics.checked);
+        saved("settingAnalytics", "Analytics cookies");
+    });
+    document.addEventListener("convrtr:consent", showAnalytics);
+    showAnalytics();
 
     // The header's Clear data can clear settings and saved work, and put them back
     document.addEventListener("convrtr:datachanged", applySaved);

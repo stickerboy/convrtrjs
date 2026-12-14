@@ -3,8 +3,6 @@
     <head>
         {#- meta first: the charset has to be in the first 1024 bytes #}
         {% include "partials/meta.njk" %}
-        {% include "partials/ga.njk" %}
-        {% include "partials/cookie.njk" %}
         {#- Lets modules import npm packages by name (copied to /assets/js/vendor/ - see eleventy.config.js). Must come before any module script. #}
         <script type="importmap">{ "imports": { "@noble/hashes/": "/assets/js/vendor/noble-hashes/" } }</script>
         {% include "partials/title.njk" %}
@@ -48,6 +46,7 @@
     </head>
     <body>
         <a class="visually-hidden-focusable position-absolute" href="#content">Skip to main content</a>
+        {% include "partials/consent.njk" %}
         {% include "partials/header.njk" %}
         {% include "partials/switcher.njk" %}
         <div class="mw d-flex mx-auto">

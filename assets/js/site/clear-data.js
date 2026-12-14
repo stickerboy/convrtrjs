@@ -5,7 +5,7 @@
 //
 // Pages hear about it through events: "convrtr:reset" once the page's boxes are emptied, "convrtr:restored" once Undo
 // puts them back, and "convrtr:datachanged" once settings or saved work change.
-import { getLocalStorageItem } from "../ui/storage.js";
+import { getLocalStorageItem, isKeptApart } from "../ui/storage.js";
 import { showToast } from "../ui/toast.js";
 import { textOf, fillBox, clearHeld } from "../ui/held.js";
 import * as work from "../ui/work.js";
@@ -38,19 +38,11 @@ const isField = (el) => el.localName === "textarea" || el.localName === "input";
 const filledBoxes = () => pageBoxes().filter((el) => isField(el) && textOf(el) !== "").length;
 
 /**
- * Whether a local storage key is one of Keep my work's settings, which clearing settings leaves alone.
- *
- * @param {string} key - The key.
- * @returns {boolean} True if it's one of them.
- */
-const isWorkSetting = (key) => key === work.KEEP_KEY || key === work.KEEP_FOR_KEY;
-
-/**
- * How many settings are saved: the site's own, other than Keep my work's.
+ * How many settings are saved: the site's own, other than Keep my work's and the analytics choice.
  *
  * @returns {number} The count.
  */
-const savedSettings = () => Object.keys(localStorage).filter((key) => !isWorkSetting(key) && getLocalStorageItem(key) !== false).length;
+const savedSettings = () => Object.keys(localStorage).filter((key) => !isKeptApart(key) && getLocalStorageItem(key) !== false).length;
 
 /**
  * A count with its noun, made plural when it needs to be.
@@ -171,7 +163,7 @@ function restorePage(before) {
 }
 
 /**
- * Clears settings, other than Keep my work's, giving back everything that was saved for Undo.
+ * Clears settings, other than Keep my work's and the analytics choice, giving back everything that was saved for Undo.
  *
  * @returns {[string, string][]} Every local storage item, as it was.
  */
@@ -179,7 +171,7 @@ function clearSettings() {
     const before = Object.entries(localStorage);
     localStorage.clear();
     for (const [key, value] of before) {
-        if (isWorkSetting(key)) {
+        if (isKeptApart(key)) {
             localStorage.setItem(key, value);
         }
     }

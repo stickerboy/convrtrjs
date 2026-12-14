@@ -17,6 +17,18 @@ export function saveLocalStorage(id, name, value, description) {
     localStorage.setItem(id, JSON.stringify(sectionObj));
 }
 
+// Saved apart from the other settings: Keep my work's (ui/work.js) and the analytics choice (ui/consent.js). Resetting
+// or clearing settings leaves them alone, export leaves them out, and Your data lists them in their own places.
+export const KEPT_APART = new Set(["keepWork", "keepWorkFor", "analyticsConsent"]);
+
+/**
+ * Whether a local storage key is saved apart from the other settings (see KEPT_APART).
+ *
+ * @param {string} key - The key.
+ * @returns {boolean} True if it is.
+ */
+export const isKeptApart = (key) => KEPT_APART.has(key);
+
 /**
  * Retrieves an item from local storage
  * @param {string} string - The key of the item to retrieve.

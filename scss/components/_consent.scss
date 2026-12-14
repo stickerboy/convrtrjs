@@ -1,0 +1,59 @@
+// The cookie card (partials/consent.njk): a card in the bottom right corner, the width of a toast, so the tool behind
+// it stays usable while it waits for an answer. On a phone it spans the bottom of the screen with a margin round it.
+// Both buttons share the width equally, 44px tall, so neither answer is easier to give.
+.consent {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: $zindex-fixed;
+    width: calc(100% - 2rem);
+    max-width: 24rem;
+    padding: 1.25rem;
+    color: var(--bs-body-color);
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-xl);
+    box-shadow: $box-shadow-lg;
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-focus-ring-color);
+        outline-offset: 2px;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: opacity $convrtr-transition-duration ease, display $convrtr-transition-duration allow-discrete;
+
+        @starting-style {
+            opacity: 0;
+        }
+
+        &[hidden] {
+            opacity: 0;
+        }
+    }
+
+    &__title {
+        margin-bottom: 0.25rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    &__text {
+        margin-bottom: 1rem;
+        color: var(--bs-secondary-color);
+    }
+
+    &__actions {
+        display: flex;
+        gap: 0.5rem;
+
+        .btn {
+            flex: 1 1 0;
+            min-height: 2.75rem;
+        }
+    }
+}
