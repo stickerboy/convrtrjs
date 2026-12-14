@@ -4,6 +4,7 @@ import collections from "./config/collections.js";
 import computed from "./config/computed.js";
 import events from "./config/events.js";
 import filters from "./config/filters.js";
+import modulepreload from "./config/modulepreload.js";
 import { fontVersion } from "./scripts/icons.mjs";
 
 export default function (eleventyConfig) {
@@ -16,6 +17,8 @@ export default function (eleventyConfig) {
     eleventyConfig.addPlugin(collections);
     eleventyConfig.addPlugin(changelog);
     eleventyConfig.addPlugin(events);
+    // A modulepreload link for every module each page imports, so they load at once rather than a round trip at a time
+    eleventyConfig.addPlugin(modulepreload);
     eleventyConfig.addGlobalData("eleventyComputed", computed);
     // Versions the icon font's preload URL to match its @font-face (scripts/icons.mjs)
     eleventyConfig.addGlobalData("iconFontVersion", fontVersion);
@@ -39,7 +42,8 @@ export default function (eleventyConfig) {
         eleventyConfig.addPassthroughCopy(asset)
     );
 
-    // npm packages used in the browser, mapped to their bare names by the import map in layouts/base.njk
+    // npm packages used in the browser, mapped to their bare names by the import map in layouts/base.njk. A new one
+    // needs adding to SOURCES in config/modulepreload.js too, so its files are preloaded.
     eleventyConfig.addPassthroughCopy({
         "node_modules/@noble/hashes/*.js": "assets/js/vendor/noble-hashes",
         "node_modules/@noble/hashes/LICENSE": "assets/js/vendor/noble-hashes/LICENSE",

@@ -3,6 +3,9 @@
         <link rel="preload" href="{{ '/assets/fonts/bootstrap-icons.woff2?v=' ~ iconFontVersion }}" as="font" type="font/woff2" crossorigin>
         <!-- Core theme and Bootstrap CSS -->
         <link href="/assets/css/main.css" rel="stylesheet">
+        {#- Deferred, so it doesn't stop the page being read while the stylesheet loads, and in the head, so it runs
+            before every module script (they run in page order after it); only the modules use the bootstrap global #}
+        <script src="/assets/js/vendor/bootstrap.bundle.min.js" defer></script>
         {%- if pageId == "search" %}
         <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet">
         {%- endif %}
