@@ -652,7 +652,9 @@ $tool-frame-work-column: 42rem;
             display: none;
         }
 
+        // Its glyph fills its box, so it turns about its own centre
         .tool-fold__chevron {
+            @extend %bi-centred;
             color: var(--convrtr-accent);
             transition: transform $convrtr-transition-duration ease-in-out;
         }
