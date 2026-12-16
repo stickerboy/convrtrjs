@@ -49,6 +49,14 @@
                         </button>
                     </li>
                 {%- endif %}
+                    {#- Only in the Android app: site/app.js shows it #}
+                    <li class="nav-item" data-app-only hidden>
+                        <button type="button" class="btn btn-md btn-link text-light" data-app-settings
+                                aria-label="App settings" title="App settings"
+                                data-bs-toggle="tooltip" data-bs-placement="bottom">
+                            <i class="bi bi-phone" aria-hidden="true" focusable="false"></i>
+                        </button>
+                    </li>
                     <li class="nav-item dropdown" data-bs-toggle="tooltip" data-placement="bottom" data-bs-trigger="hover" data-bs-title="Toggle theme">
                         <button class="btn btn-md btn-link btn-theme text-light dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" 
                         aria-expanded="false" data-bs-toggle="dropdown" aria-label="Toggle theme (auto)" 
@@ -96,6 +104,16 @@
                             <span class="visually-hidden ms-2" focusable="false" aria-hidden="false" id="bd-nested-theme-text">View settings</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end position-absolute" aria-labelledby="bd-settings" id="bd-nested-settings">
+                            {#- Only in the Android app: site/app.js shows them #}
+                            <li data-app-only hidden>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0" data-app-settings>
+                                    <i class="bi me-2 opacity-75 theme-icon bi-phone" aria-hidden="true" focusable="false"></i>
+                                    App settings
+                                </button>
+                            </li>
+                            <li data-app-only hidden>
+                                <hr class="dropdown-divider">
+                            </li>
                             {%- if pageId not in excludedPages %}
                             <li>
                                 <button type="button" class="dropdown-item d-flex align-items-center rounded-0 btn-reset-data"
