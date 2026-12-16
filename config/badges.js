@@ -9,6 +9,8 @@ import { makeBadge } from "badge-maker";
 const ROOT = path.dirname(import.meta.dirname);
 const LOGOS = path.join(import.meta.dirname, "badge-logos");
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+// The badges drawn this build, by name: git and the changelog are read once, not once per badge
+let drawn = new Map();
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
@@ -102,16 +104,26 @@ function badges() {
 }
 
 /**
- * Draws a badge as an image, in shields.io's for-the-badge style.
+ * Draws every badge as an image, in shields.io's for-the-badge style.
  *
- * @param {string} name - The badge: version, commits, updated, eleventy, bootstrap or pagefind.
+ * @returns {Map<string, string>} Each badge's img element, with the badge as a data URL, by name.
+ */
+function drawBadges() {
+    const images = new Map();
+    for (const [name, spec] of Object.entries(badges())) {
+        images.set(name, drawBadge(spec));
+    }
+    return images;
+}
+
+/**
+ * Draws one badge as an image.
+ *
+ * @param {{alt: string, label: string, message: string, labelColor?: string, logo?: string}} spec - What it says and
+ *   looks like.
  * @returns {string} An img element with the badge as a data URL.
  */
-export function badge(name) {
-    const spec = badges()[name];
-    if (!spec) {
-        throw new Error(`No badge called "${name}"`);
-    }
+function drawBadge(spec) {
     const svg = makeBadge({
         label: spec.label,
         message: spec.message,
@@ -125,11 +137,31 @@ export function badge(name) {
 }
 
 /**
+ * A badge as an image, drawn once a build.
+ *
+ * @param {string} name - The badge: version, commits, updated, eleventy, bootstrap or pagefind.
+ * @returns {string} An img element with the badge as a data URL.
+ */
+export function badge(name) {
+    if (!drawn.size) {
+        drawn = drawBadges();
+    }
+    if (!drawn.has(name)) {
+        throw new Error(`No badge called "${name}"`);
+    }
+    return drawn.get(name);
+}
+
+/**
  * Adds the badge shortcode, such as {% badge "version" %}.
  *
  * @param {object} eleventyConfig - Eleventy's configuration.
  * @returns {void}
  */
 export default function (eleventyConfig) {
+    // Draw them again each build, so the dev server picks up new commits and changelog entries
+    eleventyConfig.on("eleventy.before", () => {
+        drawn = new Map();
+    });
     eleventyConfig.addShortcode("badge", badge);
 }
