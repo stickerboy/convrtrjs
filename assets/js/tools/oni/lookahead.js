@@ -2,6 +2,7 @@ import { lookahead } from '../../lib/oni/lookahead.js';
 import { matchFileHeader, HEADER_LENGTH } from '../../lib/files/check.js';
 import { bytesToHex, bytesToBase64, bytesToString, hexToBytes } from '../../lib/toolkit.js';
 import { bindToolFrame, withNote, escapeHtml } from '../../ui/tool-frame.js';
+import { saveFile } from '../../ui/download.js';
 
 const format = document.getElementById("lookaheadFormat");
 const node = document.getElementById("lookaheadText");
@@ -102,11 +103,7 @@ function showFile({ bytes }) {
     extra.innerHTML = `<div class="lookahead-file__strip${match ? " lookahead-file__strip--known" : ""}">` +
         `<span>${match ? `Starts like a <strong>${escapeHtml(match.name)}</strong> (.${escapeHtml(extension)})` : "Not a file type File check knows"}</span>` +
         `<button type="button" class="btn btn-light btn-icon-text" data-save-file><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i>Save as file</button></div>`;
-    extra.querySelector("[data-save-file]").addEventListener("click", () => {
-        const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `lookahead-result.${extension}` });
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    });
+    extra.querySelector("[data-save-file]").addEventListener("click", () => saveFile(`lookahead-result.${extension}`, blob));
 
     if (type) {
         previewUrl = URL.createObjectURL(blob);

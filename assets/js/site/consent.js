@@ -1,7 +1,9 @@
 // The cookie card (partials/consent.njk): shown until the visitor allows or refuses Google Analytics, and again a year
 // later. The footer's Cookie settings, and the privacy page's link, open it to change the choice. Starts analytics on
 // every page once it's allowed. ui/consent.js keeps the choice; Settings has the same choice as a switch.
+// The Android app has no analytics: no card, Google's tag never loads, and any cookies it left are deleted.
 import * as consent from "../ui/consent.js";
+import { inApp } from "../ui/app.js";
 
 const card = document.getElementById("consent");
 // Where focus goes back to when the card was opened from a link
@@ -37,7 +39,9 @@ function hideCard() {
     opener = null;
 }
 
-if (card) {
+if (card && inApp()) {
+    consent.deleteCookies();
+} else if (card) {
     // TermsFeed's banner, which this replaced, left cookies of its own
     consent.deleteCookies({ analytics: false });
     if (consent.isAllowed()) {

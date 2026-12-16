@@ -7,6 +7,7 @@ import { ignoredSummary } from '../../ui/ignored.js';
 import { bindFormatLink, bindPageLink } from '../../ui/format-link.js';
 import { getLocalStorageItem, saveLocalStorage } from '../../ui/storage.js';
 import { bindKeepWork } from '../../ui/work.js';
+import { takeSharedText } from '../../ui/app.js';
 import * as home from '../../lib/text/convrtrs.js';
 import rot from '../../lib/ciphers/rot.js';
 
@@ -315,12 +316,27 @@ const LINK_LIMIT = 10000;
  * and is decoded as live typing would, with problems shown under the box. The address is then cleared, so reloading or
  * sharing the page doesn't bring the text back.
  *
+ * In the Android app, #shared opens the text shared to the app in the Text box, and #shared=<format> in that format's
+ * box, such as #shared=binary. It comes from the app, not the address, so it can be any length.
+ *
  * @returns {void}
  */
 function openLink() {
     // A + in an address usually means a space, but in Base64 it's a digit
     const hash = location.hash.slice(1).replace(/^base64=.*/s, (link) => link.replace(/\+/g, "%2B"));
-    const [linked] = [...new URLSearchParams(hash)].filter(([id]) => Object.hasOwn(formats, id));
+    const params = new URLSearchParams(hash);
+    if (params.has("shared")) {
+        history.replaceState(null, "", location.pathname + location.search);
+        const id = Object.hasOwn(formats, params.get("shared")) ? params.get("shared") : "text";
+        const text = takeSharedText();
+        if (text === null) {
+            setStatus(id, "The shared text is no longer available: share it to Convrtr again", { error: true });
+            return;
+        }
+        openText(id, text, "Source, shared to Convrtr");
+        return;
+    }
+    const [linked] = [...params].filter(([id]) => Object.hasOwn(formats, id));
     if (!linked) {
         return;
     }
@@ -330,11 +346,28 @@ function openLink() {
         setStatus(id, `The link's text is too long to open: over ${LINK_LIMIT.toLocaleString()} characters`, { error: true });
         return;
     }
+    openText(id, text, "Source, opened from a link");
+}
+
+/**
+ * Puts opened text in a box and converts it, as live typing would, unless it's too long for that, when its button
+ * does it.
+ *
+ * @param {string} id - The box's format, such as "binary".
+ * @param {string} text - The text.
+ * @param {string} source - What the box's status says about where it came from.
+ * @returns {void}
+ */
+function openText(id, text, source) {
     fillBox(box(id), text);
     entered.add(id);
     lastEntered = id;
     keeper.changed();
-    convertFrom(id, { typed: true, sourceStatus: "Source, opened from a link" });
+    if (text.length > LIVE_LIMIT) {
+        setStatus(id, `Too long to convert as you type: use ${id === "text" ? "Encode" : "Decode"}`);
+    } else {
+        convertFrom(id, { typed: true, sourceStatus: source });
+    }
     box(id).focus();
 }
 // The header's Clear data's Undo puts the boxes back: count them again

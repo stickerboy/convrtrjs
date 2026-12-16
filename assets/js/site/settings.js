@@ -5,6 +5,8 @@
 // them, and Clear all saved work, with its own Undo, leaves the settings alone.
 import { getLocalStorageItem, isKeptApart, isToolOpen, saveLocalStorage, saveToolOpen } from "../ui/storage.js";
 import * as consent from "../ui/consent.js";
+import { inApp } from "../ui/app.js";
+import { saveFile } from "../ui/download.js";
 import * as work from "../ui/work.js";
 import { applyDisplayPreferences } from "./preferences.js";
 import { applyTheme } from "./theme.js";
@@ -416,9 +418,7 @@ if (page) {
             }
         }
         const file = new Blob([JSON.stringify({ app: "Convrtr", version: 1, exported: new Date().toISOString(), settings }, null, 2)], { type: "application/json" });
-        const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: `convrtr-settings-${new Date().toISOString().slice(0, 10)}.json` });
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        saveFile(`convrtr-settings-${new Date().toISOString().slice(0, 10)}.json`, file);
         status.textContent = "Settings exported";
     });
 
@@ -652,12 +652,20 @@ if (page) {
         analytics.checked = choice?.choice === consent.ALLOWED;
         analyticsHint.textContent = `${analyticsAbout} ${consent.consentText(choice)}`;
     };
-    analytics.addEventListener("change", () => {
-        consent.setConsent(analytics.checked);
-        saved("settingAnalytics", "Analytics cookies");
-    });
-    document.addEventListener("convrtr:consent", showAnalytics);
-    showAnalytics();
+    if (inApp()) {
+        // The Android app has no analytics, so there's nothing to choose: the switch goes, and the hint says why
+        analytics.checked = false;
+        analytics.disabled = true;
+        analytics.closest(".setting__control").hidden = true;
+        analyticsHint.textContent = "There are no analytics in the app, so nothing is counted.";
+    } else {
+        analytics.addEventListener("change", () => {
+            consent.setConsent(analytics.checked);
+            saved("settingAnalytics", "Analytics cookies");
+        });
+        document.addEventListener("convrtr:consent", showAnalytics);
+        showAnalytics();
+    }
 
     // The header's Clear data can clear settings and saved work, and put them back
     document.addEventListener("convrtr:datachanged", applySaved);

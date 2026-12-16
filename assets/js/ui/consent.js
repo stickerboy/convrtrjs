@@ -2,7 +2,8 @@
 // Nothing of Google's loads until they allow it. The choice is saved in local storage with the date it was made, and
 // asked again a year later. Turning analytics off stops it on the page and deletes the cookies it set.
 // Kept apart from the other settings (see KEPT_APART in storage.js): resetting or clearing settings doesn't change it,
-// and it isn't exported, as consent belongs to this browser.
+// and it isn't exported, as consent belongs to this browser. The Android app has no analytics at all.
+import { inApp } from "./app.js";
 
 export const CONSENT_KEY = "analyticsConsent";
 export const ALLOWED = "allowed";
@@ -110,13 +111,13 @@ const propertyId = () => document.getElementById("consent")?.dataset.gaId;
 
 /**
  * Starts Google Analytics, if the visitor allowed it and it isn't running already: loads Google's tag and counts this
- * page view.
+ * page view. Never in the Android app.
  *
  * @returns {void}
  */
 export function startAnalytics() {
     const id = propertyId();
-    if (!id || !isAllowed() || document.querySelector("script[data-analytics]")) {
+    if (!id || !isAllowed() || inApp() || document.querySelector("script[data-analytics]")) {
         return;
     }
     window[`ga-disable-${id}`] = false;

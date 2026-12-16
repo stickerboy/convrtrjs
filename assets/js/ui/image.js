@@ -1,6 +1,7 @@
 // Canvas images for the glyph tools (Braille, Covenant, Forerunner, Pigpen) and Colors
 
 import { graphemes } from "../lib/toolkit.js";
+import { saveDataUrl } from "./download.js";
 
 // Browsers give an empty image for a canvas bigger than these: Firefox and Chrome stop at 32,767px a side, and Safari
 // at 16,777,216px in all. Half the side keeps well clear.
@@ -137,12 +138,7 @@ export function createImage(text, { filename, width, font = "6rem system-ui", bg
  */
 export function handleDownload(url, filename, download) {
     if (download) {
-        const tempAnchor = document.createElement("a");
-        tempAnchor.download = filename;
-        tempAnchor.href = url;
-        document.body.appendChild(tempAnchor);
-        tempAnchor.click();
-        document.body.removeChild(tempAnchor);
+        saveDataUrl(filename, url);
         return null;
     } else {
         const img = new Image();

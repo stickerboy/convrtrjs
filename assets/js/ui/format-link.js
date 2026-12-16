@@ -4,7 +4,11 @@
 // Convrtrs' own links do. Longer text would make a very long address, so the link carries a one-off code instead, and
 // the new page asks the page that opened it for the text over a BroadcastChannel. Either way the text stays in the
 // browser: an address's # part isn't sent to the server, and the channel only reaches this site's other tabs.
+// The Android app opens links in the same view, so the page that opened one has gone by the time the new one asks:
+// there the text waits in session storage instead, which only this view can read. The app can also open a page with
+// #shared, for text shared to it (see ui/app.js).
 import { showToast } from "./toast.js";
+import { inApp, takeSharedText } from "./app.js";
 
 // The most characters a link carries, and the most a page opens from one
 export const LINK_LIMIT = 10000;
@@ -12,6 +16,9 @@ const CHANNEL = "convrtr-format-pages";
 // How long a page waits for the text, and how long the page that opened it keeps offering it
 const WAIT_MS = 2000;
 const OFFER_MS = 5 * 60 * 1000;
+
+// Where the app keeps a long link's text: one at a time, as only the last link followed matters
+export const STORED_LINK = "convrtrLinkText";
 
 const offers = new Map();
 let channel;
@@ -35,6 +42,43 @@ function answering() {
 }
 
 /**
+ * Keeps a long link's text in session storage for the page it opens, in the app.
+ *
+ * @param {string} code - The link's one-off code.
+ * @param {string} text - The text.
+ * @param {Storage} [storage] - Where to keep it.
+ * @returns {boolean} True if it was kept, false if storage refused (when it's full, say).
+ */
+export function storeLinkText(code, text, storage = globalThis.sessionStorage) {
+    try {
+        storage.setItem(STORED_LINK, JSON.stringify({ code, text }));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Takes a long link's text from session storage, if it's the one this link's code is for.
+ *
+ * @param {string} code - The link's one-off code.
+ * @param {Storage} [storage] - Where it was kept.
+ * @returns {string|null} The text, or null if there isn't any for this code.
+ */
+export function takeStoredLinkText(code, storage = globalThis.sessionStorage) {
+    try {
+        const stored = JSON.parse(storage.getItem(STORED_LINK));
+        if (stored?.code !== code || typeof stored.text !== "string") {
+            return null;
+        }
+        storage.removeItem(STORED_LINK);
+        return stored.text;
+    } catch {
+        return null;
+    }
+}
+
+/**
  * The address of a page with text to open, as described above, keeping any settings already in its # part.
  *
  * @param {string} address - The page, with any settings, such as "/ciphers/caesar/#shift=13".
@@ -46,13 +90,15 @@ export function pageUrl(address, key, text) {
     const [page, hash = ""] = address.split("#");
     const params = new URLSearchParams(hash);
     if (text !== "") {
-        if (text.length <= LINK_LIMIT || !answering()) {
-            params.set(key, text);
-        } else {
-            const code = crypto.randomUUID();
+        const code = text.length > LINK_LIMIT ? crypto.randomUUID() : null;
+        if (code && inApp() && storeLinkText(code, text)) {
+            params.set("from", code);
+        } else if (code && answering()) {
             offers.set(code, text);
             setTimeout(() => offers.delete(code), OFFER_MS);
             params.set("from", code);
+        } else {
+            params.set(key, text);
         }
     }
     const rest = params.toString();
@@ -138,12 +184,20 @@ export async function openedText(key, names = []) {
     const params = new URLSearchParams(key === "base64" ? hash.replace(/\+/g, "%2B") : hash);
     const text = params.get(key);
     const code = params.get("from");
+    const shared = params.has("shared");
     const settings = Object.fromEntries(names.filter((name) => params.has(name)).map((name) => [name, params.get(name)]));
-    if (text === null && code === null && Object.keys(settings).length === 0) {
+    if (text === null && code === null && !shared && Object.keys(settings).length === 0) {
         return null;
     }
     history.replaceState(null, "", location.pathname + location.search);
     await loaded();
+
+    if (shared) {
+        const sharedText = takeSharedText();
+        return sharedText === null
+            ? { text: "", settings, error: "The shared text is no longer available: share it to Convrtr again" }
+            : { text: sharedText, settings };
+    }
 
     if (text !== null) {
         return text.length > LINK_LIMIT
@@ -152,6 +206,10 @@ export async function openedText(key, names = []) {
     }
     if (code === null) {
         return { text: "", settings };
+    }
+    const stored = takeStoredLinkText(code);
+    if (stored !== null) {
+        return { text: stored, settings };
     }
     if (typeof BroadcastChannel !== "function") {
         return { text: "", settings, error: "Your browser couldn't pass the text over: copy and paste it instead" };
