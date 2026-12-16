@@ -102,10 +102,12 @@
     "@11ty/eleventy": "^3.1.7",
     "@noble/hashes": "^2.4.0",
     "bootstrap-scss": "^5.3.8",
+    "masonry-layout": "4.2.2",
     "pagefind": "1.5.2",
     "sass": "^1.95.0"
   },
   "devDependencies": {
+    "badge-maker": "6.0.0",
     "bootstrap-icons": "^1.13.1",
     "subset-font": "^2.9.0"
   }

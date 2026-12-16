@@ -1,4 +1,5 @@
 import { HtmlBasePlugin, RenderPlugin } from "@11ty/eleventy";
+import badges from "./config/badges.js";
 import changelog from "./config/changelog.js";
 import collections from "./config/collections.js";
 import computed from "./config/computed.js";
@@ -16,6 +17,8 @@ export default function (eleventyConfig) {
     eleventyConfig.addPlugin(filters);
     eleventyConfig.addPlugin(collections);
     eleventyConfig.addPlugin(changelog);
+    // The About page's badges, drawn at build time
+    eleventyConfig.addPlugin(badges);
     eleventyConfig.addPlugin(events);
     // A modulepreload link for every module each page imports, so they load at once rather than a round trip at a time
     eleventyConfig.addPlugin(modulepreload);
@@ -47,6 +50,11 @@ export default function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy({
         "node_modules/@noble/hashes/*.js": "assets/js/vendor/noble-hashes",
         "node_modules/@noble/hashes/LICENSE": "assets/js/vendor/noble-hashes/LICENSE",
+    });
+    // Masonry, the sitemap's card layout: a classic script, served from the site so the sitemap works offline. Its MIT
+    // licence is in the file's opening comment.
+    eleventyConfig.addPassthroughCopy({
+        "node_modules/masonry-layout/dist/masonry.pkgd.min.js": "assets/js/vendor/masonry/masonry.pkgd.min.js",
     });
 
     // Data and content contain trusted HTML (descriptions, intros), so output isn't escaped

@@ -1,4 +1,4 @@
-[![GitHub latest release](https://img.shields.io/github/package-json/v/stickerboy/convrtrjs?style=for-the-badge&logo=github&labelColor=156052&label=Latest%20version&color=f8f9fa)](https://github.com/stickerboy/convrtrjs/releases/latest) &nbsp; [![GitHub commit activity](https://img.shields.io/github/commit-activity/t/stickerboy/convrtrjs?style=for-the-badge&logo=github&labelColor=0f735f&label=Commits&color=f8f9fa)](https://github.com/stickerboy/convrtrjs/commits) &nbsp; [![GitHub last updated](https://img.shields.io/github/release-date/stickerboy/convrtrjs?style=for-the-badge&logo=github&labelColor=12816a&label=Last%20updated&color=f8f9fa)](https://github.com/stickerboy/convrtrjs/releases/)
+[{% badge "version" %}](https://github.com/stickerboy/convrtrjs/releases/latest) &nbsp; [{% badge "commits" %}](https://github.com/stickerboy/convrtrjs/commits) &nbsp; [{% badge "updated" %}](https://github.com/stickerboy/convrtrjs/releases/)
 
 
 Convrtr traces its roots back to the puzzle trenches of the Halo ARG era—those long nights when ciphers, coordinates, and encoded transmissions arrived faster than the community could decode them. In those days, a small cluster of PHP scripts served as a quiet companion behind the scenes, built to keep pace with shifting formats and the relentless cadence of data‑driven challenges before and after the launch of Halo 4. They weren’t glamorous, but they were fast, dependable, and always ready when the next fragment dropped.
@@ -13,9 +13,7 @@ Today, Convrtr continues to evolve as a lightweight, always‑ready companion fo
 
 
 ## Convrtr is powered by
-[![Eleventy](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fstickerboy%2Fconvrtrjs%2Frefs%2Fheads%2Fmain%2Fpackage.json&query=%24.dependencies%5B'%4011ty%2Feleventy'%5D&style=for-the-badge&logo=eleventy&label=11ty&color=f8f9fa
-)](https://github.com/11ty/eleventy) &nbsp; [![Bootstrap](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fstickerboy%2Fconvrtrjs%2Frefs%2Fheads%2Fmain%2Fpackage.json&query=%24.dependencies%5B'bootstrap-scss'%5D&style=for-the-badge&logo=bootstrap&logoColor=white&label=Bootstrap&labelColor=712cf9&color=f8f9fa
-)](https://github.com/twbs/bootstrap) &nbsp; [![Pagefind](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fstickerboy%2Fconvrtrjs%2Frefs%2Fheads%2Fmain%2Fpackage.json&query=%24.dependencies%5B'pagefind'%5D&style=for-the-badge&label=Pagefind&labelColor=6c757d&color=f8f9fa)](https://github.com/pagefind/pagefind) 
+[{% badge "eleventy" %}](https://github.com/11ty/eleventy) &nbsp; [{% badge "bootstrap" %}](https://github.com/twbs/bootstrap) &nbsp; [{% badge "pagefind" %}](https://github.com/pagefind/pagefind)
 
 
 ## Join the discussions
