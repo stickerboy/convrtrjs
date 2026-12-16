@@ -14,6 +14,7 @@
 @import "abstracts/mixins";
 @import "bootstrap-scss/utilities";
 @import "abstracts/utilities";
+@import "abstracts/utilities-trim";
 
 @import "vendor/bootstrap";
 @import "vendor/bootstrap-icons";
@@ -64,4 +65,3 @@
 // Display settings, last so they win over the rules above
 @import "base/preferences";
 
-@import "vendor/pagefind";

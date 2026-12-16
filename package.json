@@ -7,8 +7,9 @@
   "type": "module",
   "scripts": {
     "icons": "node scripts/icons.mjs",
-    "sass:dev": "npm run icons && sass --watch --update --style=expanded --load-path=node_modules --quiet-deps --silence-deprecation=import scss:assets/devcss",
-    "sass:prod": "npm run icons && sass --no-source-map --style=compressed --load-path=node_modules --quiet-deps --silence-deprecation=import scss:assets/css",
+    "utilities": "node scripts/utilities.mjs",
+    "sass:dev": "npm run icons && npm run utilities && sass --watch --update --style=expanded --load-path=node_modules --quiet-deps --silence-deprecation=import scss:assets/devcss",
+    "sass:prod": "npm run icons && npm run utilities && sass --no-source-map --style=compressed --load-path=node_modules --quiet-deps --silence-deprecation=import scss:assets/css",
     "build": "npx @11ty/eleventy",
     "test": "node --test \"test/**/*.test.js\"",
     "test:update-snapshots": "node --test --test-update-snapshots \"test/**/*.test.js\""

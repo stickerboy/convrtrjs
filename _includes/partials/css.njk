@@ -7,6 +7,9 @@
             before every module script (they run in page order after it); only the modules use the bootstrap global #}
         <script src="/assets/js/vendor/bootstrap.bundle.min.js" defer></script>
         {%- if pageId == "search" %}
+        {#- The site's styles for Pagefind's search results (scss/search.scss), only needed here. Before Pagefind's own
+            stylesheet, as they were when they were in main.css, so the two still override each other in the same way #}
+        <link href="/assets/css/search.css" rel="stylesheet">
         <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet">
         {%- endif %}
         

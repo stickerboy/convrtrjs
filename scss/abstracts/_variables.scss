@@ -64,7 +64,10 @@ $accordion-icon-transition:      transform $convrtr-transition-duration ease-in-
 $carousel-control-transition:    opacity $convrtr-transition-duration ease;
 $modal-transition:               transform $convrtr-transition-duration ease-out;
 
-$enable-cssgrid: true;
+// Off: the site only uses .grid itself (layout/_grid.scss), not the 200 or so .g-col and .g-start classes it brings
+$enable-cssgrid: false;
+// Off: vendor/_grid-columns.scss makes .row and only the column, offset and gutter classes the site uses
+$enable-grid-classes: false;
 
 // Bootstrap's breakpoints plus fhd for full HD screens. Each breakpoint adds ~14KB of responsive classes to main.css,
 // so only add one the site will use.

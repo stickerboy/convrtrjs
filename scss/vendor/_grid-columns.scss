@@ -1,0 +1,95 @@
+@use "sass:list";
+
+// Bootstrap's grid classes (its make-grid-columns mixin and .row, Bootstrap 5.3), making only the classes the site
+// uses, listed in $convrtr-grid-used by scripts/utilities.mjs. Bootstrap's own are off ($enable-grid-classes in
+// abstracts/_variables.scss), as they're about 19KB of columns, offsets and gutters at every breakpoint. The order is
+// Bootstrap's, so a class at a larger breakpoint still wins over a smaller one.
+
+/// Whether the site uses a grid class.
+/// @param {String} $name - The class, such as "col-md-6".
+/// @return {Boolean} Whether it's in $convrtr-grid-used.
+@function convrtr-grid-used($name) {
+    @return list.index($convrtr-grid-used, $name) != null;
+}
+
+.row {
+    @include make-row();
+
+    > * {
+        @include make-col-ready();
+    }
+}
+
+@each $breakpoint in map-keys($grid-breakpoints) {
+    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+
+    @include media-breakpoint-up($breakpoint, $grid-breakpoints) {
+        @if convrtr-grid-used("col#{$infix}") {
+            .col#{$infix} {
+                flex: 1 0 0;
+            }
+        }
+
+        @if convrtr-grid-used("row-cols#{$infix}-auto") {
+            .row-cols#{$infix}-auto > * {
+                @include make-col-auto();
+            }
+        }
+
+        @for $i from 1 through $grid-row-columns {
+            @if convrtr-grid-used("row-cols#{$infix}-#{$i}") {
+                .row-cols#{$infix}-#{$i} {
+                    @include row-cols($i);
+                }
+            }
+        }
+
+        @if convrtr-grid-used("col#{$infix}-auto") {
+            .col#{$infix}-auto {
+                @include make-col-auto();
+            }
+        }
+
+        @for $i from 1 through $grid-columns {
+            @if convrtr-grid-used("col#{$infix}-#{$i}") {
+                .col#{$infix}-#{$i} {
+                    @include make-col($i, $grid-columns);
+                }
+            }
+        }
+
+        @for $i from 0 through ($grid-columns - 1) {
+            @if not ($infix == "" and $i == 0) and convrtr-grid-used("offset#{$infix}-#{$i}") {
+                .offset#{$infix}-#{$i} {
+                    @include make-col-offset($i, $grid-columns);
+                }
+            }
+        }
+
+        // Gutters: .g sets both directions, .gx and .gy one each, as in Bootstrap
+        @each $key, $value in $gutters {
+            $x: ();
+            $y: ();
+            @each $name in ("g#{$infix}-#{$key}", "gx#{$infix}-#{$key}") {
+                @if convrtr-grid-used($name) {
+                    $x: list.append($x, ".#{$name}", comma);
+                }
+            }
+            @each $name in ("g#{$infix}-#{$key}", "gy#{$infix}-#{$key}") {
+                @if convrtr-grid-used($name) {
+                    $y: list.append($y, ".#{$name}", comma);
+                }
+            }
+            @if list.length($x) > 0 {
+                #{$x} {
+                    --#{$prefix}gutter-x: #{$value};
+                }
+            }
+            @if list.length($y) > 0 {
+                #{$y} {
+                    --#{$prefix}gutter-y: #{$value};
+                }
+            }
+        }
+    }
+}
