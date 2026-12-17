@@ -27,13 +27,13 @@ layout: layouts/base.njk
     {%- set next = collections.versions | getPreviousCollectionItem(page) %}
     {%- set prev = collections.versions | getNextCollectionItem(page) %}
 
-    <nav class="version-nav px-4 pt-2" aria-label="Next and previous changelog items">
+    <nav class="version-nav px-2 px-sm-4 pt-2" aria-label="Next and previous changelog items">
         {#- The second group wraps under the first, staying on the right, when they won't fit side by side #}
         <ul class="pagination pagination-sm flex-wrap gap-2 justify-content-between m-0">
             <li class="page-item">
                 <div class="btn-group d-flex flex-row" role="group">
                     {%- if next %}
-                    <a class="btn btn-outline-convrtr border-light-subtle py-2 px-3 rounded-sm-start fw-normal" href="{{ latest.url }}" title="Latest changelog">
+                    <a class="btn btn-outline-convrtr border-light-subtle py-2 px-2 px-sm-3 rounded-sm-start fw-normal" href="{{ latest.url }}" title="Latest changelog">
                         &laquo; <span class="d-none d-sm-inline-flex">Latest</span>
                     </a>
                     <a class="btn btn-outline-convrtr border-light-subtle py-2 px-3 rounded-end rounded-start-0 fw-normal" href="{{ next.url }}" title="Next changelog: v{{ next.data.title }}">
@@ -48,7 +48,7 @@ layout: layouts/base.njk
                     <a class="btn btn-outline-convrtr border-light-subtle py-2 px-3 rounded-start rounded-end-0 fw-normal" href="{{ prev.url }}" title="Previous changelog: v{{ prev.data.title }}">
                         <span class="d-none d-sm-inline-flex">Previous:&nbsp;</span> v{{ prev.data.title }} &#8680;
                     </a>
-                    <a class="btn btn-outline-convrtr border-light-subtle py-2 px-3 rounded-sm-end fw-normal" href="{{ earliest.url }}" title="Earliest changelog">
+                    <a class="btn btn-outline-convrtr border-light-subtle py-2 px-2 px-sm-3 rounded-sm-end fw-normal" href="{{ earliest.url }}" title="Earliest changelog">
                         <span class="d-none d-sm-inline-flex">Earliest</span> &raquo;
                     </a>
                     {%- endif %}

@@ -95,8 +95,18 @@
         "tags tags tags";
     gap: 0.25rem 1rem;
     align-items: baseline;
+    position: relative;
     padding: 10px 4px;
     border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+    // The whole row opens the release (.release__version's ::after), so it's shaded while pointed at or focused
+    &:has(.release__version:hover) {
+        background-color: var(--bs-tertiary-bg);
+    }
+    &:has(.release__version:focus-visible) {
+        outline: 2px solid var(--bs-link-color);
+        outline-offset: -2px;
+    }
 
     @include media-breakpoint-up(xl) {
         grid-template-columns: 5em 4.5em minmax(14em, 1fr) minmax(0, 40%);
@@ -116,6 +126,16 @@
     &:hover,
     &:focus-visible {
         text-decoration: underline;
+    }
+
+    // Stretched over the whole row, so tapping anywhere on it opens the release; the row shows the focus instead
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+    &:focus-visible {
+        outline: none;
     }
 }
 
@@ -152,6 +172,9 @@
 
 .release__tags {
     grid-area: tags;
+    // Above the row's stretched link, so each tag still opens its own page
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     gap: 4px;

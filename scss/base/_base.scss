@@ -20,10 +20,8 @@ body {
         line-height: 1.5;
     }
     &-6 {
-        font-size: calc(1.975rem + 1.5vw);
-        @media (min-width: 800px) {
-            font-size: calc(1.575rem + 1.5vw);
-        }
+        // About 31px on a phone, growing with the screen to 2.5rem
+        font-size: calc(1.575rem + 1.5vw);
         @include media-breakpoint-up(xl) {
             font-size: 2.5rem;
         }

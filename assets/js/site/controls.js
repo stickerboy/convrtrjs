@@ -32,6 +32,9 @@ function selectAllText(element, trim = false) {
 // The select, copy and download buttons act on the .data-to-copy.active element in their tool pane (macros/tool-frame.njk),
 // or in their card for tools without one. Results drawn as HTML, such as tables, can give their text in data-copy.
 
+// The boxes whose red "nothing here" outline each button clears before it acts
+const textareas = document.querySelectorAll(".form-control, .data-to-copy");
+
 // Select and focus contents of an element
 const selectButtons = document.getElementsByClassName("btn-select");
 if (selectButtons.length > 0) {
