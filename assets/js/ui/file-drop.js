@@ -1,3 +1,5 @@
+import { takeSharedFile } from "./app.js";
+
 // The errors a browser gives for a file it can't open, rather than one the tool couldn't make sense of
 const UNREADABLE = new Set(["NotFoundError", "NotReadableError", "SecurityError", "AbortError"]);
 
@@ -99,4 +101,28 @@ export function bindFileDrop({ id, max = 1, run, errorPrefix = "Couldn't read th
         event.preventDefault();
         read(event.dataTransfer.files);
     });
+
+    /**
+     * Reads the file shared to the Android app, if the app opened the page with #shared, such as for a photo. The
+     * app does that on a page that's already open too, which only changes the hash.
+     *
+     * @returns {void}
+     */
+    const openShared = () => {
+        if (location.hash !== "#shared") {
+            return;
+        }
+        history.replaceState(null, "", location.pathname + location.search);
+        takeSharedFile().then((file) => {
+            if (file) {
+                read([file]);
+                return;
+            }
+            pane.hidden = false;
+            status.classList.add("text-danger");
+            status.textContent = "The shared file is no longer available: share it to Convrtr again";
+        });
+    };
+    openShared();
+    window.addEventListener("hashchange", openShared);
 }

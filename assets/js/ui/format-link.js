@@ -233,7 +233,8 @@ export async function openedText(key, names = []) {
 
 /**
  * Opens the text and settings a page was opened with in its tool: sets the settings, puts the text in the input and
- * runs the tool, or says what went wrong.
+ * runs the tool, or says what went wrong. It does the same for a link followed while the page is already open, such
+ * as text shared to the Android app while it shows this page.
  *
  * @param {object} options
  * @param {string} [options.key] - What the text is called in the link.
@@ -244,17 +245,26 @@ export async function openedText(key, names = []) {
  * @returns {Promise<void>} Resolves once it's open.
  */
 export async function openInto({ key = "text", settings = [], apply = () => {}, input, button }) {
-    const opened = await openedText(key, settings);
-    if (!opened) {
-        return;
-    }
-    apply(opened.settings);
-    if (opened.error) {
-        showToast("Couldn't open the text", opened.error, "danger");
-    } else if (opened.text !== "") {
-        input.value = opened.text;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        button.click();
-        input.focus();
-    }
+    /**
+     * Opens the text and settings in the page's address, if it has any.
+     *
+     * @returns {Promise<void>} Resolves once it's open.
+     */
+    const open = async () => {
+        const opened = await openedText(key, settings);
+        if (!opened) {
+            return;
+        }
+        apply(opened.settings);
+        if (opened.error) {
+            showToast("Couldn't open the text", opened.error, "danger");
+        } else if (opened.text !== "") {
+            input.value = opened.text;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            button.click();
+            input.focus();
+        }
+    };
+    window.addEventListener("hashchange", open);
+    await open();
 }

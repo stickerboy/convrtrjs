@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { appBridge, appMethod, inApp, openAppSettings, takeSharedText } from "../../assets/js/ui/app.js";
+import { appBridge, appMethod, inApp, openAppSettings, SHARED_FILE, takeSharedFile, takeSharedText } from "../../assets/js/ui/app.js";
 import { blobToBase64, downloadText, saveFile } from "../../assets/js/ui/download.js";
 import { storeLinkText, takeStoredLinkText } from "../../assets/js/ui/format-link.js";
 
@@ -65,6 +65,42 @@ describe("Android app bridge methods", () => {
         assert.equal(takeSharedText(win), null, "an empty string is nothing shared");
         assert.equal(takeSharedText(win), null);
         assert.equal(takeSharedText({}), null, "not in a browser");
+    });
+
+    it("takes a shared file from the app, with its name and type", async () => {
+        const asked = [];
+        /**
+         * The app serving a photo once, then nothing.
+         *
+         * @param {string} address - What was fetched.
+         * @returns {Promise<Response>} The photo, or not found.
+         */
+        const fetcher = async (address) => {
+            asked.push(address);
+            return asked.length === 1
+                ? new Response(new Uint8Array([0xff, 0xd8, 0xff]), {
+                    headers: { "Content-Type": "image/jpeg", "X-File-Name": encodeURIComponent("Café photo.jpg") },
+                })
+                : new Response(null, { status: 404 });
+        };
+        const file = await takeSharedFile(appWindow(), fetcher);
+        assert.equal(file.name, "Café photo.jpg");
+        assert.equal(file.type, "image/jpeg");
+        assert.deepEqual([...new Uint8Array(await file.arrayBuffer())], [0xff, 0xd8, 0xff]);
+        assert.equal(await takeSharedFile(appWindow(), fetcher), null, "already taken");
+        assert.deepEqual(asked, [SHARED_FILE, SHARED_FILE]);
+    });
+
+    it("has no shared file in a browser, or when fetching fails", async () => {
+        let fetched = false;
+        assert.equal(await takeSharedFile({}, async () => { fetched = true; }), null);
+        assert.ok(!fetched, "a browser doesn't ask");
+        assert.equal(await takeSharedFile(appWindow(), async () => { throw new TypeError("Failed to fetch"); }), null);
+    });
+
+    it("names a shared file that came without one", async () => {
+        const file = await takeSharedFile(appWindow(), async () => new Response("hi", { headers: { "Content-Type": "text/plain" } }));
+        assert.equal(file.name, "Shared file");
     });
 });
 
