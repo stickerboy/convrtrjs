@@ -1,3 +1,5 @@
+@use "sass:list";
+
 // The periodic table (pages/misc/elementstable.njk) and the Elements converter.
 
 // Each category's tint and edge, as categoryKey in lib/misc/elements.js groups them. The tints keep text at 4.5:1 or
@@ -17,15 +19,15 @@ $periodic-categories: (
 
 @each $key, $colours in $periodic-categories {
     .periodic--#{$key} {
-        --periodic-tint: #{nth($colours, 1)};
-        --periodic-edge: #{nth($colours, 2)};
+        --periodic-tint: #{list.nth($colours, 1)};
+        --periodic-edge: #{list.nth($colours, 2)};
     }
 }
 @include color-mode(dark, true) {
     @each $key, $colours in $periodic-categories {
         .periodic--#{$key} {
-            --periodic-tint: #{nth($colours, 3)};
-            --periodic-edge: #{nth($colours, 4)};
+            --periodic-tint: #{list.nth($colours, 3)};
+            --periodic-edge: #{list.nth($colours, 4)};
         }
     }
 }

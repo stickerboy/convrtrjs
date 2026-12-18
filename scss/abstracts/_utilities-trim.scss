@@ -12,7 +12,10 @@
 /// @param {*} $name - The value's key in the utility's values.
 /// @return {String} The name.
 @function convrtr-value-name($name) {
-    @return if($name == null, "null", "#{$name}");
+    @if $name == null {
+        @return "null";
+    }
+    @return "#{$name}";
 }
 
 $convrtr-trimmed: ();

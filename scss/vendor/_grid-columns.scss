@@ -1,4 +1,5 @@
 @use "sass:list";
+@use "sass:map";
 
 // Bootstrap's grid classes (its make-grid-columns mixin and .row, Bootstrap 5.3), making only the classes the site
 // uses, listed in $convrtr-grid-used by scripts/utilities.mjs. Bootstrap's own are off ($enable-grid-classes in
@@ -20,7 +21,7 @@
     }
 }
 
-@each $breakpoint in map-keys($grid-breakpoints) {
+@each $breakpoint in map.keys($grid-breakpoints) {
     $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
 
     @include media-breakpoint-up($breakpoint, $grid-breakpoints) {

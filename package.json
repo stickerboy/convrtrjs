@@ -103,7 +103,7 @@
     "@noble/hashes": "^2.4.0",
     "bootstrap-scss": "^5.3.8",
     "masonry-layout": "4.2.2",
-    "pagefind": "1.5.2",
+    "pagefind": "1.6.0",
     "sass": "^1.95.0"
   },
   "devDependencies": {
