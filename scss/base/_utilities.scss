@@ -12,3 +12,13 @@
 .hidden {
     @extend .d-none;
 }
+
+// Red text at 7:1 in both colour modes (--convrtr-danger-text in base/_root.scss), and the deeper red fill behind white
+// text, such as a toast's header for an error
+.text-danger {
+    color: var(--convrtr-danger-text) !important;
+}
+.text-bg-danger {
+    color: $white !important;
+    background-color: $convrtr-danger-fill !important;
+}

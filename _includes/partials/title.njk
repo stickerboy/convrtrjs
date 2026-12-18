@@ -3,4 +3,5 @@
 {% set currentTag = page.url.replace("/changelog/tag/", "").split("/")[0] %}
 {% endif %}
 <title>{{ pkg.sitename }} - {% if pageId == "changelog-item" %} Changelog | v{% endif %}{% if title %}{{ title }} {% else %}{{ page.fileSlug | capitalize }} {% endif %}{% if currentTag %}| {{ currentTag }}{% endif %}{% if tagPage.pagination.pageNumber > 0 %} | Page {{ tagPage.pagination.pageNumber + 1 }}{% endif %}{% if "changelog" in page.inputPath %}{{ changelogTitle }}{% endif %}</title>
-<link rel="canonical" href="{{ pkg.homepage }}">
+{#- The page's own address, so search engines don't take every page for a copy of the home page #}
+<link rel="canonical" href="{{ pkg.homepage }}{{ page.url }}">

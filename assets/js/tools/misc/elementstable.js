@@ -40,7 +40,8 @@ function show(number) {
     const key = categoryKey(element.category);
     details.innerHTML = `<section class="periodic-details periodic--${key}">` +
         `<div class="periodic-details__tile" aria-hidden="true"><span>${element.number}</span><b>${escapeHtml(element.symbol)}</b><span>${escapeHtml(String(element.atomic_mass).slice(0, 7))}</span></div>` +
-        `<div class="periodic-details__body"><h3 class="periodic-details__name">${escapeHtml(element.name)}</h3>` +
+        // An h2, as the tool's own heading is hidden on its page, so an h3 would skip a level after the page's h1
+        `<div class="periodic-details__body"><h2 class="periodic-details__name">${escapeHtml(element.name)}</h2>` +
         (element.summary ? `<p>${escapeHtml(element.summary)}</p>` : "") +
         `<dl class="periodic-details__facts">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(String(value ?? "Not known"))}</dd></div>`).join("")}</dl>` +
         (element.source ? `<p class="periodic-details__more"><a href="${escapeHtml(element.source)}" class="text-convrtr">${escapeHtml(element.name)} on Wikipedia</a></p>` : "") +

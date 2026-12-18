@@ -170,7 +170,7 @@
         }
 
         &[aria-selected="true"] {
-            color: var(--convrtr-accent);
+            color: var(--convrtr-accent-on-selected);
             background-color: var(--convrtr-accent-selected);
         }
     }

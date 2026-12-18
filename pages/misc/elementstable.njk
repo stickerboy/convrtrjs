@@ -87,7 +87,7 @@ noLimits: true
                 <button type="button" class="periodic-element periodic--{{ el.categoryKey }}" style="--x: {{ el.xpos }}; --y: {{ el.ypos }}" aria-pressed="false"
                     data-number="{{ el.number }}" data-name="{{ el.name | lower }}" data-symbol="{{ el.symbol | lower }}"
                     data-phase="{{ el.phase }}" data-block="{{ el.block }}" data-period="{{ el.period }}" data-group="{{ el.group }}" data-category="{{ el.categoryKey }}"
-                    aria-label="{{ el.number }} {{ el.name }}">
+                    aria-label="{{ el.number }} {{ el.symbol }} {{ el.name }}">
                     <span class="periodic-element__number" aria-hidden="true">{{ el.number }}</span>
                     <span class="periodic-element__symbol" aria-hidden="true">{{ el.symbol }}</span>
                     <span class="periodic-element__name" aria-hidden="true">{{ el.name }}</span>

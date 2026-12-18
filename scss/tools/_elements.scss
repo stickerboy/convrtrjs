@@ -107,7 +107,8 @@ $periodic-table-width: 50rem;
         left: 0.25rem;
         font-size: 0.625rem;
         font-variant-numeric: tabular-nums;
-        color: var(--bs-secondary-color);
+        // Body text, not secondary: the grey is under 7:1 (WCAG AAA) on the category tints
+        color: var(--bs-body-color);
     }
 
     &__symbol {
@@ -120,7 +121,8 @@ $periodic-table-width: 50rem;
         max-width: 100%;
         overflow: hidden;
         font-size: 0.6875rem;
-        color: var(--bs-secondary-color);
+        // Body text, not secondary: the grey is under 7:1 (WCAG AAA) on the category tints
+        color: var(--bs-body-color);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -182,7 +184,8 @@ $periodic-table-width: 50rem;
         width: 6.5rem;
         aspect-ratio: 1;
         font-size: 0.8125rem;
-        color: var(--bs-secondary-color);
+        // Body text, not secondary: the grey is under 7:1 (WCAG AAA) on the category tints
+        color: var(--bs-body-color);
         background-color: var(--periodic-tint);
         border: 0.125rem solid var(--periodic-edge);
         border-radius: var(--bs-border-radius-lg);

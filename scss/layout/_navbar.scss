@@ -27,7 +27,7 @@
             font-size: 0.75rem;
             font-weight: 400;
             letter-spacing: 0.02em;
-            opacity: 0.85;
+            // Full white: any fainter is under 7:1 (WCAG AAA) on the header green
 
             // It's wider than the name, so the narrowest phones would wrap the header
             @media (max-width: 359.98px) {
@@ -86,13 +86,15 @@
     padding: 0 0.625rem;
     font-size: 0.875rem;
     color: $white;
-    background-color: rgba($white, 0.12);
+    // An inset, darker than the header: white on a lighter tint is under 7:1 (WCAG AAA), and one dark enough would
+    // match the header's own green and vanish
+    background-color: shade-color($convrtr, 30%);
     border: var(--bs-border-width) solid rgba($white, 0.3);
     border-radius: var(--bs-border-radius-lg);
     transition: background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out;
 
     &:hover {
-        background-color: rgba($white, 0.2);
+        background-color: $convrtr-700;
         border-color: rgba($white, 0.5);
     }
     &:focus-visible {

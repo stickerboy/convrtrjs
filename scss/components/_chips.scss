@@ -35,7 +35,7 @@
     &[aria-pressed="true"],
     &[aria-current="page"],
     &[aria-current="location"] {
-        color: var(--convrtr-accent);
+        color: var(--convrtr-accent-on-selected);
         background-color: var(--convrtr-accent-selected);
         border-color: var(--convrtr-accent);
 

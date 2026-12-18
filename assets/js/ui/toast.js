@@ -11,9 +11,16 @@
  */
 export function showToast(heading, content, color, delay = 5000, autohide = true, action = null) {
     let toastEL = document.getElementById("toast");
-    // Made afresh each time, as a toast's delay and autohide are only read when it's made
-    bootstrap.Toast.getInstance(toastEL)?.dispose();
-    const toast = new bootstrap.Toast(toastEL, { delay: delay, autohide: autohide });
+    // One toast, kept: its delay and autohide are set for each message. It isn't disposed and made again, as a toast
+    // disposed while fading in (a second message within ~150 ms) makes Bootstrap's queued fade fail. Bootstrap reads
+    // _config each time it shows or schedules hiding (checked against the vendored 5.3.8).
+    let toast = bootstrap.Toast.getInstance(toastEL);
+    if (toast) {
+        toast._config.delay = delay;
+        toast._config.autohide = autohide;
+    } else {
+        toast = new bootstrap.Toast(toastEL, { delay: delay, autohide: autohide });
+    }
 
     toastEL.addEventListener("hidden.bs.toast", () => {
         toastEL.querySelector(".toast-header").classList.remove("text-bg-warning", "text-bg-danger");

@@ -16,6 +16,10 @@
     --convrtr-accent-subtle: #{tint-color($convrtr, 90%)};
     --convrtr-accent-subtle-hover: #{$convrtr-100};
     --convrtr-accent-selected: #{$convrtr-selected};
+    // Brand text on the selected background: a shade darker than the accent, to reach 7:1 (WCAG AAA)
+    --convrtr-accent-on-selected: #{$convrtr-600};
+    // Error and danger text: deeper than Bootstrap's red, which is under 4.5:1 on the alternate surface
+    --convrtr-danger-text: #{$convrtr-danger-text};
 }
 
 @include color-mode(dark, true) {
@@ -23,9 +27,13 @@
     --convrtr-surface-alt: #{$dark-surface};
     --convrtr-surface-group: #{$convrtr-group-dark};
 
-    --convrtr-accent: #{$convrtr-200};
-    --convrtr-accent-rgb: #{to-rgb($convrtr-200)};
+    // The 80% tint: the 60% one is under 7:1 on the raised surface and selected rows
+    --convrtr-accent: #{$convrtr-100};
+    --convrtr-accent-rgb: #{to-rgb($convrtr-100)};
     --convrtr-accent-subtle: #{shade-color($convrtr, 40%)};
     --convrtr-accent-subtle-hover: #{$convrtr-600};
     --convrtr-accent-selected: #{$convrtr-selected-dark};
+    --convrtr-accent-on-selected: #{$convrtr-100};
+    // A pale red: Bootstrap's is under 3.5:1 on the dark surfaces
+    --convrtr-danger-text: #{$convrtr-danger-text-dark};
 }

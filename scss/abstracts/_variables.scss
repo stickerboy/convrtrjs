@@ -24,6 +24,17 @@ $dark-surface-raised: #3b4044;
 $convrtr-group:      #eef1f3;
 $convrtr-group-dark: #343a40;
 
+// Secondary text (dates, counts, hints): the body colour at 80%, and 92% in dark mode, so it reaches 7:1 (WCAG AAA)
+// on every surface it sits on, the raised dark panels included. Bootstrap's 75% falls short.
+$body-secondary-color:      rgba(#212529, 0.8);
+$body-secondary-color-dark: rgba(#dee2e6, 0.92);
+
+// Red for error text and danger buttons, at 7:1 (WCAG AAA): Bootstrap's #dc3545 is the same in both themes, too light
+// for light mode and far too dark for dark mode. Filled danger buttons and headers take the deeper fill, with white text.
+$convrtr-danger-text:      #96242f;
+$convrtr-danger-text-dark: #f6cacf;
+$convrtr-danger-fill:      #a52834;
+
 // Light mode
 $primary:               $convrtr;
 $primary-text-emphasis: $convrtr-600;
@@ -32,13 +43,14 @@ $primary-border-subtle: $convrtr-200;
 $link-color:            $convrtr-600;
 $mark-bg:               $convrtr-100;
 
-// Dark mode
+// Dark mode. Brand text is the 80% tint, which reaches 7:1 on every dark surface, selected rows included.
 $body-bg-dark:               $dark-surface;
-$primary-text-emphasis-dark: $convrtr-200;
+$primary-text-emphasis-dark: $convrtr-100;
 $primary-bg-subtle-dark:     shade-color($convrtr, 50%);
 $primary-border-subtle-dark: $convrtr-600;
-$link-color-dark:            $convrtr-200;
+$link-color-dark:            $convrtr-100;
 $mark-bg-dark:               $convrtr;
+$mark-color-dark:            #fff;
 
 // Tables take the background of the card or section they sit on
 $table-bg: transparent;

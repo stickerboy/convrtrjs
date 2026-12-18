@@ -11,7 +11,7 @@
         {%- endif %}
 
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="{{ pkg.homepage }}" />
+        <meta property="og:url" content="{{ pkg.homepage }}{{ page.url }}" />
         <meta property="og:title" content="{{ pkg.tagline }}" />
         <meta property="og:description"
                 content="{{ metaDescription }}" />

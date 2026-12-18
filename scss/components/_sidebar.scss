@@ -36,7 +36,7 @@
     &[aria-expanded="true"],
     &[aria-current="page"],
     &[aria-current="location"] {
-        color: var(--convrtr-accent);
+        color: var(--convrtr-accent-on-selected);
         background-color: var(--convrtr-accent-selected);
 
         &:hover,
@@ -335,6 +335,10 @@
             font-size: 0.75rem;
             font-weight: 400;
             color: var(--bs-secondary-color);
+        }
+        // On the selected green the grey is under 7:1 in dark mode, so the date takes the link's own colour
+        &[aria-current] time {
+            color: inherit;
         }
     }
 

@@ -57,6 +57,14 @@ export default function (eleventyConfig) {
         "node_modules/masonry-layout/dist/masonry.pkgd.min.js": "assets/js/vendor/masonry/masonry.pkgd.min.js",
     });
 
+    // Code blocks can be focused, so keyboard users can scroll the ones too wide for a phone (WCAG 2.1.1)
+    eleventyConfig.amendLibrary("md", (md) => {
+        for (const rule of ["fence", "code_block"]) {
+            const render = md.renderer.rules[rule];
+            md.renderer.rules[rule] = (...args) => render(...args).replace(/^<pre\b/, '<pre tabindex="0"');
+        }
+    });
+
     // Data and content contain trusted HTML (descriptions, intros), so output isn't escaped
     eleventyConfig.setNunjucksEnvironmentOptions({ autoescape: false });
 
