@@ -1,0 +1,185 @@
+# Publishes a GitHub release for each new version, and posts it to Discord.
+#
+# After the site deploys from main, if the version in package.json has no release yet (tags look like
+# v4.0.0-Release), this makes one from its changelog entry (scripts/release-notes.mjs: no Behind the scenes, shortened
+# to fit Discord if need be) and posts it. Bumping the version is what makes a release; other pushes to main don't.
+# Running after the deploy means the post's changelog link already works.
+#
+# A release made here can't start other workflows, so the Discord post is a job here too. It also posts releases
+# published by hand.
+#
+# To post a release again (if the post failed, or to try it out), run this from the Actions tab with its version. It
+# posts that release's notes from GitHub, or makes them from the changelog entry if it has no release yet. It doesn't
+# make a release, and it posts to the real channel.
+name: Release
+
+on:
+  workflow_run:
+    workflows: ["Deploy static content to Pages"]
+    types: [completed]
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to post to Discord, such as 4.0.0"
+        required: true
+
+permissions:
+  contents: read
+
+# One at a time, so two deploys close together can't both make the same release
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      created: ${{ steps.publish.outputs.created }}
+      version: ${{ steps.version.outputs.version }}
+      name: ${{ steps.publish.outputs.name }}
+      body: ${{ steps.publish.outputs.body }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The commit that was deployed
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Version
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version-Release"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "$tag already exists: nothing to release." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$code" -eq 2 ]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            exit "$code"
+          fi
+      - name: Publish the release
+        id: publish
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          node scripts/release-notes.mjs "$VERSION" > notes.md
+          gh release create "$TAG" --title "v$VERSION" --notes-file notes.md --target "$SHA"
+          delimiter="NOTES_$(openssl rand -hex 16)"
+          {
+            echo "created=true"
+            echo "name=v$VERSION"
+            echo "body<<$delimiter"
+            cat notes.md
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "Published [$TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG)."
+            echo
+            cat notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Run by hand: the notes for a version, from its GitHub release, or its changelog entry if it has none yet
+  manual:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.notes.outputs.version }}
+      name: ${{ steps.notes.outputs.name }}
+      body: ${{ steps.notes.outputs.body }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Release notes
+        id: notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT: ${{ inputs.version }}
+        run: |
+          version="${INPUT#v}"
+          version="${version%-Release}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Not a version: $INPUT. Use one such as 4.0.0." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          tag="v$version-Release"
+          if gh release view "$tag" --json body --jq .body > notes.md 2> /dev/null && [ -s notes.md ] && grep -q '[^[:space:]]' notes.md; then
+            from="the $tag release"
+          else
+            node scripts/release-notes.mjs "$version" > notes.md
+            from="the $version changelog entry (it has no GitHub release yet)"
+          fi
+          delimiter="NOTES_$(openssl rand -hex 16)"
+          {
+            echo "version=$version"
+            echo "name=v$version"
+            echo "body<<$delimiter"
+            cat notes.md
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "Posting v$version to Discord, with the notes from $from."
+            echo
+            cat notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  discord:
+    needs: [release, manual]
+    if: always() && (needs.release.outputs.created == 'true' || needs.manual.outputs.name != '' || github.event_name == 'release')
+    runs-on: ubuntu-latest
+    steps:
+      # The release's page on the site: tags look like v4.0.0-Release, and the page is /changelog/4.0.0/
+      - name: Changelog link
+        id: changelog
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ needs.release.outputs.version || needs.manual.outputs.version }}
+        run: |
+          version="${VERSION:-$TAG}"
+          version="${version#v}"
+          version="${version%-Release}"
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "url=https://www.convrtr.xyz/changelog/$version/" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=https://www.convrtr.xyz/changelog/" >> "$GITHUB_OUTPUT"
+          fi
+      # On a release event the action posts the release itself; otherwise it posts release_name and release_body
+      - name: GitHub Releases To Discord
+        uses: SethCohen/github-releases-to-discord@v1.20.0
+        with:
+          webhook_url: ${{ secrets.WEBHOOK_URL }}
+          color: "2105893"
+          username: "Convrtr"
+          avatar_url: "https://cdn.discordapp.com/icons/816337982634065942/b5ee39b52207eb8808a3c03c7efee1dd.png"
+          content: "## A new update to Convrtr has been released\n${{ steps.changelog.outputs.url }}"
+          custom_html_url: ${{ steps.changelog.outputs.url }}
+          release_name: ${{ needs.release.outputs.name || needs.manual.outputs.name }}
+          release_body: ${{ needs.release.outputs.body || needs.manual.outputs.body }}
+          footer_title: "Changelog"
+          footer_icon_url: "https://cdn.discordapp.com/icons/816337982634065942/b5ee39b52207eb8808a3c03c7efee1dd.png"
+          footer_timestamp: true
+          reduce_headings: true

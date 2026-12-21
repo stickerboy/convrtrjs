@@ -1,0 +1,56 @@
+# Shows, on each pull request into main, the release that merging it would publish: the notes the Release workflow
+# would post to Discord, in the check's summary. Fails if the version is new but has no changelog entry, as the
+# release would.
+name: Release preview
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Release notes
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version-Release"
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            {
+              echo "## No release"
+              echo "$tag already exists, so merging this won't publish a release. Bump the version in package.json to release."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          elif [ "$code" -ne 2 ]; then
+            exit "$code"
+          fi
+          if ! node scripts/release-notes.mjs "$version" > notes.md 2> info.txt; then
+            {
+              echo "## No changelog entry"
+              cat info.txt
+            } >> "$GITHUB_STEP_SUMMARY"
+            cat info.txt
+            exit 1
+          fi
+          {
+            echo "## Release v$version"
+            echo "Merging this publishes \`$tag\` and posts these notes to Discord ($(wc -m < notes.md | tr -d ' ') of 4096 characters), linking to https://www.convrtr.xyz/changelog/$version/"
+            echo
+            echo "---"
+            echo
+            cat notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat notes.md

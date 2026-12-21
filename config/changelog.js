@@ -36,7 +36,20 @@ export function releaseNotes(inputPath) {
     if (cache.has(inputPath)) {
         return cache.get(inputPath);
     }
-    const content = fs.readFileSync(inputPath, "utf8").replace(FRONT_MATTER, "");
+    const notes = readNotes(fs.readFileSync(inputPath, "utf8"));
+    cache.set(inputPath, notes);
+    return notes;
+}
+
+/**
+ * Reads an entry's Markdown into its sections, as releaseNotes does for a file.
+ *
+ * @param {string} markdown - The entry, with or without its front matter.
+ * @returns {{sections: Array<{heading: string, count: number, areas: string[]}>, text: string}} The sections, and
+ *   the notes as plain text.
+ */
+export function readNotes(markdown) {
+    const content = markdown.replace(FRONT_MATTER, "");
     const lines = content.split(/\r?\n/);
     const levels = lines.map((line) => line.match(/^(#{2,4}) /)?.[1].length).filter(Boolean);
     const top = levels.length ? Math.min(...levels) : 0;
@@ -57,9 +70,7 @@ export function releaseNotes(inputPath) {
             current.count++;
         }
     }
-    const notes = { sections: sections.filter((section) => section.count || section.areas.length), text: plain(content.replace(/^#+ |^\s*- /gm, "")) };
-    cache.set(inputPath, notes);
-    return notes;
+    return { sections: sections.filter((section) => section.count || section.areas.length), text: plain(content.replace(/^#+ |^\s*- /gm, "")) };
 }
 
 /**
