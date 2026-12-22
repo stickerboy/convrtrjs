@@ -49,6 +49,26 @@
     }
 }
 
+// An underline that fades in on hover and focus: always drawn, in transparent, as a line can't fade in or out
+%fade-underline {
+    text-decoration: underline transparent;
+    transition: text-decoration-color $convrtr-transition-duration ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration-color: currentcolor;
+    }
+    // Forced colours paint transparent underlines, so only the hovered or focused link keeps one
+    @media (forced-colors: active) {
+        text-decoration-line: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration-line: underline;
+        }
+    }
+}
+
 // Releases grouped by year (partials/release-list.njk)
 .release-list {
     margin-bottom: 1.5rem;
@@ -98,14 +118,26 @@
     position: relative;
     padding: 10px 4px;
     border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+    // The outline is always there and fades in on focus, as the background does on hover
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: background-color $convrtr-transition-duration ease-in-out, outline-color $convrtr-transition-duration ease-in-out;
 
-    // The whole row opens the release (.release__version's ::after), so it's shaded while pointed at or focused
-    &:has(.release__version:hover) {
+    // The whole row opens the release (.release__version's ::after), so it's shaded while pointed at, pressed or focused
+    &:has(.release__version:hover),
+    &:has(.release__version:active) {
         background-color: var(--bs-tertiary-bg);
     }
     &:has(.release__version:focus-visible) {
-        outline: 2px solid var(--bs-link-color);
-        outline-offset: -2px;
+        outline-color: var(--bs-link-color);
+    }
+    // Forced colours paint transparent outlines, so only the focused row keeps one
+    @media (forced-colors: active) {
+        outline-style: none;
+
+        &:has(.release__version:focus-visible) {
+            outline-style: solid;
+        }
     }
 
     @include media-breakpoint-up(xl) {
@@ -121,12 +153,7 @@
     color: var(--bs-link-color);
     font-size: 1.125rem;
     font-weight: 700;
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-        text-decoration: underline;
-    }
+    @extend %fade-underline;
 
     // Stretched over the whole row, so tapping anywhere on it opens the release; the row shows the focus instead
     &::after {
@@ -196,12 +223,7 @@
     font-size: 13px;
     font-weight: 600;
     line-height: 1.5;
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-        text-decoration: underline;
-    }
+    @extend %fade-underline;
 }
 
 // A tag on the tags page (tags.njk): its pill, what it means, and how many releases have it
