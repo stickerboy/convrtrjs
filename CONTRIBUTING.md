@@ -68,7 +68,7 @@ npm install
 Start the site at [http://localhost:8080](http://localhost:8080). It rebuilds when you save a template, script or Markdown file, and builds the search index too:
 
 ```bash
-npx @11ty/eleventy --serve
+npm run serve
 ```
 
 The styles are built separately from the site. After changing anything in `scss/`, or using a class in a template or script that the site hasn't used before, rebuild them:

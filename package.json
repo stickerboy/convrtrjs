@@ -10,7 +10,8 @@
     "utilities": "node scripts/utilities.mjs",
     "sass:dev": "npm run icons && npm run utilities && sass --watch --update --style=expanded --load-path=node_modules --quiet-deps --silence-deprecation=import scss:assets/devcss",
     "sass:prod": "npm run icons && npm run utilities && sass --no-source-map --style=compressed --load-path=node_modules --quiet-deps --silence-deprecation=import scss:assets/css",
-    "build": "npx @11ty/eleventy",
+    "build": "eleventy",
+    "serve": "eleventy --serve",
     "release-notes": "node scripts/release-notes.mjs",
     "test": "node --test \"test/**/*.test.js\"",
     "test:update-snapshots": "node --test --test-update-snapshots \"test/**/*.test.js\""
