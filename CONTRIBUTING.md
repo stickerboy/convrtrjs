@@ -65,7 +65,7 @@ You'll need [Node.js](https://nodejs.org/) 26, the version in `.nvmrc`, which th
 npm install
 ```
 
-Start the site at [http://localhost:8080](http://localhost:8080). It rebuilds when you save a template, script or Markdown file, and builds the search index too:
+Start the site at [http://localhost:8088](http://localhost:8088). It rebuilds when you save a template, script or Markdown file, and builds the search index too:
 
 ```bash
 npm run serve
