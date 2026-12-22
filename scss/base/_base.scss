@@ -31,3 +31,36 @@ body {
 mark {
     border-radius: var(--bs-border-radius-sm);
 }
+
+// An underline that fades in on hover and focus: always drawn, in transparent, as a line can't fade in or out. Used by
+// the changelog list's links (pages/_changelog.scss) and "More about this tool" (components/_tool-frame.scss)
+%fade-underline {
+    text-decoration: underline transparent;
+    transition: text-decoration-color $convrtr-transition-duration ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration-color: currentcolor;
+    }
+    // Forced colours paint transparent underlines, so only the hovered or focused link keeps one
+    @media (forced-colors: active) {
+        text-decoration-line: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration-line: underline;
+        }
+    }
+}
+
+// Underlined links in text and the footer: the underline fades out on hover and keyboard focus, and the colour
+// changes with it, so there's a sign of the interaction. Links drawn without an underline aren't changed, and links
+// that fade one in (%fade-underline) or set their own transition keep theirs, as their class rules outrank this one.
+a {
+    transition: color $convrtr-transition-duration ease-in-out, text-decoration-color $convrtr-transition-duration ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration-color: transparent;
+    }
+}

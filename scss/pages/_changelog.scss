@@ -49,26 +49,6 @@
     }
 }
 
-// An underline that fades in on hover and focus: always drawn, in transparent, as a line can't fade in or out
-%fade-underline {
-    text-decoration: underline transparent;
-    transition: text-decoration-color $convrtr-transition-duration ease-in-out;
-
-    &:hover,
-    &:focus-visible {
-        text-decoration-color: currentcolor;
-    }
-    // Forced colours paint transparent underlines, so only the hovered or focused link keeps one
-    @media (forced-colors: active) {
-        text-decoration-line: none;
-
-        &:hover,
-        &:focus-visible {
-            text-decoration-line: underline;
-        }
-    }
-}
-
 // Releases grouped by year (partials/release-list.njk)
 .release-list {
     margin-bottom: 1.5rem;

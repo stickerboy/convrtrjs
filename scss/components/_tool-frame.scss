@@ -569,12 +569,10 @@ $tool-frame-work-column: 42rem;
         list-style: none;
         cursor: pointer;
         border-radius: var(--bs-border-radius);
+        @extend %fade-underline;
 
         &::-webkit-details-marker {
             display: none;
-        }
-        &:hover {
-            text-decoration: underline;
         }
     }
 
