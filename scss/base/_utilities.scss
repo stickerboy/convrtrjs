@@ -3,6 +3,7 @@
 // Links that should stand out from body text in the same way in both colour modes
 .text-convrtr-link {
     color: var(--bs-link-color) !important;
+    transition: color $convrtr-transition-duration ease-in-out;
 
     &:hover {
         color: var(--bs-link-hover-color) !important;

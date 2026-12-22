@@ -15,3 +15,8 @@ $convrtr-list-group-theme: ();
 $theme-colors: $convrtr-list-group-theme;
 @import "bootstrap-scss/list-group";
 $theme-colors: $convrtr-all-theme-colors;
+
+// Bootstrap gives linked list items no transition, so their hover and pressed colours fade like the site's buttons do
+.list-group-item-action {
+    transition: color $convrtr-transition-duration ease-in-out, background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out;
+}
