@@ -105,9 +105,81 @@
         margin-left: 1rem;
         border-left: 0.25rem solid var(--convrtr-accent);
     }
+    // Tables, such as the changelog's package updates: only as wide as they need, in a rounded box, with a quiet header
+    // band and lines between the rows
     table {
-        @extend .table;
-        @extend .table-striped;
+        min-width: min(100%, 24rem);
+        margin-bottom: 1rem;
+        font-variant-numeric: tabular-nums;
+        background-color: var(--bs-body-bg);
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        // Separate, so the rounded corners hold; the box clips the header band to them
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: var(--bs-border-radius-lg);
+        overflow: hidden;
+
+        th,
+        td {
+            padding: 0.5rem 1rem;
+            text-align: left;
+            vertical-align: middle;
+            border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+        }
+        > tbody > tr:last-child > * {
+            border-bottom: 0;
+        }
+        th {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--bs-secondary-color);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background-color: var(--bs-tertiary-bg);
+        }
+
+        // A version change, From and To, each a code chip: the old version in plain grey, an arrow, then the new one in
+        // bold. Versions stay on one line, so long package names wrap instead.
+        tr:has(> td:nth-child(2) > code:only-child):has(> td:nth-child(3) > code:only-child) {
+            > td:nth-child(n + 2) {
+                white-space: nowrap;
+            }
+            > td:nth-child(2) {
+                padding-right: 0;
+
+                code {
+                    padding-inline: 0;
+                    color: var(--bs-secondary-color);
+                    background-color: transparent;
+                    border-color: transparent;
+                }
+            }
+            > td:nth-child(3) {
+                &::before {
+                    content: "→";
+                    // Empty alt text, so screen readers skip the arrow; browsers without it use the line above
+                    content: "→" / "";
+                    display: inline-block;
+                    width: 1.5rem;
+                    margin-left: -0.25rem;
+                    color: var(--bs-secondary-color);
+                }
+
+                code {
+                    font-weight: 600;
+                }
+            }
+        }
+        // The To heading moves along with the arrows under it
+        &:has(> tbody > tr > td:nth-child(3) > code:only-child) > thead > tr > th:nth-child(3)::before {
+            content: "";
+            display: inline-block;
+            width: 1.5rem;
+            margin-left: -0.25rem;
+        }
+        &:has(> tbody > tr > td:nth-child(3) > code:only-child) > thead > tr > th:nth-child(2) {
+            padding-right: 0;
+        }
     }
     &.license {
         blockquote {
