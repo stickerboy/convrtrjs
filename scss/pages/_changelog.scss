@@ -1,11 +1,24 @@
+// The version in the footer (partials/footer.njk), linking to the changelog. Darkens on hover and press like the primary
+// buttons, so its colours are set here rather than with .bg-convrtr and .text-white, whose !important would hold them
 .release-version {
-    padding: 0.675rem 1rem !important;
+    padding: 0.675rem 1rem;
+    color: $white;
+    background-color: $convrtr;
+    border: var(--bs-border-width) solid rgba($convrtr, 0.1);
+    text-decoration: none;
+    transition: background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out;
 
-    &:active,
     &:hover,
-    &:focus {
-        text-decoration: none;
-    } 
+    &:focus-visible {
+        color: $white;
+        background-color: shade-color($convrtr, $btn-hover-bg-shade-amount);
+        border-color: shade-color($convrtr, $btn-hover-border-shade-amount);
+    }
+    &:active {
+        color: $white;
+        background-color: shade-color($convrtr, $btn-active-bg-shade-amount);
+        border-color: shade-color($convrtr, $btn-active-border-shade-amount);
+    }
 }
 
 // Search and sort above the changelog list (changelog.njk, assets/js/site/changelog.js)

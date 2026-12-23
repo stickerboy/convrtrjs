@@ -12,7 +12,7 @@
         <div class="py-4 px-3 px-sm-4 pt-2">
             <a href="/changelog"
                 title="Release version: v{{ pkg.version }}{% if data.environment == 'development' %}-dev{% endif %}" 
-                class="d-inline-flex fw-semibold bg-convrtr border border-convrtr border-opacity-10 rounded-2 text-white release-version">
+                class="d-inline-flex fw-semibold rounded-2 release-version">
                 <small>v{{ pkg.version }}{% if data.environment == 'development' %}-dev{% endif %}</small>
             </a>
             {% if pageId != "404" %}
