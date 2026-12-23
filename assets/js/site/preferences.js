@@ -29,11 +29,15 @@ export function applyDisplayPreferences() {
     }
 }
 
-// "More about this tool" starts open on every tool
+// "More about this tool" starts open on every tool. They open without sliding (data-fold-instant, base/_base.scss), as
+// they should look open from the start, and the slide comes back two frames later, once they've been drawn open.
 if (getLocalStorageItem("aboutOpen") === "on") {
+    const root = document.documentElement;
+    root.setAttribute("data-fold-instant", "");
     for (const fold of document.querySelectorAll(".tool-about")) {
         fold.open = true;
     }
+    requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute("data-fold-instant")));
 }
 
 // Every hex delimiter dropdown starts on the chosen delimiter (except Settings' own). Tool scripts have already run by

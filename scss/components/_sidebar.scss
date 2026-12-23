@@ -341,18 +341,5 @@
             color: inherit;
         }
     }
-
-    // Browsers that can animate to auto heights slide the list open and closed
-    @media (prefers-reduced-motion: no-preference) {
-        interpolate-size: allow-keywords;
-
-        &::details-content {
-            height: 0;
-            overflow: clip;
-            transition: height $convrtr-transition-duration ease, content-visibility $convrtr-transition-duration allow-discrete;
-        }
-        &[open]::details-content {
-            height: auto;
-        }
-    }
+    // Slides open and closed like every fold (base/_base.scss)
 }

@@ -64,3 +64,29 @@ a {
         text-decoration-color: transparent;
     }
 }
+
+// Every fold slides open and closed, in browsers that can animate to an auto height (Chrome and Edge); others open them
+// at once. interpolate-size is set on folds (and so what's in them) rather than the whole page, so nothing else starts
+// animating to auto sizes.
+@media (prefers-reduced-motion: no-preference) {
+    details {
+        interpolate-size: allow-keywords;
+
+        &::details-content {
+            height: 0;
+            overflow: clip;
+            // Room for the focus rings of controls at the fold's edges, which the clip would otherwise cut off
+            overflow-clip-margin: 0.25rem;
+            transition: height $convrtr-transition-duration ease-in-out, content-visibility $convrtr-transition-duration allow-discrete;
+        }
+        &[open]::details-content {
+            height: auto;
+        }
+    }
+}
+// The Reduce motion setting's rules (base/_preferences.scss) don't reach ::details-content. data-fold-instant is set
+// while site/preferences.js opens folds that should look open from the start.
+[data-reduce-motion] details::details-content,
+[data-fold-instant] details::details-content {
+    transition: none;
+}
