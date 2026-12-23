@@ -1,0 +1,18 @@
+{#- The UI kit's palette section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{% call kit.kitSection(section) %}
+<div class="ui-kit-swatches mb-4">
+    {%- for step in [100, 200, 300, 400, 500, 600, 700, 800, 900] %}
+    {{ kit.swatch("$convrtr-" ~ step, "ui-kit-swatch--convrtr-" ~ step) }}
+    {%- endfor %}
+</div>
+<div class="ui-kit-swatches">
+    {{ kit.swatch("$white", "ui-kit-swatch--white") }}
+    {{ kit.swatch("$gray-100", "ui-kit-swatch--gray-100") }}
+    {{ kit.swatch("$gray-300", "ui-kit-swatch--gray-300") }}
+    {{ kit.swatch("$gray-900", "ui-kit-swatch--gray-900") }}
+    {{ kit.swatch("$dark-surface", "ui-kit-swatch--dark-surface") }}
+    {{ kit.swatch("$dark-surface-raised", "ui-kit-swatch--dark-surface-raised") }}
+</div>
+{% endcall %}

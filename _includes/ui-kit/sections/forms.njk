@@ -1,0 +1,80 @@
+{#- The UI kit's forms section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Forms: a tool's settings, as tool fields with their label above (scss/components/_tool-frame.scss) -#}
+{% from "macros/delimiter.njk" import delimiter %}
+{% macro forms(t) %}
+<div class="d-flex flex-wrap gap-3 align-items-end mb-4">
+    <div class="tool-field">
+        <label class="tool-field__label" for="{{ t }}-key">Key</label>
+        <input type="text" class="form-control" id="{{ t }}-key" placeholder="Optional" autocomplete="off">
+    </div>
+    <div class="tool-field">
+        <div class="tool-field__head">
+            <label class="tool-field__label" for="{{ t }}-new">New</label>
+            <span class="tool-field__note" id="{{ t }}-new-note">Leave empty to remove</span>
+        </div>
+        <input type="text" class="form-control" id="{{ t }}-new" autocomplete="off" aria-describedby="{{ t }}-new-note">
+    </div>
+    <div class="tool-field tool-field--short">
+        <label class="tool-field__label" for="{{ t }}-rails">Rails</label>
+        <input type="number" class="form-control" id="{{ t }}-rails" min="2" value="3" autocomplete="off">
+    </div>
+</div>
+<p class="small text-body-secondary mb-2">A stepper, as Caesar's shift, and two dropdowns with Swap between them, as the Elements converter:</p>
+<div class="d-flex flex-wrap gap-3 align-items-end mb-4">
+    <div class="tool-field">
+        <label class="tool-field__label" for="{{ t }}-shift">Shift</label>
+        <div class="input-group tool-stepper">
+            <button class="btn btn-outline-convrtr btn-icon-text" type="button" aria-label="Previous shift"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <input type="number" class="form-control" id="{{ t }}-shift" min="1" max="25" value="3" autocomplete="off">
+            <button class="btn btn-outline-convrtr btn-icon-text" type="button" aria-label="Next shift"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <div class="tool-field">
+        <label class="tool-field__label" for="{{ t }}-from">From</label>
+        <select class="form-select" id="{{ t }}-from"><option>Atomic number</option><option>Element symbol</option></select>
+    </div>
+    <button type="button" class="btn btn-outline-convrtr tool-swap" aria-label="Swap from and to" title="Swap from and to"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></button>
+    <div class="tool-field">
+        <label class="tool-field__label" for="{{ t }}-to">To</label>
+        <select class="form-select" id="{{ t }}-to"><option>Element symbol</option><option>Atomic number</option></select>
+    </div>
+    <div class="tool-field">
+        <label class="tool-field__label" for="{{ t }}Delimiter">Delimiter</label>
+        {{ delimiter(t) }}
+    </div>
+</div>
+<p class="small text-body-secondary mb-2">A problem: the box that needs fixing is outlined, and the status line under it says what's wrong.</p>
+<div class="tool-pane mb-4">
+    <textarea class="form-control tool-pane__box is-invalid" rows="2" aria-label="Input with a problem" aria-describedby="{{ t }}-problem"></textarea>
+    <div class="tool-pane__status"><span id="{{ t }}-problem" class="text-danger">There's no text to convert</span><span>0 characters</span></div>
+</div>
+<p class="small text-body-secondary mb-2">A label joined to its box, an older pattern still on Hash's "Check a hash" and the File headers search:</p>
+<div class="input-group mb-4">
+    <label class="input-group-text" for="{{ t }}-check-hash">Check a hash</label>
+    <input type="text" class="form-control font-monospace" id="{{ t }}-check-hash" placeholder="Paste a hash to find its algorithm" autocomplete="off">
+</div>
+<div class="d-flex flex-wrap gap-4">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="{{ t }}-switch" checked>
+            <label class="form-check-label" for="{{ t }}-switch">Switch</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="{{ t }}-check" checked>
+            <label class="form-check-label" for="{{ t }}-check">Checkbox</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="{{ t }}-radio" id="{{ t }}-radio1" checked>
+            <label class="form-check-label" for="{{ t }}-radio1">Radio</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="{{ t }}-radio" id="{{ t }}-radio2">
+            <label class="form-check-label" for="{{ t }}-radio2">Radio</label>
+        </div>
+</div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(forms) }}
+{% endcall %}

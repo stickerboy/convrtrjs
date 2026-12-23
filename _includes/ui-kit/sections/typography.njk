@@ -1,0 +1,27 @@
+{#- The UI kit's typography section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Typography -#}
+{% macro typography(t) %}
+{#- Not an h1, as the page has its own: the class gives the same look #}
+<p class="display-6">Display 6, page and tool headings</p>
+<h2>Heading 2</h2>
+<h3>Heading 3</h3>
+<h4>Heading 4</h4>
+<h5>Heading 5</h5>
+<h6>Heading 6</h6>
+<p class="lead">Lead paragraph, used for short introductions.</p>
+<p>
+    Body text with <a href="#typography">a link</a>, <a href="#typography" class="text-convrtr">a .text-convrtr link</a>,
+    <a href="#typography" class="text-convrtr-link">a .text-convrtr-link link</a> (the footer's licence and the sitemap's
+    card titles), whose underlines fade out on hover and focus,
+    <strong>bold</strong>, <em>emphasis</em>, <mark>marked text</mark>, inline <code>code</code> and a tool example,
+    <code class="tool-example">48 65 6c 6c 6f</code>, as in a tool's info text.
+</p>
+<p class="text-body-secondary mb-2">Secondary text, for descriptions and hints.</p>
+<p class="small mb-0">Small text.</p>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(typography) }}
+{% endcall %}

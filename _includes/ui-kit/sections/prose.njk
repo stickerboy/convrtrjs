@@ -1,0 +1,22 @@
+{#- The UI kit's prose section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Prose: Markdown pages such as changelog entries and the privacy policy (components/_prose.scss) -#}
+{% macro prose(t) %}
+<div class="prose">
+    <p>Body text with <code>inline code</code> in a chip, and <a href="#prose">a link</a>.</p>
+    <blockquote><p>A quote, as the licence page uses.</p></blockquote>
+    <ul>
+        <li>Lists, as each changelog section is</li>
+        <li>With <strong>bold</strong> for the names of settings and pages</li>
+    </ul>
+    <details>
+        <summary>A plain fold, as a changelog entry's Behind the scenes</summary>
+        <p>Folds slide open where the browser can animate them, and open at once with Reduce motion on.</p>
+    </details>
+</div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(prose) }}
+{% endcall %}

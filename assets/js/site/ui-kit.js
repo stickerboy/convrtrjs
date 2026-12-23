@@ -1,5 +1,6 @@
-// /ui-kit/: label each swatch with its computed colour and rate each contrast pair (WCAG 2), and make the component
-// demos work as they do on the site, with the site's own modules
+// The UI kit's pages (/ui-kit/ and the rest, ui-kit.njk and _data/uiKit.js): label each swatch with its computed colour and rate each
+// contrast pair (WCAG 2), and make the component demos work as they do on the site, with the site's own modules. Each
+// page shows only some sections, so every demo checks it's on the page first.
 import { bindInputList } from "../ui/input-list.js";
 import { bindToolFrame, renderResults } from "../ui/tool-frame.js";
 import { renderFrequencies, characterCell, characterName } from "../ui/frequencies.js";
@@ -24,73 +25,97 @@ function showSample(id, text, button) {
     document.getElementById(button).click();
 }
 
+/**
+ * Whether a demo is on this page, by the id of one of its elements.
+ *
+ * @param {string} id - The element's id.
+ * @returns {boolean} True if it's on the page.
+ */
+const onPage = (id) => document.getElementById(id) !== null;
+
 for (const t of ["light", "dark"]) {
-    if (!document.getElementById(`kit${t}RailText`)) {
-        break;
+    // The Tool frame page's sections, each frame wired up if its section is on this page
+    bindToolFrames(t);
+    // The glyph keyboards section
+    if (onPage(`kit${t}GlyphsText`)) {
+        bindGlyphKeyboard({ id: `kit${t}Glyphs`, filename: "pigpen-glyphs.png" });
+        const message = document.getElementById(`kit${t}GlyphsText`);
+        // Only letters from A to M, which the demo has glyphs for
+        message.value = "MADE A BIG CAKE";
+        message.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    // The file tools section: the drop zone reads the files chosen, as a file tool does, and lists their names and sizes
+    if (onPage(`kit${t}FileInput`)) {
+        bindFileDrop({
+            id: `kit${t}File`,
+            max: 5,
+            run: (files, output) => {
+                output.innerHTML = files.map((file) => `<p class="file-summary"><span class="file-summary__name">${escapeHtml(file.name)}</span>` +
+                    `<span class="file-summary__meta">${file.size.toLocaleString()} bytes</span></p>`).join("");
+                return `Read ${files.length} file${files.length === 1 ? "" : "s"}`;
+            },
+        });
+    }
+}
+
+/**
+ * Wires up the Tool frame page's frames in one theme's pane, each only if its section is on the page, and gives each a
+ * sample result.
+ *
+ * @param {string} t - The pane's theme, "light" or "dark", which is part of each frame's id.
+ * @returns {void}
+ */
+function bindToolFrames(t) {
+    // Input and result, with a field and two actions
+    if (onPage(`kit${t}RailText`)) {
+        bindToolFrame({
+            id: `kit${t}Rail`,
+            modes: [
+                { button: `kit${t}RailEncrypt`, run: railFenceEncode },
+                { button: `kit${t}RailDecrypt`, run: railFenceDecode },
+            ],
+            key: { id: `kit${t}RailAmount`, flow: ["on", "rails"], required: "A number of rails is required", pattern: /^[0-9]+$/, invalid: "Rails can only be a number" },
+            errorPrefix: "Couldn't run the Rail fence cipher",
+        });
+        showSample(`kit${t}Rail`, "WE ARE DISCOVERED. RUN AT ONCE.", `kit${t}RailEncrypt`);
     }
 
-    // Input and result, with a field and two actions
-    bindToolFrame({
-        id: `kit${t}Rail`,
-        modes: [
-            { button: `kit${t}RailEncrypt`, run: railFenceEncode },
-            { button: `kit${t}RailDecrypt`, run: railFenceDecode },
-        ],
-        key: { id: `kit${t}RailAmount`, flow: ["on", "rails"], required: "A number of rails is required", pattern: /^[0-9]+$/, invalid: "Rails can only be a number" },
-        errorPrefix: "Couldn't run the Rail fence cipher",
-    });
-    showSample(`kit${t}Rail`, "WE ARE DISCOVERED. RUN AT ONCE.", `kit${t}RailEncrypt`);
-
     // Output tabs
-    bindToolFrame({
-        id: `kit${t}Bytes`,
-        modes: [{
-            button: `kit${t}BytesRun`,
-            run: (text) => {
-                const bytes = encoder.encode(text);
-                return { Hex: bytesToHex(bytes, " "), Binary: bytesToBinary(bytes), Decimal: bytesToDecimal(bytes), Base64: bytesToBase64(bytes) };
-            },
-        }],
-        moveTab: "Hex",
-        errorPrefix: "Couldn't convert the text",
-    });
-    showSample(`kit${t}Bytes`, "Hello", `kit${t}BytesRun`);
+    if (onPage(`kit${t}BytesText`)) {
+        bindToolFrame({
+            id: `kit${t}Bytes`,
+            modes: [{
+                button: `kit${t}BytesRun`,
+                run: (text) => {
+                    const bytes = encoder.encode(text);
+                    return { Hex: bytesToHex(bytes, " "), Binary: bytesToBinary(bytes), Decimal: bytesToDecimal(bytes), Base64: bytesToBase64(bytes) };
+                },
+            }],
+            moveTab: "Hex",
+            errorPrefix: "Couldn't convert the text",
+        });
+        showSample(`kit${t}Bytes`, "Hello", `kit${t}BytesRun`);
+    }
 
     // List of results, in groups
-    bindToolFrame({
-        id: `kit${t}List`,
-        modes: [{
-            button: `kit${t}ListRun`,
-            run: (text) => {
-                const bytes = encoder.encode(text);
-                return [
-                    { name: "Bytes", rows: [{ label: "Hex", value: bytesToHex(bytes, " ") }, { label: "Decimal", value: bytesToDecimal(bytes) }] },
-                    { name: "Encoded", note: "as text", rows: [{ label: "Base64", value: bytesToBase64(bytes) }, { label: "Binary", value: bytesToBinary(bytes) }] },
-                ];
-            },
-        }],
-        render: (groups, output) => renderResults(output, groups, "4 formats"),
-        errorPrefix: "Couldn't list the formats",
-    });
-    showSample(`kit${t}List`, "Hi", `kit${t}ListRun`);
-
-    // Glyph keyboard
-    bindGlyphKeyboard({ id: `kit${t}Glyphs`, filename: "pigpen-glyphs.png" });
-    const message = document.getElementById(`kit${t}GlyphsText`);
-    // Only letters from A to M, which the demo has glyphs for
-    message.value = "MADE A BIG CAKE";
-    message.dispatchEvent(new Event("input", { bubbles: true }));
-
-    // The drop zone reads the files chosen, as a file tool does, and lists their names and sizes
-    bindFileDrop({
-        id: `kit${t}File`,
-        max: 5,
-        run: (files, output) => {
-            output.innerHTML = files.map((file) => `<p class="file-summary"><span class="file-summary__name">${escapeHtml(file.name)}</span>` +
-                `<span class="file-summary__meta">${file.size.toLocaleString()} bytes</span></p>`).join("");
-            return `Read ${files.length} file${files.length === 1 ? "" : "s"}`;
-        },
-    });
+    if (onPage(`kit${t}ListText`)) {
+        bindToolFrame({
+            id: `kit${t}List`,
+            modes: [{
+                button: `kit${t}ListRun`,
+                run: (text) => {
+                    const bytes = encoder.encode(text);
+                    return [
+                        { name: "Bytes", rows: [{ label: "Hex", value: bytesToHex(bytes, " ") }, { label: "Decimal", value: bytesToDecimal(bytes) }] },
+                        { name: "Encoded", note: "as text", rows: [{ label: "Base64", value: bytesToBase64(bytes) }, { label: "Binary", value: bytesToBinary(bytes) }] },
+                    ];
+                },
+            }],
+            render: (groups, output) => renderResults(output, groups, "4 formats"),
+            errorPrefix: "Couldn't list the formats",
+        });
+        showSample(`kit${t}List`, "Hi", `kit${t}ListRun`);
+    }
 }
 
 // Filter chips and setting segments: a chip turns on and off, and one segment is chosen at a time

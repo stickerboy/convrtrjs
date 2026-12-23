@@ -1,0 +1,35 @@
+{#- The UI kit's navigation section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- The footer's version link, built out here as the badges are, from the page's data #}
+{% set versionHtml %}<a href="#navigation" class="d-inline-flex fw-semibold rounded-2 release-version"><small>v{{ pkg.version }}</small></a>{% endset %}
+
+{#- Navigation -#}
+{% macro navigation(t) %}
+<nav aria-label="Breadcrumb example">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="#navigation" class="text-convrtr">home</a></li>
+        <li class="breadcrumb-item"><a href="#navigation" class="text-convrtr">ciphers</a></li>
+        <li class="breadcrumb-item active" aria-current="page">caesar</li>
+    </ol>
+</nav>
+<ul class="pagination flex-wrap">
+    <li class="page-item"><button type="button" class="page-link" aria-label="Previous">&laquo;</button></li>
+    <li class="page-item"><button type="button" class="page-link">a</button></li>
+    <li class="page-item active"><button type="button" class="page-link" aria-current="true">b</button></li>
+    <li class="page-item"><button type="button" class="page-link">c</button></li>
+    <li class="page-item disabled"><button type="button" class="page-link" disabled>d</button></li>
+    <li class="page-item"><button type="button" class="page-link" aria-label="Next">&raquo;</button></li>
+</ul>
+<div class="list-group">
+    <a href="#navigation" class="list-group-item list-group-item-action active" aria-current="true">Active list item</a>
+    <a href="#navigation" class="list-group-item list-group-item-action">List item</a>
+    <a href="#navigation" class="list-group-item list-group-item-action disabled" aria-disabled="true">Disabled list item</a>
+</div>
+<p class="small text-body-secondary mt-4 mb-2">The version in the footer (partials/footer.njk), linking to the changelog. It darkens on hover and press, like a primary button.</p>
+{{ versionHtml }}
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(navigation) }}
+{% endcall %}

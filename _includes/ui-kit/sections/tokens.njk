@@ -1,0 +1,64 @@
+{#- The UI kit's tokens section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{% macro tokens(t) %}
+<h3 class="h6">Site tokens</h3>
+<div class="ui-kit-swatches mb-4">
+    {{ kit.swatch("--convrtr-surface", "", "var(--convrtr-surface)") }}
+    {{ kit.swatch("--convrtr-surface-alt", "", "var(--convrtr-surface-alt)") }}
+    {{ kit.swatch("--convrtr-accent", "", "var(--convrtr-accent)") }}
+    {{ kit.swatch("--convrtr-accent-subtle", "", "var(--convrtr-accent-subtle)") }}
+    {{ kit.swatch("--convrtr-accent-subtle-hover", "", "var(--convrtr-accent-subtle-hover)") }}
+    {{ kit.swatch("--convrtr-accent-selected", "", "var(--convrtr-accent-selected)") }}
+    {{ kit.swatch("--convrtr-row-highlight", "", "var(--convrtr-row-highlight)") }}
+</div>
+<h3 class="h6">Bootstrap theme</h3>
+<div class="ui-kit-swatches mb-4">
+    {{ kit.swatch("--bs-body-bg", "", "var(--bs-body-bg)") }}
+    {{ kit.swatch("--bs-body-color", "", "var(--bs-body-color)") }}
+    {{ kit.swatch("--bs-secondary-color", "", "var(--bs-secondary-color)") }}
+    {{ kit.swatch("--bs-border-color", "", "var(--bs-border-color)") }}
+    {{ kit.swatch("--bs-link-color", "", "var(--bs-link-color)") }}
+    {{ kit.swatch("--bs-primary", "", "var(--bs-primary)") }}
+    {{ kit.swatch("--bs-primary-text-emphasis", "", "var(--bs-primary-text-emphasis)") }}
+    {{ kit.swatch("--bs-primary-bg-subtle", "", "var(--bs-primary-bg-subtle)") }}
+    {{ kit.swatch("--bs-primary-border-subtle", "", "var(--bs-primary-border-subtle)") }}
+</div>
+<h3 class="h6">Contrast</h3>
+<p class="small text-body-secondary">Text needs 4.5:1 (AA). 3:1 is enough for large text, icons and borders.</p>
+<div class="table-responsive">
+    <table class="table table-sm align-middle ui-kit-contrast mb-0">
+        <thead>
+            <tr><th scope="col">Sample</th><th scope="col">Foreground</th><th scope="col">Background</th><th scope="col" class="text-end">Ratio</th></tr>
+        </thead>
+        <tbody>
+            {%- for pair in [
+                ["--bs-body-color", "--convrtr-surface"],
+                ["--bs-body-color", "--convrtr-surface-alt"],
+                ["--bs-secondary-color", "--convrtr-surface"],
+                ["--bs-link-color", "--convrtr-surface"],
+                ["--bs-link-color", "--convrtr-surface-alt"],
+                ["--bs-convrtr-text-emphasis", "--convrtr-surface"],
+                ["--convrtr-accent", "--convrtr-surface"],
+                ["--convrtr-accent", "--convrtr-surface-alt"],
+                ["--convrtr-accent", "--convrtr-accent-subtle"],
+                ["--bs-body-color", "--convrtr-accent-subtle"],
+                ["--convrtr-accent", "--convrtr-accent-selected"],
+                ["--bs-body-color", "--bs-primary-bg-subtle"],
+                ["--bs-white", "--bs-primary"]
+            ] %}
+            <tr data-fg="{{ pair[0] }}" data-bg="{{ pair[1] }}">
+                <td><span class="ui-kit-contrast__sample" style="color: var({{ pair[0] }}); background-color: var({{ pair[1] }})">Aa</span></td>
+                <td><code class="small">{{ pair[0] }}</code></td>
+                <td><code class="small">{{ pair[1] }}</code></td>
+                <td class="text-end text-nowrap"><span class="ui-kit-contrast__ratio"></span></td>
+            </tr>
+            {%- endfor %}
+        </tbody>
+    </table>
+</div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(tokens) }}
+{% endcall %}

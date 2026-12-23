@@ -1,0 +1,17 @@
+{#- The UI kit's feedback section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Feedback -#}
+{% macro feedback(t) %}
+<div class="toast show mb-0" role="status" aria-live="off">
+    <div class="toast-header text-bg-convrtr">
+        <strong class="me-auto">Copied</strong>
+        <button type="button" class="btn-close" aria-label="Close"></button>
+    </div>
+    <div class="toast-body">The results have been copied to your clipboard.</div>
+</div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(feedback) }}
+{% endcall %}

@@ -82,3 +82,24 @@ $ui-kit-palette: (
     border: var(--bs-border-width) solid var(--bs-border-color);
     border-radius: var(--bs-border-radius-lg);
 }
+
+// The kit's groups, in the sidebar panel (partials/panels/ui-kit.njk) and on the kit's home page: each heading links to
+// the group's page, in the heading's own colour, and the page you're on is in the body colour
+.ui-kit-panel-page {
+    color: inherit;
+    @extend %fade-underline;
+
+    &[aria-current="page"] {
+        color: var(--bs-body-color);
+    }
+}
+
+// Between the parts of the row of links above a kit page (ui-kit.njk): its sections, its group's pages and the other groups
+.ui-kit-nav-divider {
+    flex: none;
+    align-self: center;
+    width: var(--bs-border-width);
+    height: 1.5rem;
+    margin: 0 0.5rem;
+    background-color: var(--bs-border-color);
+}

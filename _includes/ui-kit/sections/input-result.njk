@@ -1,0 +1,18 @@
+{#- The UI kit's input-result section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Input and result, with a field and two actions: the real macro, wired up by ui-kit.js with the real tool-frame.js,
+    so it behaves as a tool does -#}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% macro railFrame(t) %}
+{% call toolFrame("kit" ~ t ~ "Rail", "Rail fence cipher", placeholder = "Example: HELLO WORLD", actions = [{ id: "kit" ~ t ~ "RailEncrypt", label: "Encrypt" }, { id: "kit" ~ t ~ "RailDecrypt", label: "Decrypt" }]) %}
+<div class="tool-field tool-field--short">
+    <label class="tool-field__label" for="kit{{ t }}RailAmount">Rails</label>
+    <input type="number" class="form-control" id="kit{{ t }}RailAmount" min="2" value="3" autocomplete="off">
+</div>
+{% endcall %}
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(railFrame, wide = true) }}
+{% endcall %}

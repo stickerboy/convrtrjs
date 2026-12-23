@@ -1,0 +1,33 @@
+{#- The UI kit's input-boxes section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Input boxes: a set with Swap (as Interleave), and a list boxes can be added to and removed from (as Merge Base64) -#}
+{% from "macros/tool-frame.njk" import inputBox %}
+{% macro inputBoxes(t) %}
+<div class="row g-4">
+    <div class="col-12 col-md-6">
+        <div class="tool-pane">
+            <div class="tool-inputs" role="group" aria-label="A set of two boxes" data-input-list>
+                {{ inputBox("kit" ~ t ~ "Pair", 1, "First", "Example: HLOWRD") }}
+                <button type="button" class="btn btn-outline-convrtr btn-icon-text tool-inputs__swap" data-input-swap aria-label="Swap first and second"><i class="bi bi-arrow-down-up" aria-hidden="true"></i>Swap</button>
+                {{ inputBox("kit" ~ t ~ "Pair", 2, "Second", "Example: EL OL") }}
+            </div>
+            <div class="tool-pane__status"><span id="kit{{ t }}PairInputStatus" role="status"></span></div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="tool-pane">
+            <div class="tool-inputs" role="group" aria-label="A list of boxes" data-input-list data-label="String" data-min="2" data-max="4">
+                {{ inputBox("kit" ~ t ~ "Strings", 1, "String 1", "", removable = true) }}
+                {{ inputBox("kit" ~ t ~ "Strings", 2, "String 2", "", removable = true) }}
+            </div>
+            <button type="button" class="btn btn-outline-convrtr btn-icon-text tool-inputs__add" data-input-add><i class="bi bi-plus-lg" aria-hidden="true"></i>Add a string</button>
+            <div class="tool-pane__status"><span id="kit{{ t }}StringsInputStatus" role="status"></span></div>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(inputBoxes) }}
+{% endcall %}

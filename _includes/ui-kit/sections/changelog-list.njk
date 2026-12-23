@@ -1,0 +1,48 @@
+{#- The UI kit's changelog-list section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Changelog list: the rows of partials/release-list.njk, and the tags page's rows (tags.njk) -#}
+{% macro changelogList(t) %}
+<div class="release-list mb-4">
+    {#- An h3 here, under the section's h2; the class gives the same look #}
+    <h3 class="release-list__year">2026 <span>2 releases</span></h3>
+    <ol class="release-list__items">
+        <li class="release">
+            <a class="release__version" href="#changelog-list">4.0.0</a>
+            <time class="release__date" datetime="2026-12-23">23 Dec</time>
+            <p class="release__summary"><b>9</b> new features · <b>8</b> improvements · <b>21</b> bug fixes</p>
+            <ul class="release__tags" aria-label="Tags">
+                <li><a class="release-tag badge-major" href="#changelog-list">Major Update</a></li>
+                <li><a class="release-tag badge-new-features" href="#changelog-list">New Features</a></li>
+                <li><a class="release-tag badge-a11y" href="#changelog-list">Accessibility</a></li>
+            </ul>
+        </li>
+        <li class="release">
+            <a class="release__version" href="#changelog-list">3.10.0</a>
+            <time class="release__date" datetime="2026-08-26">26 Aug</time>
+            <p class="release__summary"><b>3</b> improvements · <b>2</b> bug fixes</p>
+            <ul class="release__tags" aria-label="Tags">
+                <li><a class="release-tag badge-minor" href="#changelog-list">Minor Update</a></li>
+                <li><a class="release-tag badge-security" href="#changelog-list">Security</a></li>
+            </ul>
+        </li>
+    </ol>
+</div>
+<p class="small text-body-secondary mb-2">The tags page: each tag, what it means, and how many releases have it.</p>
+<ul class="release-list__items">
+    <li class="tag-row">
+        <span class="tag-row__name"><a class="release-tag badge-privacy" href="#changelog-list">Privacy</a></span>
+        <p class="tag-row__description">Anything related to privacy policy and cookies</p>
+        <p class="tag-row__count"><b>4</b> releases · newest <a href="#changelog-list">4.0.0</a></p>
+    </li>
+    <li class="tag-row">
+        <span class="tag-row__name"><span class="release-tag badge-documentation">Documentation</span></span>
+        <p class="tag-row__description">Improvements or additions to documentation</p>
+        <p class="tag-row__count">Not in a release yet</p>
+    </li>
+</ul>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(changelogList) }}
+{% endcall %}

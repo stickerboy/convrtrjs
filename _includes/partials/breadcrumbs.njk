@@ -32,6 +32,19 @@
         <li class="breadcrumb-item active" aria-current="page">
             {{ tag }}
         </li>
+        {% elif kitPage %}
+        {#- The UI kit's pages: the kit, then the group, then the item (_data/uiKit.js) #}
+        {%- for crumb in kitPage.trail %}
+        {%- if loop.last %}
+        <li class="breadcrumb-item active" aria-current="page">
+            {{ crumb.id }}
+        </li>
+        {%- else %}
+        <li class="breadcrumb-item">
+            <a href="{{ crumb.url }}" class="text-convrtr">{{ crumb.id }}</a>
+        </li>
+        {%- endif %}
+        {%- endfor %}
         {% else %}
         <li class="breadcrumb-item active" aria-current="page">
             {{ pageId | lower }}

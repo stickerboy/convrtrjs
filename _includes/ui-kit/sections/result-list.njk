@@ -1,0 +1,14 @@
+{#- The UI kit's result-list section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- List of results: the real macro, wired up by ui-kit.js with the real tool-frame.js, so it behaves as a tool does -#}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% macro listFrame(t) %}
+{% call toolFrame("kit" ~ t ~ "List", "Formats", placeholder = "Example: Hi", layout = "list", listLabel = "Formats") %}
+<button class="btn btn-convrtr" type="button" id="kit{{ t }}ListRun">Generate</button>
+{% endcall %}
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(listFrame, wide = true) }}
+{% endcall %}

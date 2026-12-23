@@ -1,0 +1,15 @@
+{#- The UI kit's sidebar-demo section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Sidebar -#}
+{% from "macros/sidebar.njk" import sidebar %}
+{% macro sidebarDemo(t) %}
+<div class="d-flex flex-wrap gap-3">
+    <div class="ui-kit-sidebar">{{ sidebar(nav, "/ciphers/caesar/", "kit-" ~ t ~ "-open") }}</div>
+    <div class="ui-kit-sidebar">{{ sidebar(nav, "/ciphers/caesar/", "kit-" ~ t ~ "-closed", "") }}</div>
+</div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(sidebarDemo) }}
+{% endcall %}

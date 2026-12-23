@@ -1,0 +1,12 @@
+{#- The UI kit's output-tabs section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Output tabs: the real macro, wired up by ui-kit.js with the real tool-frame.js, so it behaves as a tool does -#}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% macro bytesFrame(t) %}
+{% call toolFrame("kit" ~ t ~ "Bytes", "Text to bytes", placeholder = "Example: Hello", tabs = ["Hex", "Binary", "Decimal", "Base64"], actions = [{ id: "kit" ~ t ~ "BytesRun", label: "Convert" }]) %}{% endcall %}
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(bytesFrame, wide = true) }}
+{% endcall %}

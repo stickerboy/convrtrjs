@@ -1,0 +1,44 @@
+{#- The UI kit's file-tools section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- File tools: the drop zone (fileFrame), and what File check shows for a file (tools/files/check.js) -#}
+{% from "macros/tool-frame.njk" import fileFrame %}
+{% macro fileTools(t) %}
+{% call fileFrame("kit" ~ t ~ "File", "File check", "any type, up to 5 at once", "Only the first 36 bytes of each file are read, in your browser. Nothing is uploaded.", multiple = true) %}{% endcall %}
+<h3 class="h6 mt-4">One file's results</h3>
+<p class="small text-body-secondary">Its name and size, then the verdict, with the header's bytes marked in the dump.</p>
+<p class="file-summary"><span class="file-summary__name">holiday.png</span><span class="file-summary__meta">48.2 KB · your browser calls it image/png</span></p>
+<div class="file-verdict file-verdict--match">
+    <i class="bi bi-check-circle file-verdict__icon" aria-hidden="true"></i>
+    <div><p class="file-verdict__title">PNG image</p><p>Portable Network Graphics.</p>
+    <p class="file-verdict__badges"><span class="file-badge">.png</span><span class="file-badge">Header <code>89 50 4E 47 0D 0A 1A 0A</code></span></p></div>
+</div>
+<div class="file-dump" tabindex="0" role="region" aria-label="The file's first 16 bytes">
+    <table><thead><tr><th scope="col">Offset</th><th scope="col">Hex</th><th scope="col">Text</th></tr></thead>
+    <tbody><tr><th scope="row">0000</th><td><mark>89</mark> <mark>50</mark> <mark>4E</mark> <mark>47</mark> <mark>0D</mark> <mark>0A</mark> <mark>1A</mark> <mark>0A</mark> 00 00 00 0D 49 48 44 52</td>
+    <td class="file-dump__text"><mark>.</mark><mark>P</mark><mark>N</mark><mark>G</mark><mark>.</mark><mark>.</mark><mark>.</mark><mark>.</mark>....IHDR</td></tr></tbody></table>
+</div>
+<h3 class="h6 mt-4">Other verdicts</h3>
+<div class="file-verdict file-verdict--mismatch">
+    <i class="bi bi-exclamation-triangle file-verdict__icon" aria-hidden="true"></i>
+    <div><p class="file-verdict__title">ZIP archive</p><p><strong>The name ends in .jpg, but the header says ZIP archive</strong>, usually .zip.</p></div>
+</div>
+<div class="file-verdict file-verdict--unknown">
+    <i class="bi bi-question-circle file-verdict__icon" aria-hidden="true"></i>
+    <div><p class="file-verdict__title">Not a header we know</p><p>None of the file headers match the start of this file.</p></div>
+</div>
+<h3 class="h6 mt-4">Several files</h3>
+<p class="small text-body-secondary">A fold per file, its type on the right; a name that doesn't fit its header is marked.</p>
+<details class="tool-fold file-fold">
+    <summary><i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i><span class="file-fold__name">holiday.png</span><small>PNG image</small></summary>
+    <div class="file-fold__body">…</div>
+</details>
+<details class="tool-fold file-fold file-fold--mismatch">
+    <summary><i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i><span class="file-fold__name">photo.jpg</span><small><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ZIP archive, not .jpg</small></summary>
+    <div class="file-fold__body">…</div>
+</details>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(fileTools) }}
+{% endcall %}

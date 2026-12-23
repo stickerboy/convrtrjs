@@ -1,0 +1,42 @@
+{#
+    What every UI kit section is built with (_includes/ui-kit/sections/). Every demo is a macro taking the pane's theme
+    ("light" or "dark") so ids stay unique, and panes() renders it once in each theme. Use real site classes only, so the
+    kit shows what the site actually renders.
+#}
+
+{#- wide: the two themes one above the other at every width, for a demo that needs the room, such as the tool frame #}
+{% macro panes(demo, wide = false) %}
+<div class="row g-3">
+    {%- for theme in ["light", "dark"] %}
+    <div class="col-12{% if not wide %} col-xxl-6{% endif %}">
+        <div class="ui-kit-pane" data-bs-theme="{{ theme }}">
+            <p class="ui-kit-pane__label">{{ theme | capitalize }}</p>
+            {{ demo(theme) }}
+        </div>
+    </div>
+    {%- endfor %}
+</div>
+{% endmacro %}
+
+{#- A section: its heading and description, from its entry in _data/uiKit.js, then what it shows. An item's only section
+    is untitled, as the page's own header already gives its title and description #}
+{% macro kitSection(section) %}
+<section id="{{ section.id }}" class="section">
+    <div class="py-4 px-2 px-sm-4">
+        {%- if not section.untitled %}
+        <h2 class="display-6">{{ section.title }}</h2>
+        <p class="px-2 text-body-secondary">{{ section.description }}</p>
+        {%- endif %}
+        {{ caller() }}
+    </div>
+</section>
+{% endmacro %}
+
+{#- A colour swatch, labelled with its computed value by ui-kit.js: the palette and the theme tokens #}
+{% macro swatch(label, cls, style) %}
+<div class="ui-kit-swatch">
+    <div class="ui-kit-swatch__chip {{ cls }}" data-swatch{% if style %} style="background-color: {{ style }}"{% endif %}></div>
+    <div class="ui-kit-swatch__name">{{ label }}</div>
+    <code class="ui-kit-swatch__value small"></code>
+</div>
+{% endmacro %}

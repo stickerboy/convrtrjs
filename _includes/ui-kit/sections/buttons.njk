@@ -1,0 +1,26 @@
+{#- The UI kit's buttons section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Buttons -#}
+{% macro buttons(t) %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <button type="button" class="btn btn-convrtr">Primary action</button>
+    <button type="button" class="btn btn-outline-convrtr">Secondary action</button>
+    <button type="button" class="btn btn-convrtr" disabled>Disabled</button>
+    <button type="button" class="btn btn-outline-convrtr" disabled>Disabled</button>
+</div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <button type="button" class="btn btn-md btn-light">Light</button>
+    <button type="button" class="btn btn-md btn-danger">Danger</button>
+    <button type="button" class="btn btn-link">Link button</button>
+    <button type="button" class="btn btn-reset-data btn-outline-danger"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset</button>
+</div>
+<p class="small text-body-secondary mb-2">Select, copy and download group:</p>
+<div class="d-flex">
+    {% include "components/select-copy-dl.njk" %}
+</div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(buttons) }}
+{% endcall %}
