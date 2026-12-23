@@ -4,7 +4,11 @@ textarea {
     background-color: rgba(var(--bs-body-color-rgb), 0.03);
 }
 
+// Bootstrap gives checkboxes no transition, so a click snapped through the press, the focus ring and the fill. They
+// fade like the switches do. The tick is a background image, which can't fade, so it shows as the fill fades in.
 .form-check-input {
+    transition: background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out, opacity $convrtr-transition-duration ease-in-out, box-shadow $convrtr-transition-duration ease-in-out;
+
     &:active {
         filter: none;
         opacity: 0.75;
@@ -25,6 +29,7 @@ textarea {
 .form-switch .form-check-input {
     width: 3.5rem;
     height: 1.75rem;
+    // The thumb slides too
     transition: background-position $convrtr-transition-duration ease-in-out, background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out, opacity $convrtr-transition-duration ease-in-out, box-shadow $convrtr-transition-duration ease-in-out;
 }
 
