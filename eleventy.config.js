@@ -38,7 +38,7 @@ export default function (eleventyConfig) {
         "SECURITY.md",
         "CONTRIBUTING.md",
         "CODE_OF_CONDUCT.md",
-        "LICENSE",
+        "LICENSE.md",
     ].forEach((ignore) => eleventyConfig.ignores.add(ignore));
 
     ["assets/css/*.css", "assets/favicons", "assets/img", "assets/fonts", "assets/js"].forEach((asset) =>
