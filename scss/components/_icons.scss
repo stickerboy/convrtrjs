@@ -15,13 +15,6 @@
 .breadcrumb .bi {
     vertical-align: inherit;
 }
-.icon-link {
-    text-decoration-color: rgba(var(--convrtr-accent-rgb), var(--bs-link-opacity, 0.5));
-    transition: text-decoration-color $convrtr-transition-duration ease;
-    &:hover {
-        text-decoration-color: rgba(var(--convrtr-accent-rgb), var(--bs-link-opacity, 1));
-    }
-}
 
 .dropdown .bi::before, 
 .dropdown [class^="bi-"]::before, 
