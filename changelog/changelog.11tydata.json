@@ -1,0 +1,7 @@
+{
+    "layout": "layouts/changelog-entry.njk",
+    "sidebarPanel": "changelog",
+    "eleventyComputed": {
+        "pageId": "changelog-item"
+    }
+}

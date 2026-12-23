@@ -1,0 +1,28 @@
+---
+title: Changelog
+# Lists every release and the changelog tags in the sidebar panel
+sidebarPanel: changelog
+description: History of feature releases, changes and bug fixes. Click on an item to see the full changelog details.
+pagination:
+  data: collections.filteredTagPages
+  size: 1
+  alias: tagPage
+permalink: '{{ tagPage.permalink }}'
+eleventyComputed:
+  description: "{{ description }}<br />You can also view the full list of releases on <a href='{{ pkg.releases.url }}' class='text-convrtr'>GitHub</a>"
+---
+
+<section id="{{ filename }}" class="section">
+    <div class="py-4 px-3 px-sm-4">
+        {% set counts = collections.versions | yearCounts(tagPage.tag) %}
+        {% set releases = tagPage.items %}
+        {% include "partials/release-list.njk" %}
+
+        <p class="px-2 mt-4">
+            <a href="/tags" class="text-convrtr">See the full list of tags</a>
+        </p>
+
+        {% from "macros/pagination.njk" import paginationNav %}
+        {{ paginationNav(tagPage.pagination) }}
+    </div>
+</section>

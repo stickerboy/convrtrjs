@@ -1,0 +1,83 @@
+// Focus rings, checked states and switch thumbs come from the theme ($primary); these are size and spacing
+
+textarea {
+    background-color: rgba(var(--bs-body-color-rgb), 0.03);
+}
+
+// Bootstrap gives checkboxes no transition, so a click snapped through the press, the focus ring and the fill. They
+// fade like the switches do. The tick is a background image, which can't fade, so it shows as the fill fades in.
+.form-check-input {
+    transition: background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out, opacity $convrtr-transition-duration ease-in-out, box-shadow $convrtr-transition-duration ease-in-out;
+
+    &:active {
+        filter: none;
+        opacity: 0.75;
+    }
+}
+
+// Bootstrap swaps the unchecked switch thumb with a "[data-bs-theme=dark] .form-switch" rule, which also
+// matches switches inside a light wrapper. This matches its specificity, comes later, and reads the
+// thumb from the nearest theme wrapper instead.
+@include theme-vars(
+    (convrtr-switch-thumb: escape-svg($form-switch-bg-image)),
+    (convrtr-switch-thumb: escape-svg($form-switch-bg-image-dark))
+);
+.form-check.form-switch .form-check-input:not(:checked):not(:focus) {
+    --bs-form-switch-bg: var(--convrtr-switch-thumb);
+}
+
+.form-switch .form-check-input {
+    width: 3.5rem;
+    height: 1.75rem;
+    // The thumb slides too
+    transition: background-position $convrtr-transition-duration ease-in-out, background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out, opacity $convrtr-transition-duration ease-in-out, box-shadow $convrtr-transition-duration ease-in-out;
+}
+
+.form-check-label {
+    margin-left: 0.5rem;
+}
+// Centres the label on the taller switch
+.form-switch .form-check-label {
+    margin-top: 0.25rem;
+}
+
+.form-control {
+    padding: 0.575rem 0.75rem;
+}
+
+// Same for the select arrow. Any [data-bs-theme] ancestor gives this the same specificity as
+// Bootstrap's dark rule, and it comes later.
+@include theme-vars(
+    (convrtr-select-indicator: escape-svg($form-select-indicator)),
+    (convrtr-select-indicator: escape-svg($form-select-indicator-dark))
+);
+[data-bs-theme] .form-select {
+    --bs-form-select-bg-img: var(--convrtr-select-indicator);
+}
+
+.form-select {
+    width: 5.82rem;
+    padding: 0.66rem 0.5rem;
+    font-size: 1rem;
+
+    &--large {
+        width: 10rem;
+    }
+}
+
+.input-group > .form-select {
+    width: auto;
+    padding: 0.66rem 2.25rem 0.66rem 0.5rem;
+}
+
+.card-label,
+.form-switch .form-check-input,
+.form-check-label,
+.input-group-text {
+    cursor: pointer;
+}
+
+.was-validated textarea.form-control.ld-warning:invalid,
+textarea.form-control.is-invalid.ld-warning {
+    background-position: top calc(0.375em + 0.1875rem) right calc(0.875em + 0.3875rem);
+}

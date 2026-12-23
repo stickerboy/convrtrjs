@@ -1,0 +1,19 @@
+// What the site has saved in the browser, on the Privacy page (privacy.md, site/privacy.js). It's the same fold and list
+// as Settings → Your data (.tool-fold, .settings-data in pages/_settings.scss), so the two pages match; this only fits
+// it to the page's text.
+.privacy-saved {
+    max-width: 48rem;
+    margin-bottom: 1rem;
+
+    // A database icon before the title, as Settings' Your data heading has, to set it apart from the page's text
+    &__icon {
+        @extend %bi-centred;
+        color: var(--convrtr-accent);
+    }
+
+    // Each key as it's saved, in a code chip, so it can be matched to what the browser's own tools show
+    &__list dt code {
+        font-size: 0.875em;
+        overflow-wrap: anywhere;
+    }
+}

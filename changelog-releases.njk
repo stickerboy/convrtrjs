@@ -1,0 +1,7 @@
+---
+# Every release, for the changelog's search and sort (assets/js/site/changelog.js, config/changelog.js)
+permalink: /changelog/releases.json
+eleventyExcludeFromCollections: true
+layout: false
+---
+{{ collections.versions | releasesJson(labels.labels) }}

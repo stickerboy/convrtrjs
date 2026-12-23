@@ -1,0 +1,29 @@
+{#- The UI kit's badges section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{% set badgeHtml %}
+<div class="badges flex-wrap">
+    {%- for label in labels.labels %}
+    <span class="badge git-badge badge-{{ label.key }}">{{ label.key }}</span>
+    {%- endfor %}
+</div>
+<div class="badges flex-wrap mt-3">
+    {%- for tag in ["tools", "landing-page", "changelog", "community", "misc"] %}
+    <span class="badge badge-{{ tag }}">{{ tag }}</span>
+    {%- endfor %}
+    <span class="badge text-bg-convrtr">12 results</span>
+</div>
+{% endset %}
+{% macro badges(t) %}
+<p class="small text-body-secondary mb-2">Filter chips, as in the search and changelog panels: press one to filter by it.</p>
+<div class="filter-chips mb-4" role="group" aria-label="Section filters" data-kit-chips>
+    <button type="button" class="filter-chip" aria-pressed="true">Ciphers <span class="filter-chip__count">9</span></button>
+    <button type="button" class="filter-chip" aria-pressed="false">Hex <span class="filter-chip__count">3</span></button>
+    <button type="button" class="filter-chip" aria-pressed="false">ONI <span class="filter-chip__count">7</span></button>
+</div>
+{{ badgeHtml }}
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(badges) }}
+{% endcall %}

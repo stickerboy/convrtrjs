@@ -1,0 +1,110 @@
+---
+title: Convrtrs
+customPermalink: /convrtrs/
+tags: tools
+summary: >-
+    Converts text to and from binary, hex, Base64, decimal, Morse and more, in every format at once.
+---
+{% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/delimiter.njk" import delimiter %}
+{% set filename = page.fileSlug %}
+{% set intro %}
+    <p>Binary, Hexadecimal, Base64, Decimal, Morse and Morsenary each have their own page too, with more about the format and settings there's no room for here, such as 7-bit binary or Morse written as dit and dah. The button at the top right of their box opens it in a new tab, with the box's text. When Binary, Hexadecimal, Base64 or Decimal leaves out characters that aren't part of the format, a line under the box says how many, with a link to the format's page, which lists them all. The button on Reverse and ROT13 opens the tool that does the same, Text tools or the Caesar cipher, with the box's text.</p>
+    <p>You can copy any box, or download it as a text file. Turn on Live typing to convert as you type, without pressing a button, for text up to 20,000 characters. To keep the page quick, a box over 100,000 characters shows how long it is instead of its text: Show it shows the text, and Copy and Download use all of it.</p>
+    <p>With Chain decoders on, each Decode button sends its result to the Text box. This is useful when text has been through several encoding steps, such as <code class="tool-example">Text</code> &srarr; <code class="tool-example">Binary</code> &srarr; <code class="tool-example">Base64</code> &srarr; <code class="tool-example">Reverse</code> &srarr; <code class="tool-example">Hexadecimal</code>, so you can quickly decode your puzzle a step at a time, without copying and pasting between boxes.</p>
+{% endset %}
+{% call toolSection(intro) %}
+<div class="d-flex flex-wrap gap-2 column-gap-4 mb-3">
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="liveTyping">
+        <label class="form-check-label" for="liveTyping">Live typing</label>
+    </div>
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="chainDecoders">
+        <label class="form-check-label" for="chainDecoders">Chain decoders</label>
+    </div>
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="convrtrsKeep" aria-describedby="convrtrsKeepHint">
+        <label class="form-check-label" for="convrtrsKeep">Keep my work <small class="text-body-secondary ms-1" id="convrtrsKeepHint" data-keep-hint></small></label>
+    </div>
+    {#- Says the work was brought back, with Clear it and Undo (ui/work.js); takes no room while it's empty #}
+    <span class="tool-work small w-100" id="convrtrsWork" aria-live="polite"></span>
+</div>
+{#- One announcement per conversion, rather than one per box, for screen readers #}
+<p class="visually-hidden" aria-live="polite" id="convrtrsAnnounce"></p>
+{#- Columns follow the space the cards have, not the window, as the sidebar takes a share of it #}
+<div class="convrtr-cards">
+<div class="convrtr-cards__grid">
+    {% for tool in convrtrs %}
+    {% if convrtrs.length %}
+    <div>
+        {#- Cards fill their row, and each box grows into the spare height, so a two-line status in one card keeps the
+            buttons level across the row #}
+        <div class="card shadow-sm h-100" id="{{ filename }}-{{ tool.id }}">
+            <div class="card-body d-flex flex-column">
+                {#- The format's name and a one-line hint, then any setting and the link to the format's own page, each at
+                    least 44px square #}
+                <div class="convrtr-head">
+                    <div class="convrtr-head__titles">
+                        <label class="card-label" for="form-{{ tool.id }}">{{ tool.cardLabel }}</label>
+                        <span class="convrtr-head__hint" id="{{ filename }}-{{ tool.id }}-hint">{{ tool.hint }}</span>
+                    </div>
+                    {% if tool.id == "hex" %}
+                    <label class="visually-hidden" for="{{ filename }}Delimiter">Hex delimiter</label>
+                    {{ delimiter(filename) }}
+                    {% endif %}
+                    {% if tool.id == "morsenary" %}
+                    <label class="visually-hidden" for="morsenarySetting">Morsenary digits</label>
+                    <select id="morsenarySetting" class="form-select" autocomplete="off">
+                        <option value="default" selected="">. = 0</option>
+                        <option value="flipped">- = 0</option>
+                    </select>
+                    {% endif %}
+                    {%- if tool.page %}
+                    {#- The format's own page, which says more about it, opened in a new tab with the box's text (ui/format-link.js) #}
+                    <a class="convrtr-head__page" href="/convrtrs/{{ tool.id }}/" target="_blank" rel="noopener" data-format-link="{{ tool.id }}"
+                        aria-label="Open {{ tool.cardLabel }} in its own page, in a new tab" title="Open in its own page">
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    {%- elif tool.link %}
+                    {#- The tool that does the same, with its settings, opened in a new tab with the box's text #}
+                    <a class="convrtr-head__page" href="{{ tool.link.href }}" target="_blank" rel="noopener" data-page-link="{{ tool.id }}"
+                        aria-label="{{ tool.link.label }}, in a new tab" title="{{ tool.link.label }}">
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    {%- endif %}
+                </div>
+                <textarea placeholder="{{ tool.placeholder }}" rows="5" id="form-{{ tool.id }}" class="form-control flex-grow-1 data-to-copy active" autocomplete="off"
+                    aria-describedby="{{ filename }}-{{ tool.id }}-hint {{ filename }}-{{ tool.id }}-status"></textarea>
+                {#- Where the box's text came from (or what's wrong with it), and its length #}
+                <div class="convrtr-status">
+                    <span id="{{ filename }}-{{ tool.id }}-status"></span>
+                    <span data-count>0 characters</span>
+                </div>
+                {#- The buttons wrap, with the group staying on the right, when the card is too narrow for both on one line #}
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mt-2">
+                    {% if loop.first == true %}
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="{{ tool.buttonLabel }}">
+                        <button type="button" class="btn btn-md btn-convrtr" id="{{ tool.buttonId }}" aria-label="{{ tool.buttonLabel }}">Encode</button>
+                    </span>
+                    {% else %}
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="{{ tool.buttonLabel }}">
+                        <button type="button" class="btn btn-md btn-light" id="{{ tool.buttonId }}" aria-label="{{ tool.buttonLabel }}">
+                            Decode
+                        </button>
+                    </span>
+                    {% endif %}
+                    <div class="btn-group ms-auto">
+                        <button type="button" class="btn btn-md btn-light btn-select" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Select All" data-bs-original-title="Select All"><i class="bi bi-check2-square" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-md btn-light btn-copy" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Copy to clipboard" data-bs-original-title="Copy to clipboard"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-md btn-light btn-download" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Download" data-bs-original-title="Download"><i class="bi bi-download" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+</div>
+{% endcall %}

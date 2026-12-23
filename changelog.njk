@@ -1,0 +1,55 @@
+---
+title: Changelog
+# Lists every release and the changelog tags in the sidebar panel
+sidebarPanel: changelog
+description: History of feature releases, changes and bug fixes. Click on an item to see the full changelog details.
+tags: changelog
+pagination:
+  data: collections.versions
+  size: 15
+  alias: versions
+  label: Changelog navigation
+permalink: "changelog/{% if pagination.pageNumber > 0 %}{{ pagination.pageNumber + 1 }}/{% endif %}index.html"
+eleventyComputed:
+  description: "{{ description }}<br />You can also view the full list of releases on <a href='{{ pkg.releases.url }}' class='text-convrtr'>GitHub</a>"
+  changelogTitle: "{% if pagination.pageNumber > 0 %} | Page {{ pagination.pageNumber + 1 }}{% endif %}"
+---
+
+{% set filename = page.fileSlug %}
+<section id="{{ filename }}" class="section"{%- if filename == "changelog" -%} data-pagefind-weight="0.1"{%- endif -%}>
+    <div class="py-4 px-3 px-sm-4">
+        {#- Search and sort cover every release, so they're drawn by assets/js/site/changelog.js, which shows them #}
+        <form class="release-search" data-release-search role="search" aria-label="Search the changelog" hidden>
+            <label class="release-search__field">
+                <span class="form-label">Search</span>
+                <input type="search" class="form-control" id="releaseSearch" name="q" placeholder="A version, or words in its notes, such as Morse" autocomplete="off">
+            </label>
+            <label class="release-search__field release-search__field--sort">
+                <span class="form-label">Sort</span>
+                <select class="form-select" id="releaseSort" name="sort" autocomplete="off">
+                    <option value="version" selected>Newest version first</option>
+                    <option value="date">Newest date first</option>
+                    <option value="oldest">Oldest first</option>
+                </select>
+            </label>
+        </form>
+        <div class="release-status" data-release-status aria-live="polite" hidden>
+            <span data-release-count></span>
+            <button type="button" class="btn btn-light" data-release-clear>Clear search</button>
+        </div>
+
+        {% set counts = collections.versions | yearCounts %}
+        {% set releases = versions %}
+        {% include "partials/release-list.njk" %}
+
+        <p class="px-2 mt-4">
+            <a href="/tags" class="text-convrtr">See the full list of tags</a>
+        </p>
+
+        <div data-release-pages>
+            {% from "macros/pagination.njk" import paginationNav %}
+            {{ paginationNav(pagination) }}
+        </div>
+    </div>
+</section>
+<script type="module" src="/assets/js/site/changelog.js"></script>

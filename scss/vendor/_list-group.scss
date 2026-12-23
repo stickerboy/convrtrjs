@@ -1,0 +1,22 @@
+@use "sass:list";
+@use "sass:map";
+
+// Bootstrap's list group, with only the colour variants the site uses (.list-group-item-success and so on), which
+// scripts/utilities.mjs lists in $convrtr-list-group-colors. Its loop makes one for every theme colour, so the theme
+// colours are cut down to those while it's imported, then put back. Imported by vendor/_bootstrap.scss, and by
+// search.scss for Pagefind's results, which extend it.
+$convrtr-all-theme-colors: $theme-colors;
+$convrtr-list-group-theme: ();
+@each $name, $value in $theme-colors {
+    @if list.index($convrtr-list-group-colors, "#{$name}") {
+        $convrtr-list-group-theme: map.merge($convrtr-list-group-theme, ($name: $value));
+    }
+}
+$theme-colors: $convrtr-list-group-theme;
+@import "bootstrap-scss/list-group";
+$theme-colors: $convrtr-all-theme-colors;
+
+// Bootstrap gives linked list items no transition, so their hover and pressed colours fade like the site's buttons do
+.list-group-item-action {
+    transition: color $convrtr-transition-duration ease-in-out, background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out;
+}

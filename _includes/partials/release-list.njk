@@ -1,0 +1,35 @@
+{#-
+    Changelog entries grouped by the year they came out, on the changelog list and its tag pages. Each row has the
+    version, its date, a summary of what changed (config/changelog.js) and its tags, which link to their tag pages.
+    Search and sort draw the same markup in the browser (assets/js/site/changelog.js).
+
+    releases: the entries to list. counts: how many came out each year, for the year headings.
+-#}
+<div class="release-list" data-release-list>
+    {%- for group in releases | groupByYear %}
+    <h2 class="release-list__year">{{ group.year }} <span>{{ counts[group.year] }} release{% if counts[group.year] != 1 %}s{% endif %}</span></h2>
+    <ol class="release-list__items">
+        {%- for version in group.items %}
+        <li class="release">
+            <a class="release__version" href="{{ version.url }}">{{ version.data.title }}</a>
+            <time class="release__date" datetime="{{ version.date | dateISO }}">{{ version.date | dayMonth }}</time>
+            <p class="release__summary">
+                {%- for part in version | releaseSummary -%}
+                {%- if not loop.first %} · {% endif -%}
+                {%- if part.count %}<b>{{ part.count }}</b> {% endif %}{{ part.label }}
+                {%- endfor -%}
+            </p>
+            {%- if version.data.tags %}
+            <ul class="release__tags" aria-label="Tags">
+                {%- for tag in version.data.tags %}
+                {%- set key = tag | lower | trim %}
+                {%- set label = labels.labels | where("key", key) | first %}
+                <li><a class="release-tag badge-{{ key }}" href="/changelog/tag/{{ key }}/" title="{{ label.description }}">{{ label.friendlyName or key }}</a></li>
+                {%- endfor %}
+            </ul>
+            {%- endif %}
+        </li>
+        {%- endfor %}
+    </ol>
+    {%- endfor %}
+</div>

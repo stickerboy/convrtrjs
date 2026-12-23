@@ -1,0 +1,23 @@
+---
+title: Hash
+tags: tools
+summary: >-
+    Makes hashes of text with a range of algorithms, such as MD5, SHA-1, SHA-256 and SHA-3, and checks a hash against them.
+---
+{% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% set filename = page.fileSlug %}
+{% set intro %}
+    <p>Hashes are made in your browser with <a href="https://github.com/paulmillr/noble-hashes" class="text-convrtr">noble-hashes</a>, an audited JavaScript hashing library. Its GitHub page has more about the library and the hashes it supports.</p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Hash algorithms", placeholder = "Example: Hello World → b10a8db164e0754105b7a99be72e3fe5 (MD5)", layout = "list", listLabel = "Hashes") %}
+<button class="btn btn-convrtr" type="button" id="{{ filename }}Run">Generate</button>
+{#- Finds which algorithm made a hash: the row that matches is highlighted #}
+<div class="input-group hash-check">
+    <label class="input-group-text" for="{{ filename }}Check">Check a hash</label>
+    <input type="text" class="form-control font-monospace" id="{{ filename }}Check" placeholder="Paste a hash to find its algorithm" autocomplete="off" spellcheck="false" aria-describedby="{{ filename }}CheckResult">
+</div>
+<span class="hash-check__result" id="{{ filename }}CheckResult" role="status"></span>
+{% endcall %}
+{% endcall %}

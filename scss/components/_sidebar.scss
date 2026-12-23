@@ -1,0 +1,345 @@
+// The site sidebar (macros/sidebar.njk): a rail of categories and a panel listing the open category's pages.
+// It fills its container; layout/_sidebar.scss places it on the page.
+.sidebar {
+    --sidebar-rail-width: 5rem;
+    --sidebar-panel-width: 16rem;
+    display: flex;
+    height: 100%;
+    background-color: var(--convrtr-surface-alt);
+}
+
+// Shared by the rail items and panel links
+%sidebar-target {
+    color: var(--bs-body-color);
+    text-decoration: none;
+    border-radius: var(--bs-border-radius-lg);
+    // The outline is always there and fades in on focus, as the background does on hover
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: color $convrtr-transition-duration ease-in-out, background-color $convrtr-transition-duration ease-in-out, outline-color $convrtr-transition-duration ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--convrtr-accent-subtle);
+    }
+    &:focus-visible {
+        outline-color: var(--convrtr-accent);
+    }
+    // Forced colours paint transparent outlines, so only the focused item keeps one
+    @media (forced-colors: active) {
+        outline-style: none;
+
+        &:focus-visible {
+            outline-style: solid;
+        }
+    }
+    &[aria-expanded="true"],
+    &[aria-current="page"],
+    &[aria-current="location"] {
+        color: var(--convrtr-accent-on-selected);
+        background-color: var(--convrtr-accent-selected);
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--convrtr-accent-subtle-hover);
+        }
+    }
+}
+
+// The rail sits above the panel, so the panel slides out from under it
+.sidebar-rail {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    width: var(--sidebar-rail-width);
+    padding: 0.5rem 0.375rem;
+    margin: 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+    background-color: var(--convrtr-surface-alt);
+    border-right: var(--bs-border-width) solid var(--bs-border-color);
+
+    // Site links sit at the bottom of the rail
+    &__end {
+        padding-top: 0.5rem;
+        margin-top: auto;
+        border-top: var(--bs-border-width) solid var(--bs-border-color);
+    }
+
+    &__item {
+        @extend %sidebar-target;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        aspect-ratio: 1;
+        padding: 0.375rem 0;
+        font-size: 0.71875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        background: none;
+        border: 0;
+
+        .bi {
+            font-size: 1.375rem;
+            line-height: 1;
+            color: var(--convrtr-accent);
+        }
+
+        // Marks the category the current page is in, whichever category the panel shows
+        &.active::before {
+            position: absolute;
+            top: 25%;
+            bottom: 25%;
+            left: -0.375rem;
+            width: 0.1875rem;
+            content: "";
+            background-color: var(--convrtr-accent);
+            border-radius: 0 var(--bs-border-radius-sm) var(--bs-border-radius-sm) 0;
+        }
+    }
+
+    &__label {
+        max-width: 100%;
+    }
+}
+
+%sidebar-panel-closed {
+    margin-right: calc(-1 * var(--sidebar-panel-width));
+    visibility: hidden;
+    transform: translateX(-100%);
+}
+
+.sidebar-panel {
+    flex-shrink: 0;
+    width: var(--sidebar-panel-width);
+    padding: 1rem 0.625rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    border-right: var(--bs-border-width) solid var(--bs-border-color);
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: transform $convrtr-transition-duration ease, margin-right $convrtr-transition-duration ease, visibility 0s;
+    }
+
+    // Closed, it slides behind the rail and gives up its width, then hides so it leaves the tab order
+    .sidebar[data-panel="closed"] & {
+        @extend %sidebar-panel-closed;
+        transition-delay: 0s, 0s, $convrtr-transition-duration;
+    }
+
+    // Top right, level with the title, which wraps around it. It scrolls with the list, so it never covers a link.
+    &__close {
+        @extend %sidebar-target;
+        display: grid;
+        float: right;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        margin: -0.5rem 0 0;
+        color: var(--bs-secondary-color);
+        background: none;
+        border: 0;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-emphasis-color);
+        }
+
+        .bi {
+            @extend %bi-centred;
+        }
+    }
+
+    &__title {
+        padding: 0 0.625rem;
+        margin: 0 0 0.125rem;
+        font-size: $h4-font-size;
+        font-weight: $display-font-weight;
+        line-height: $display-line-height;
+
+        a {
+            color: var(--bs-emphasis-color);
+            // The underline is always there and fades in, as icon links do
+            text-decoration: underline;
+            text-decoration-color: transparent;
+            text-underline-offset: 0.2em;
+            transition: text-decoration-color $convrtr-transition-duration ease;
+
+            &:hover,
+            &[aria-current="page"] {
+                text-decoration-color: currentcolor;
+            }
+        }
+    }
+
+    &__count {
+        padding: 0 0.625rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.8125rem;
+        color: var(--bs-secondary-color);
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    &__link {
+        @extend %sidebar-target;
+        display: block;
+        padding: 0.5rem 0.625rem;
+        border-radius: var(--bs-border-radius);
+
+        &[aria-current="page"],
+        &[aria-current="location"] {
+            font-weight: 600;
+        }
+    }
+
+    // Pages under a page, such as Convrtrs' format pages: indented in a shaded group, so they read as part of it
+    &__sublist {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        padding: 0.25rem;
+        margin: 0.25rem 0 0.25rem 0.75rem;
+        list-style: none;
+        border-radius: var(--bs-border-radius-lg);
+        background-color: var(--convrtr-surface-group);
+
+        .sidebar-panel__link {
+            font-size: 0.9375rem;
+
+            // The menu's usual hover tint is too close to the group's shade to see, so these take the selected tint
+            &:hover,
+            &:focus-visible {
+                background-color: var(--convrtr-accent-selected);
+            }
+
+            // The current page stands out of the group as a raised pill, in the brand colour, and stays so on hover
+            &[aria-current="page"],
+            &[aria-current="page"]:hover,
+            &[aria-current="page"]:focus-visible {
+                background-color: var(--convrtr-surface);
+            }
+        }
+    }
+
+    // Headings within a page's own panel content, such as the search filters' groups
+    &__heading {
+        padding: 0 0.625rem;
+        margin: 1.25rem 0 0.5rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--bs-secondary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+
+        .sidebar-panel__count + & {
+            margin-top: 0.75rem;
+        }
+    }
+
+    &__chips {
+        padding: 0 0.625rem;
+    }
+
+    &__more {
+        padding: 0 0.625rem;
+        margin: 1rem 0 0;
+        font-size: 0.8125rem;
+
+        a {
+            font-weight: 600;
+            color: var(--convrtr-accent);
+            text-decoration: underline;
+            text-decoration-color: transparent;
+            text-underline-offset: 0.2em;
+            transition: text-decoration-color $convrtr-transition-duration ease;
+
+            &:hover,
+            &[aria-current="page"] {
+                text-decoration-color: currentcolor;
+            }
+        }
+    }
+}
+
+// The changelog panel's major versions (partials/panels/changelog.njk): each opens to list its releases
+.version-group {
+    & + & {
+        margin-top: 0.25rem;
+    }
+
+    &__summary {
+        @extend %sidebar-target;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        padding: 0.5rem 0.625rem;
+        font-weight: 600;
+        list-style: none;
+        cursor: pointer;
+        border-radius: var(--bs-border-radius);
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        .bi {
+            font-size: 0.75rem;
+            color: var(--convrtr-accent);
+            transition: transform $convrtr-transition-duration ease-in-out;
+
+            [open] > & {
+                transform: rotate(90deg);
+            }
+        }
+    }
+
+    &__count {
+        margin-left: auto;
+        font-size: 0.75rem;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        color: var(--bs-secondary-color);
+    }
+
+    &__list {
+        gap: 0.125rem;
+        padding: 0.25rem 0 0.25rem 1.25rem;
+    }
+
+    &__link {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-block: 0.375rem;
+        font-variant-numeric: tabular-nums;
+
+        time {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: var(--bs-secondary-color);
+        }
+        // On the selected green the grey is under 7:1 in dark mode, so the date takes the link's own colour
+        &[aria-current] time {
+            color: inherit;
+        }
+    }
+    // Slides open and closed like every fold (base/_base.scss)
+}

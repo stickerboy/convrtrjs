@@ -1,0 +1,36 @@
+{#- The UI kit's results section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Results: folds, and the figures and sortable tables the frequency tools draw (ui/frequencies.js, filled by ui-kit.js) -#}
+{% macro results(t) %}
+<h3 class="h6">Folds</h3>
+<p class="small text-body-secondary">A group of results that opens and closes, with what's in it on the right, as in the Exif reader.</p>
+<div class="mb-4">
+    <details class="tool-fold" open>
+        <summary><i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i>Camera<small>4 tags</small></summary>
+        <div class="p-3">Make: Apple · Model: iPhone 13 · Exposure: 1/120 s · f/1.6</div>
+    </details>
+    <details class="tool-fold">
+        <summary><i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i>Location<small>3 tags</small></summary>
+        <div class="p-3">55.8642, -4.2518 · 38 m</div>
+    </details>
+</div>
+<h3 class="h6">More about this tool</h3>
+<p class="small text-body-secondary">The fold under each tool's summary (macros/tool.njk), with its intro, examples and links. Its underline fades in on hover and focus.</p>
+<div class="mb-4">
+    <p class="tool-summary">Shifts each letter a set number of places along the alphabet.</p>
+    <details class="tool-about">
+        <summary><i class="bi bi-chevron-right tool-about__chevron" aria-hidden="true"></i>More about this tool<span class="visually-hidden">: Caesar cipher</span></summary>
+        <div class="tool-about__body">
+            <p>A shift of 3 turns <code class="tool-example">HELLO</code> into <code class="tool-example">KHOOR</code>. Letters keep their case, and anything that isn't a letter stays as it is.</p>
+        </div>
+    </details>
+</div>
+<h3 class="h6">Figures and tables</h3>
+<p class="small text-body-secondary">What the frequency tools show: figures first, then tables that sort by any column. With more than one table, each is in a fold.</p>
+<div class="tool-pane__analysis" id="kit{{ t }}Frequencies" data-kit-frequencies></div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(results) }}
+{% endcall %}

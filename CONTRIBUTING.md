@@ -58,6 +58,42 @@ git checkout -b my-feature
 ### Make your changes
 Make your changes locally. Please follow the existing code style and add tests if applicable.
 
+### Running it locally
+You'll need [Node.js](https://nodejs.org/) 26, the version in `.nvmrc`, which the site is published with. Install the dependencies once:
+
+```bash
+npm install
+```
+
+Start the site at [http://localhost:8088](http://localhost:8088). It rebuilds when you save a template, script or Markdown file, and builds the search index too:
+
+```bash
+npm run serve
+```
+
+The styles are built separately from the site. After changing anything in `scss/`, or using a class in a template or script that the site hasn't used before, rebuild them:
+
+```bash
+npm run sass:prod
+```
+
+This writes `assets/css/main.css` and `assets/css/search.css`. Before it does, it works out which Bootstrap Icons and which Bootstrap utility and grid classes the site uses, as the stylesheet and icon font only include those. So if a new class such as `d-lg-none` or a new icon does nothing, rebuild the styles. (`npm run sass:dev` watches for changes and writes readable CSS to `assets/devcss/` instead, which isn't committed.)
+
+Run the tests before you commit. They also fail if the styles or icon font are out of date, so if a test asks you to, run `npm run sass:prod` again:
+
+```bash
+npm test
+```
+
+The built styles are committed along with your changes, so include any of these that changed:
+- `assets/css/main.css` and `assets/css/search.css`
+- `assets/fonts/bootstrap-icons.woff2` and `scss/vendor/_bootstrap-icons.scss`
+- `scss/abstracts/_utilities-used.scss`
+
+The UI kit, at `/ui-kit/` on the local site, shows the palette, theme tokens and components in the light and dark themes side by side, a page for each, so it's a quick way to check a style change everywhere it's used. To add a page, add it to `_data/uiKit.js` and put its demo in `_includes/ui-kit/sections/`.
+
+The site itself, in `_site/`, isn't committed. When changes reach `main`, GitHub runs the tests, builds the site and publishes it. It uses the committed styles rather than building them, which is why they need committing.
+
 ### Commit your changes
 
 ```bash

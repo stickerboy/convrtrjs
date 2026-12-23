@@ -1,0 +1,45 @@
+---
+title: Periodic elements
+tags: tools
+heading: "Elements"
+summary: >-
+    Converts element values from one property to another, such as atomic numbers to names or symbols.
+---
+{% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% set filename = page.fileSlug %}
+{% set intro %}
+    <p>Only some element properties can be converted. Separate values with spaces, new lines, commas, colons, semicolons or hyphens: they can be mixed, but they're needed, and each is kept as it was in the result. Values are matched ignoring case, so se, Se and SE all find selenium. Atomic masses and melting and boiling points can be typed rounded, so an atomic mass of 1.01 finds hydrogen (1.008). Melting and boiling points are in kelvin. Where several elements share a value, such as curium and berkelium's atomic mass of 247, all of them are given, separated by /. The swap button turns the conversion round.</p>
+    <p class="tool-about__credit">Data from <a href="https://github.com/Bowserinator/Periodic-Table-JSON" class="text-convrtr">Bowserinator / Periodic-Table-JSON</a>, under the <a href="https://creativecommons.org/licenses/by-sa/3.0/" class="text-convrtr">Creative Commons Attribution-ShareAlike 3.0 License</a>.</p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Periodic elements", placeholder = "Example: 34,7,52,7,58 [Atomic number] → Se,N,Te,N,Ce", actions = [{ id: filename + "Run", label: "Convert" }]) %}
+<div class="tool-field">
+    <label class="tool-field__label" for="elementPropFrom">From</label>
+    <select class="form-select" id="elementPropFrom" autocomplete="off">
+        <option value="symbol">Element symbol</option>
+        <option value="name">Element name</option>
+        <option value="number" selected>Atomic number</option>
+        <option value="atomic_mass">Atomic mass</option>
+        <option value="melt">Melting point</option>
+        <option value="boil">Boiling point</option>
+    </select>
+</div>
+<button type="button" class="btn btn-outline-convrtr tool-swap" id="elementPropSwap" aria-label="Swap from and to" title="Swap from and to"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></button>
+<div class="tool-field">
+    <label class="tool-field__label" for="elementPropTo">To</label>
+    <select class="form-select" id="elementPropTo" autocomplete="off">
+        <option value="symbol" selected>Element symbol</option>
+        <option value="name">Element name</option>
+        <option value="number">Atomic number</option>
+        <option value="atomic_mass">Atomic mass</option>
+        <option value="melt">Melting point</option>
+        <option value="boil">Boiling point</option>
+    </select>
+</div>
+<div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" role="switch" id="removeDelimiters">
+    <label class="form-check-label" for="removeDelimiters">Remove delimiters</label>
+</div>
+{% endcall %}
+{% endcall %}

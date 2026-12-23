@@ -1,0 +1,43 @@
+// Places the sidebar (components/_sidebar.scss) beside the page. From md up it takes the first grid column and its
+// width follows the panel, so opening the panel pushes the page across; below md it is a drawer over the page.
+.sidebar-grid {
+    grid-template-columns: 0 minmax(0, 1fr);
+
+    @include media-breakpoint-up(md) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+}
+
+.nav-bar {
+    height: calc(100vh - var(--navbar-height));
+    margin-top: var(--navbar-height);
+    overflow: hidden;
+
+    @include media-breakpoint-down(md) {
+        position: fixed;
+        top: var(--navbar-height);
+        left: 0;
+        z-index: $zindex-sticky;
+        max-width: 100%;
+        margin-top: 0;
+        visibility: hidden;
+        box-shadow: $box-shadow-lg;
+        transform: translateX(-100%);
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: transform $convrtr-transition-duration ease, visibility 0s $convrtr-transition-duration;
+        }
+
+        .sidebar-grid.drawer-open & {
+            visibility: visible;
+            transform: none;
+            transition-delay: 0s;
+        }
+    }
+}
+
+// Set from <head> when the panel was left closed, so it doesn't show and then close once the sidebar script runs
+[data-sidebar-panel="closed"] .nav-bar .sidebar-panel {
+    @extend %sidebar-panel-closed;
+    transition: none;
+}

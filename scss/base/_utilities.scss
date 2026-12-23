@@ -1,0 +1,25 @@
+// Brand utilities that Bootstrap doesn't generate from the "convrtr" theme colour
+
+// Links that should stand out from body text in the same way in both colour modes
+.text-convrtr-link {
+    color: var(--bs-link-color) !important;
+    transition: color $convrtr-transition-duration ease-in-out, text-decoration-color $convrtr-transition-duration ease-in-out;
+
+    &:hover {
+        color: var(--bs-link-hover-color) !important;
+    }
+}
+
+.hidden {
+    @extend .d-none;
+}
+
+// Red text at 7:1 in both colour modes (--convrtr-danger-text in base/_root.scss), and the deeper red fill behind white
+// text, such as a toast's header for an error
+.text-danger {
+    color: var(--convrtr-danger-text) !important;
+}
+.text-bg-danger {
+    color: $white !important;
+    background-color: $convrtr-danger-fill !important;
+}

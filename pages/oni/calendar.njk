@@ -1,0 +1,18 @@
+---
+title: ONI calendar
+tags: tools
+heading: "Calendar"
+summary: >-
+    Picks characters out of a data string at positions set by calendar-like offsets.
+---
+{% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% set filename = page.fileSlug %}
+{% set intro %}
+    <p>Takes the character at position 31, then 60, 92, 123, 155 and so on, counting from 0. The gaps follow the lengths of the months in a year that isn't a leap year, with one more added each month, and carry on through as many years as the data lasts. Data shorter than 32 characters gives nothing.</p>
+    <p>Positions count whole characters, so an emoji is one character.</p>
+    <p>In the browser console: <code class="tool-example">convrtr.{{ filename }}(string)</code></p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Calendar", placeholder = "A data string of at least 32 characters", actions = [{ id: filename + "Run", label: "Pick characters" }]) %}{% endcall %}
+{% endcall %}

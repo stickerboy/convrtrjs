@@ -1,0 +1,31 @@
+---
+title: Hexadecimal
+customPermalink: /convrtrs/hex/
+tags: tools
+summary: >-
+    Decodes and encodes hex on its own, with settings Convrtrs has no room for, so <code class="tool-example">48 69</code> becomes <code class="tool-example">Hi</code>.
+---
+{% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% from "macros/delimiter.njk" import delimiter %}
+{% set filename = page.fileSlug %}
+{% set intro %}
+    <p>Hexadecimal writes each byte as two digits from 0-9 and a-f. Paste hex with any of the usual delimiters between bytes (spaces, hyphens, colons, commas, semicolons, new lines, \x, 0x or %), or none, even mixed. Each run of digits is read in pairs from the left, and a digit left over gets a 0 in front, so <code class="tool-example">486</code> is 48 06. Anything else, such as letters past f hidden in it, is left out, and listed under the input so none of it is lost.</p>
+    <p>Delimiter and Letters choose how Encode writes hex, and how the Hex tab shows it. Encode reads the input as text.</p>
+    <p>More on the <a href="https://en.wikipedia.org/wiki/Hexadecimal" class="text-convrtr">hexadecimal</a> Wikipedia page.</p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Hexadecimal", placeholder = "Example: 48 69", tabs = ["Text", "Hex", "Binary", "Base64", "Decimal"], actions = [{ id: filename + "Decode", label: "Decode" }, { id: filename + "Encode", label: "Encode" }]) %}
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Delimiter">Delimiter</label>
+    {{ delimiter(filename) }}
+</div>
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Case">Letters</label>
+    <select class="form-select" id="{{ filename }}Case" autocomplete="off">
+        <option value="lower" selected>Lower case (6f)</option>
+        <option value="upper">Upper case (6F)</option>
+    </select>
+</div>
+{% endcall %}
+{% endcall %}

@@ -1,0 +1,14 @@
+{#-
+    The cookie card: asks whether Google Analytics may run, and nothing of Google's loads until the visitor allows it.
+    Hidden until site/consent.js finds no choice from the last year, or the footer's Cookie settings opens it. Both
+    buttons look the same, so neither answer is easier to give. Early in the page, so it's near the start of the tab
+    order, though it shows in the corner. ui/consent.js loads Google's tag with the property's id from data-ga-id.
+#}
+<section class="consent" id="consent" aria-labelledby="consentTitle" aria-describedby="consentText" data-ga-id="{{ pkg.ga }}" data-pagefind-ignore="all" tabindex="-1" hidden>
+    <h2 class="consent__title" id="consentTitle">Analytics cookies</h2>
+    <p class="consent__text" id="consentText">{{ pkg.sitename }} would like to use Google Analytics to see which tools people use. It only loads if you allow it. It sets cookies and sends visit details to Google. What you type and the files you open never leave your browser. <a class="text-convrtr" href="/community/privacy/">Privacy policy</a></p>
+    <div class="consent__actions">
+        <button type="button" class="btn btn-outline-convrtr" data-consent="refuse">Don't allow</button>
+        <button type="button" class="btn btn-outline-convrtr" data-consent="allow">Allow analytics</button>
+    </div>
+</section>

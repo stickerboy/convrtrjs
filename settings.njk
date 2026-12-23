@@ -1,0 +1,257 @@
+---
+title: Settings
+description: Choose how Convrtr looks and works for you. Changes save straight away, in this browser only.
+eleventyExcludeFromCollections: true
+sidebarPanel: settings
+settingsGroups:
+  - { id: appearance, title: Appearance }
+  - { id: tools, title: Tools }
+  - { id: defaults, title: Tool defaults }
+  - { id: categories, title: Category pages }
+  - { id: data, title: Your data }
+---
+{#-
+    Settings, in groups listed in the sidebar panel (partials/panels/settings.njk), and as a row of the same links above the groups when
+    the panel isn't showing. Each setting saves as soon as it changes, with the same keys and values as the control
+    elsewhere that sets it (the navbar's theme menu, the sidebar toggle, each tool's Live typing switch and each
+    section's collapse button), so the two always agree. assets/js/site/settings.js wires it up.
+#}
+{%- from "macros/delimiter.njk" import delimiter %}
+{%- macro savedNote(id) %}<span class="setting__saved" data-saved="{{ id }}" aria-hidden="true">Saved</span>{% endmacro %}
+{%- macro switchSetting(id, name, hint) %}
+<div class="setting">
+    <div class="setting__text">
+        <label class="setting__name" for="{{ id }}">{{ name }}</label>
+        <small class="setting__hint" id="{{ id }}-hint">{{ hint }}</small>
+    </div>
+    <div class="setting__end">
+        {{ savedNote(id) }}
+        <div class="form-check form-switch setting__control">
+            <input class="form-check-input" type="checkbox" role="switch" id="{{ id }}" aria-describedby="{{ id }}-hint">
+        </div>
+    </div>
+</div>
+{%- endmacro %}
+<section id="settings" class="section">
+    <div class="settings py-4 px-3 px-sm-4" data-settings>
+        <nav class="section-nav" aria-label="Settings groups">
+            {%- for group in settingsGroups %}
+            <a class="sidebar-panel__link" href="#{{ group.id }}" data-section-link="{{ group.id }}">{{ group.title }}</a>
+            {%- endfor %}
+        </nav>
+
+        <section class="settings-group" id="appearance" aria-labelledby="appearance-title">
+            <h2 class="settings-group__title" id="appearance-title"><i class="bi bi-palette" aria-hidden="true"></i>Appearance</h2>
+            <p class="settings-group__intro">How the site looks.</p>
+            <div class="setting">
+                <div class="setting__text">
+                    <span class="setting__name" id="settingTheme-label">Theme</span>
+                    <small class="setting__hint" id="settingTheme-hint">Auto follows your device. The theme menu in the navbar sets the same thing.</small>
+                </div>
+                <div class="setting__end">
+                {{ savedNote("settingTheme") }}
+                <div class="setting-segments setting__control" role="group" aria-labelledby="settingTheme-label" aria-describedby="settingTheme-hint" id="settingTheme">
+                    <button type="button" aria-pressed="false" data-value="auto"><i class="bi bi-circle-half" aria-hidden="true"></i>Auto</button>
+                    <button type="button" aria-pressed="false" data-value="light"><i class="bi bi-sun-fill" aria-hidden="true"></i>Light</button>
+                    <button type="button" aria-pressed="false" data-value="dark"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i>Dark</button>
+                </div>
+                </div>
+            </div>
+            {{ switchSetting("settingPanel", "Show the tool list beside the sidebar", "The list of a category's tools, next to the icons on the left, on wider screens. The button at the top left does the same.") }}
+            {{ switchSetting("settingReduceMotion", "Reduce motion", "Turns off the site's animations, such as folds opening and the sidebar sliding, even if your device doesn't ask for less motion.") }}
+            {{ switchSetting("settingCompact", "Compact layout", "Tighter spacing around page headings, tools and their boxes, so more of a tool fits on screen. Buttons stay 44px tall for touch.") }}
+        </section>
+
+        <section class="settings-group" id="tools" aria-labelledby="tools-title">
+            <h2 class="settings-group__title" id="tools-title"><i class="bi bi-sliders" aria-hidden="true"></i>Tools</h2>
+            <p class="settings-group__intro">How every tool behaves and shows its text.</p>
+            {{ switchSetting("settingLive", "Live typing", "Tools convert as you type, without pressing their button. Each tool's own switch changes this too.") }}
+            {{ switchSetting("settingConvrtrsLive", "Live typing in Convrtrs", "Convrtrs has its own switch, as converting into every format at once can be slow on long text.") }}
+            {{ switchSetting("settingAboutOpen", "Open “More about this tool” to start with", "Show each tool's examples and links without opening the fold.") }}
+            {{ switchSetting("settingMono", "Monospace text in the boxes", "Every character takes the same width, so hex, binary and Morse line up in columns.") }}
+            <div class="setting">
+                <div class="setting__text">
+                    <span class="setting__name" id="settingBoxSize-label">Text size in the boxes</span>
+                    <small class="setting__hint" id="settingBoxSize-hint">For long puzzle data, or reading on a small screen.</small>
+                </div>
+                <div class="setting__end">
+                    {{ savedNote("settingBoxSize") }}
+                    <div class="setting-segments setting__control" role="group" aria-labelledby="settingBoxSize-label" aria-describedby="settingBoxSize-hint" id="settingBoxSize">
+                        <button type="button" aria-pressed="false" data-value="small">Smaller</button>
+                        <button type="button" aria-pressed="false" data-value="normal">Normal</button>
+                        <button type="button" aria-pressed="false" data-value="large">Larger</button>
+                    </div>
+                </div>
+            </div>
+            <div class="setting">
+                <div class="setting__text">
+                    <label class="setting__name" for="settingDelimiter">Hex delimiter</label>
+                    <small class="setting__hint" id="settingDelimiter-hint">What goes between bytes when a tool writes hex. Each tool's delimiter dropdown starts on this.</small>
+                </div>
+                <div class="setting__end">
+                    {{ savedNote("settingDelimiter") }}
+                    <div class="setting__control">{{ delimiter("setting") }}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-group" id="defaults" aria-labelledby="defaults-title">
+            <h2 class="settings-group__title" id="defaults-title"><i class="bi bi-toggles" aria-hidden="true"></i>Tool defaults</h2>
+            <p class="settings-group__intro">What a tool's own options are set to when you open it. You can still change them on the tool.</p>
+            {{ switchSetting("settingChain", "Chain decoders in Convrtrs", "Each Decode button sends its result to the Text box, for text that's been encoded several times.") }}
+            {{ switchSetting("settingPreserve", "Preserve spaces in Text tools", "Keeps spaces in place on the tools marked with an asterisk.") }}
+            <div class="setting">
+                <div class="setting__text">
+                    <label class="setting__name" for="settingCaesarShift">Caesar shift</label>
+                    <small class="setting__hint" id="settingCaesarShift-hint">The shift the Caesar cipher starts on, from 1 to 25. ROT13 is a shift of 13.</small>
+                </div>
+                <div class="setting__end">
+                    {{ savedNote("settingCaesarShift") }}
+                    <input type="number" class="form-control setting__control setting__number" id="settingCaesarShift" min="1" max="25" value="3" inputmode="numeric" autocomplete="off" aria-describedby="settingCaesarShift-hint">
+                </div>
+            </div>
+            <div class="setting">
+                <div class="setting__text">
+                    <span class="setting__name" id="settingMorsenary-label">Morsenary digits in Convrtrs</span>
+                    <small class="setting__hint" id="settingMorsenary-hint">Which Morse mark stands for 0 when Convrtrs reads and writes Morsenary.</small>
+                </div>
+                <div class="setting__end">
+                    {{ savedNote("settingMorsenary") }}
+                    <div class="setting-segments setting__control" role="group" aria-labelledby="settingMorsenary-label" aria-describedby="settingMorsenary-hint" id="settingMorsenary">
+                        <button type="button" aria-pressed="false" data-value="default">. = 0</button>
+                        <button type="button" aria-pressed="false" data-value="flipped">- = 0</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-group" id="categories" aria-labelledby="categories-title">
+            <h2 class="settings-group__title" id="categories-title"><i class="bi bi-grid" aria-hidden="true"></i>Category pages</h2>
+            <p class="settings-group__intro">A category page, such as Cipher tools, lists all its tools one after another. Choose which start open; the rest start collapsed to their name, and you can open them on the page.</p>
+            {%- for link in nav %}
+            {%- if link.excludeFromSettings == false %}
+            <details class="tool-fold settings-category" data-settings-category="{{ link.id }}" data-category-name="{{ link.label }}">
+                <summary>
+                    <i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i>{{ link.label }}{{ savedNote("category-" ~ link.id) }}
+                    <small data-category-count></small>
+                </summary>
+                <div class="settings-category__body">
+                    <div class="settings-category__actions">
+                        <button type="button" class="btn btn-outline-convrtr" data-open-all>Open all<span class="visually-hidden"> {{ link.label }}</span></button>
+                        <button type="button" class="btn btn-outline-convrtr" data-close-all>Close all<span class="visually-hidden"> {{ link.label }}</span></button>
+                    </div>
+                    <div class="settings-category__tools">
+                        {%- for child in link.children | sort(false, true, "label") %}
+                        <label class="settings-tool">
+                            <span>{{ child.label }}</span>
+                            <span class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" role="switch" data-tool-key="{{ link.id }}/{{ child.id }}" data-tool-name="{{ child.label }}" aria-label="{{ child.label }} starts open">
+                            </span>
+                        </label>
+                        {%- endfor %}
+                    </div>
+                </div>
+            </details>
+            {%- endif %}
+            {%- endfor %}
+        </section>
+
+        <section class="settings-group" id="data" aria-labelledby="data-title">
+            <h2 class="settings-group__title" id="data-title"><i class="bi bi-database" aria-hidden="true"></i>Your data</h2>
+            <p class="settings-group__intro">Settings are saved in this browser's local storage. What you type into a tool is only kept if you turn on Keep my work, and then only in this browser. Nothing you type or open is ever sent anywhere. <a class="text-convrtr" href="/community/privacy/">What we store and why</a></p>
+            {{ switchSetting("settingAnalytics", "Analytics cookies", "Lets Google Analytics count visits, to see which tools people use. Turning it off deletes its cookies.") }}
+            <details class="tool-fold settings-data__fold">
+                <summary>
+                    <i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i>What's saved
+                    <small id="settingsDataCount"></small>
+                </summary>
+                <div class="settings-data__body" id="settingsData"></div>
+            </details>
+            <div class="setting">
+                <div class="setting__text">
+                    <span class="setting__name">Use your settings elsewhere</span>
+                    <small class="setting__hint">Export saves them to a file you can import on another browser or device.</small>
+                </div>
+                <div class="setting__actions">
+                    <button type="button" class="btn btn-outline-convrtr btn-icon-text" id="settingsExport"><i class="bi bi-download" aria-hidden="true"></i>Export settings</button>
+                    <button type="button" class="btn btn-outline-convrtr btn-icon-text" id="settingsImportButton" aria-controls="settingsImport"><i class="bi bi-upload" aria-hidden="true"></i>Import settings</button>
+                    <input type="file" id="settingsImportFile" accept=".json,application/json" hidden>
+                </div>
+            </div>
+            {#- What an imported file would change, to apply or cancel #}
+            <div class="settings-import" id="settingsImport" role="region" aria-labelledby="settingsImportTitle" tabindex="-1" hidden>
+                <p class="settings-import__title" id="settingsImportTitle"></p>
+                <div data-import-body></div>
+                <div class="settings-data__actions" data-import-actions>
+                    <button type="button" class="btn btn-convrtr" id="settingsImportApply">Apply these settings</button>
+                    <button type="button" class="btn btn-outline-convrtr" id="settingsImportCancel">Cancel</button>
+                </div>
+            </div>
+            <div class="setting">
+                <div class="setting__text">
+                    <span class="setting__name">Reset all settings</span>
+                    <small class="setting__hint">Puts every setting back as it started. Saved work stays. You can undo this straight after.</small>
+                </div>
+                <div class="setting__actions">
+                    <button type="button" class="btn btn-outline-danger btn-icon-text" id="settingsReset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Reset<span class="visually-hidden"> all settings</span></button>
+                </div>
+            </div>
+            <p class="settings-data__undo" id="settingsUndo" hidden>
+                <span id="settingsUndoText"></span>
+                <button type="button" class="btn btn-outline-convrtr" id="settingsUndoButton">Undo</button>
+            </p>
+
+            {#- Keep my work (ui/work.js): the same setting as the switch on each tool, how long work is kept, and what's kept #}
+            <div class="setting" id="work">
+                <div class="setting__text">
+                    <label class="setting__name" for="settingKeepWork">Keep my work</label>
+                    <small class="setting__hint" id="settingKeepWork-hint">Keeps what you type into tools, and their settings, in this browser, so it's still there after a refresh. Each tool's own switch changes this too.</small>
+                </div>
+                <div class="setting__end">
+                    {{ savedNote("settingKeepWork") }}
+                    <div class="form-check form-switch setting__control">
+                        <input class="form-check-input" type="checkbox" role="switch" id="settingKeepWork" aria-describedby="settingKeepWork-hint">
+                    </div>
+                </div>
+            </div>
+            <div class="setting">
+                <div class="setting__text">
+                    <span class="setting__name" id="settingKeepFor-label">Keep it for</span>
+                    <small class="setting__hint" id="settingKeepFor-hint">Work you haven't changed for this long is forgotten, the next time you open a tool or this page.</small>
+                </div>
+                <div class="setting__end">
+                    {{ savedNote("settingKeepFor") }}
+                    <div class="setting-segments setting__control" role="group" aria-labelledby="settingKeepFor-label" aria-describedby="settingKeepFor-hint" id="settingKeepFor">
+                        <button type="button" aria-pressed="false" data-value="1">1 day</button>
+                        <button type="button" aria-pressed="false" data-value="7">7 days</button>
+                        <button type="button" aria-pressed="false" data-value="30">30 days</button>
+                        <button type="button" aria-pressed="false" data-value="forever">Until I clear it</button>
+                    </div>
+                </div>
+            </div>
+            <details class="tool-fold settings-data__fold settings-work">
+                <summary>
+                    <i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i>Saved work
+                    <small id="settingsWorkCount"></small>
+                </summary>
+                <div class="settings-data__body" id="settingsWork"></div>
+            </details>
+            <div class="setting settings-data__reset">
+                <div class="setting__text">
+                    <span class="setting__name">Clear all saved work</span>
+                    <small class="setting__hint">Forgets what every tool kept. Your settings stay. You can undo this straight after.</small>
+                </div>
+                <div class="setting__actions">
+                    <button type="button" class="btn btn-outline-danger btn-icon-text" id="settingsWorkClear"><i class="bi bi-trash3" aria-hidden="true"></i>Clear<span class="visually-hidden"> all saved work</span></button>
+                </div>
+            </div>
+            <p class="settings-data__undo" id="settingsWorkUndo" hidden>
+                <span id="settingsWorkUndoText"></span>
+                <button type="button" class="btn btn-outline-convrtr" id="settingsWorkUndoButton">Undo</button>
+            </p>
+        </section>
+
+        <p class="visually-hidden" role="status" id="settingsStatus"></p>
+    </div>
+</section>
+<script type="module" src="/assets/js/site/settings.js"></script>

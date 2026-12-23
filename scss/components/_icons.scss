@@ -1,0 +1,27 @@
+.bi {
+    width: 1em;
+    height: 1em;
+    vertical-align: -.125em;
+    fill: currentcolor;
+}
+// Centres an icon in a flex row, dropping the nudge down that lines icons up with running text
+%bi-centred {
+    line-height: 1;
+
+    &::before {
+        vertical-align: top;
+    }
+}
+.breadcrumb .bi {
+    vertical-align: inherit;
+}
+
+.dropdown .bi::before, 
+.dropdown [class^="bi-"]::before, 
+.dropdown [class*=" bi-"]::before {
+    vertical-align: top;
+}
+
+.bi-box-arrow-up-right::before {
+    transform: scale(0.75);
+}

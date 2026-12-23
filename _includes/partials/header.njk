@@ -1,0 +1,179 @@
+<header>
+    <nav id="navbar" class="navbar fixed-top navbar-dark bg-convrtr shadow-sm" aria-label="Main navigation">
+        <div class="container-fluid mw justify-content-start">
+            <button class="navbar-toggler" id="navbar-toggler" type="button"
+                aria-controls="sidebar" aria-expanded="false" aria-labelledby="nav-toggle-label"
+                >
+                <span class="navbar-toggler-icon" aria-hidden="true" focusable="false"></span>
+                <span id="nav-toggle-label" class="visually-hidden">Toggle navigation</span>
+            </button>
+            
+            <a href="/" 
+               class="navbar-brand text-white mb-0 h1 fw-light ms-2 me-auto me-md-3 d-flex" title="Home">
+                {% if data.environment == 'development' %}<i class="bi bi-braces-asterisk me-2" aria-hidden="true"></i>{% endif %}<span class="navbar-brand__text{% if data.environment == 'development' %} d-none d-sm-flex{% endif %}">
+                    <span>{{ pkg.sitename }}</span>
+                    <span class="navbar-brand__tagline">{{ pkg.tagline }}</span>
+                </span>
+            </a>
+            <div class="d-flex ms-auto">
+                <button type="button" class="navbar-search ms-2 ms-md-0" data-switcher-open aria-haspopup="dialog" aria-controls="switcher"
+                    aria-keyshortcuts="Control+K /" aria-label="Search tools and pages">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span class="navbar-search__label" aria-hidden="true">Search</span>
+                    <kbd class="navbar-search__key" aria-hidden="true" data-switcher-key>Ctrl K</kbd>
+                </button>
+                <ul class="navbar-nav mx-0 mx-md-2 flex-row d-none d-sm-flex">
+                    <li class="nav-item">
+                        <a class="btn btn-md btn-link text-light" aria-label="Discord support server" 
+                            title="Discord" href="{{ pkg.support }}"
+                            data-bs-toggle="tooltip" data-bs-placement="bottom">
+                            <i class="bi bi-discord" aria-hidden="true" focusable="false"></i>
+                            <span class="visually-hidden mx-2" focusable="false" aria-hidden="false">Join the discord</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-md btn-link text-light" aria-label="GitHub code repository" 
+                        title="GitHub" href="{{ pkg.repository.site }}"
+                        data-bs-toggle="tooltip" data-bs-placement="bottom">
+                        <i class="bi bi-github" aria-hidden="true" focusable="false"></i>
+                        <span class="visually-hidden mx-2" focusable="false" aria-hidden="false">GitHub</span>
+                    </a>
+                    </li>
+                    {%- set excludedPages = ["404", "search"] %}
+                {%- if pageId not in excludedPages %}
+                    <li class="nav-item">
+                        <button type="button" class="btn btn-md btn-link text-light btn-reset-data" id="resetData"
+                                aria-label="Clear data…" aria-haspopup="dialog" title="Clear data"
+                                data-bs-toggle="tooltip" data-bs-placement="bottom">
+                            <i class="bi bi-recycle" aria-hidden="true" focusable="false"></i>
+                        </button>
+                    </li>
+                {%- endif %}
+                    {#- Only in the Android app: site/app.js shows it #}
+                    <li class="nav-item" data-app-only hidden>
+                        <button type="button" class="btn btn-md btn-link text-light" data-app-settings
+                                aria-label="App settings" title="App settings"
+                                data-bs-toggle="tooltip" data-bs-placement="bottom">
+                            <i class="bi bi-phone" aria-hidden="true" focusable="false"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item dropdown" data-bs-toggle="tooltip" data-placement="bottom" data-bs-trigger="hover" data-bs-title="Toggle theme">
+                        <button class="btn btn-md btn-link btn-theme text-light dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" 
+                        aria-expanded="false" data-bs-toggle="dropdown" aria-label="Toggle theme (auto)" 
+                        data-current-icon="bi-circle-half">
+                            <i class="bi my-1 theme-icon-active bi-circle-half" aria-hidden="true" focusable="false"></i>
+                            <span class="visually-hidden ms-2" focusable="false" aria-hidden="false" id="bd-theme-text">Toggle theme</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end position-absolute" aria-labelledby="bd-theme-text">
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0" 
+                                data-bs-theme-value="light" data-theme-name="Light Mode" data-theme-description="A bright light theme" 
+                                aria-pressed="false" data-theme-icon="bi-sun-fill">
+                                    <i class="bi me-2 opacity-50 theme-icon bi-sun-fill" aria-hidden="true" focusable="false"></i>
+                                    Light
+                                    <i class="bi ms-auto d-none bi-check2" aria-hidden="true" focusable="false"></i>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0" 
+                                data-bs-theme-value="dark" data-theme-name="Dark Mode" data-theme-description="A sleek dark theme"
+                                aria-pressed="false" data-theme-icon="bi-moon-stars-fill">
+                                    <i class="bi me-2 opacity-50 theme-icon bi-moon-stars-fill" aria-hidden="true" focusable="false"></i>
+                                    Dark
+                                    <i class="bi ms-auto d-none bi-check2" aria-hidden="true" focusable="false"></i>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0 active" 
+                                data-bs-theme-value="auto" data-theme-name="Auto Mode" data-theme-description="Follows system preference"
+                                aria-pressed="true" data-theme-icon="bi-circle-half">
+                                    <i class="bi me-2 opacity-50 theme-icon bi-circle-half" aria-hidden="true" focusable="false"></i>
+                                    Auto
+                                    <i class="bi ms-auto d-none bi-check2" aria-hidden="true" focusable="false"></i>
+                                </button>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                <ul class="navbar-nav mx-0 mx-md-2 flex-row d-sm-none">
+                    <li class="nav-item dropdown" data-bs-toggle="tooltip" data-placement="bottom" data-bs-trigger="hover"
+                        data-bs-title="View settings">
+                        <button class="btn btn-md btn-link btn-theme text-light dropdown-toggle d-flex align-items-center" id="bd-settings"
+                            type="button" aria-haspopup="true" aria-expanded="false" data-bs-toggle="dropdown" aria-label="View settings" data-bs-auto-close="false">
+                            <i class="bi my-1 theme-icon-active bi-gear-fill" aria-hidden="true" focusable="false"></i>
+                            <span class="visually-hidden ms-2" focusable="false" aria-hidden="false" id="bd-nested-theme-text">View settings</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end position-absolute" aria-labelledby="bd-settings" id="bd-nested-settings">
+                            {#- Only in the Android app: site/app.js shows them #}
+                            <li data-app-only hidden>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0" data-app-settings>
+                                    <i class="bi me-2 opacity-75 theme-icon bi-phone" aria-hidden="true" focusable="false"></i>
+                                    App settings
+                                </button>
+                            </li>
+                            <li data-app-only hidden>
+                                <hr class="dropdown-divider">
+                            </li>
+                            {%- if pageId not in excludedPages %}
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0 btn-reset-data"
+                                    id="resetDataAlt" aria-haspopup="dialog">
+                                    <i class="bi me-2 opacity-75 theme-icon bi-recycle" aria-hidden="true" focusable="false"></i>
+                                    Clear data…
+                                </button>
+                            </li>
+                            {%- endif %}
+                            <li>
+                                <a href="{{ pkg.support }}" class="dropdown-item d-flex align-items-center rounded-0" title="Discord" aria-label="Join the Discord">
+                                    <i class="bi me-2 opacity-75 theme-icon bi-discord" aria-hidden="true" focusable="false"></i>
+                                    <span class="visually-hidden mx-2" focusable="false" aria-hidden="false">Join the</span> Discord
+                                    <i class="bi bi-box-arrow-up-right opacity-75 ms-auto" focusable="false" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ pkg.repository.site }}" class="dropdown-item d-flex align-items-center rounded-0" title="GitHub" aria-label="GitHub code repository">
+                                    <i class="bi me-2 opacity-75 theme-icon bi-github" aria-hidden="true" focusable="false"></i>
+                                    GitHub
+                                    <i class="bi bi-box-arrow-up-right opacity-75 ms-auto" focusable="false" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <span class="dropdown-header h6">Change site theme</h6>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0"
+                                        data-bs-theme-value="light" data-theme-name="Light Mode" data-theme-description="A bright light theme"
+                                        aria-pressed="false" data-theme-icon="bi-sun-fill">
+                                    <i class="bi me-2 opacity-75 theme-icon bi-sun-fill" aria-hidden="true" focusable="false"></i>
+                                    Light
+                                    <i class="bi ms-auto d-none bi-check2" aria-hidden="true" focusable="false"></i>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0"
+                                        data-bs-theme-value="dark" data-theme-name="Dark Mode" data-theme-description="A sleek dark theme"
+                                        aria-pressed="false" data-theme-icon="bi-moon-stars-fill">
+                                    <i class="bi me-2 opacity-75 theme-icon bi-moon-stars-fill" aria-hidden="true" focusable="false"></i>
+                                    Dark
+                                    <i class="bi ms-auto d-none bi-check2" aria-hidden="true" focusable="false"></i>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center rounded-0 active" 
+                                        data-bs-theme-value="auto" data-theme-name="Auto Mode" data-theme-description="Follows system preference"
+                                        aria-pressed="true" data-theme-icon="bi-circle-half">
+                                    <i class="bi me-2 opacity-75 theme-icon bi-circle-half" aria-hidden="true" focusable="false"></i>
+                                    Auto
+                                    <i class="bi ms-auto d-none bi-check2" aria-hidden="true" focusable="false"></i>
+                                </button>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

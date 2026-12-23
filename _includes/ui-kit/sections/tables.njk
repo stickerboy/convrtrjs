@@ -1,0 +1,28 @@
+{#- The UI kit's tables section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Tables -#}
+{% macro tables(t) %}
+<div class="prose">
+    <table>
+        <thead><tr><th>Package</th><th>From</th><th>To</th></tr></thead>
+        <tbody>
+            <tr><td><a href="#tables">11ty</a></td><td><code>3.1.6</code></td><td><code>3.1.8</code></td></tr>
+            <tr><td><a href="#tables">Dart Sass</a></td><td><code>1.95.0</code></td><td><code>1.109.0</code></td></tr>
+            <tr><td><a href="#tables">Pagefind</a></td><td><code>1.5.2</code></td><td><code>1.6.0</code></td></tr>
+        </tbody>
+    </table>
+    <p class="small text-body-secondary">Any other table gets the same box, header and lines, without the arrow:</p>
+    <table class="mb-0">
+        <thead><tr><th>Shortcut</th><th>What it does</th></tr></thead>
+        <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Opens the quick switcher</td></tr>
+            <tr><td><kbd>/</kbd></td><td>Opens the quick switcher</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(tables) }}
+{% endcall %}

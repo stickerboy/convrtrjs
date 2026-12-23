@@ -1,0 +1,52 @@
+// Lookahead (tools/oni/lookahead.js): under its result, what file type the bytes start like with "Save as file", and
+// the bytes shown as an image when they are one
+.lookahead-file {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        background-color: var(--bs-tertiary-bg);
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+
+        // A file type it knows, in the accent, as File check marks a match
+        &--known {
+            background-color: var(--convrtr-accent-subtle);
+            border-color: var(--convrtr-accent);
+        }
+    }
+
+    &__preview {
+        display: grid;
+        gap: 0.25rem;
+        justify-items: start;
+        margin: 0;
+
+        // Pixels kept sharp when a small image is shown bigger, on a checkerboard so transparent parts show
+        img {
+            max-width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+            background: repeating-conic-gradient(var(--bs-tertiary-bg) 0 25%, var(--bs-body-bg) 0 50%) 0 0 / 1rem 1rem;
+            border: var(--bs-border-width) solid var(--bs-border-color);
+            border-radius: var(--bs-border-radius);
+        }
+
+        figcaption {
+            font-size: 0.8125rem;
+            color: var(--bs-secondary-color);
+        }
+    }
+}

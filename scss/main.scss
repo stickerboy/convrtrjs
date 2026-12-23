@@ -1,2 +1,68 @@
-@import "bootstrap";
-@import "style";
+/*!
+ * Convrtr styles
+ */
+
+// Bootstrap configuration: no CSS is output until vendor/bootstrap
+@import "bootstrap-scss/functions";
+@import "abstracts/variables";
+@import "bootstrap-scss/variables";
+@import "bootstrap-scss/variables-dark";
+@import "abstracts/theme-colors";
+@import "bootstrap-scss/maps";
+@import "abstracts/maps";
+@import "bootstrap-scss/mixins";
+@import "abstracts/mixins";
+@import "bootstrap-scss/utilities";
+@import "abstracts/utilities";
+@import "abstracts/utilities-trim";
+
+@import "vendor/bootstrap";
+@import "vendor/bootstrap-icons";
+
+@import "base/fonts";
+@import "base/root";
+@import "base/base";
+@import "base/code";
+@import "base/utilities";
+
+@import "layout/page";
+@import "layout/grid";
+@import "layout/sidebar";
+@import "layout/navbar";
+@import "layout/sections";
+
+@import "components/buttons";
+@import "components/icons";
+@import "components/forms";
+@import "components/cards";
+@import "components/nav";
+@import "components/sidebar";
+@import "components/switcher";
+@import "components/chips";
+@import "components/tool-frame";
+@import "components/frequencies";
+@import "components/ignored";
+@import "components/held";
+@import "components/files";
+@import "components/pagination";
+@import "components/tables";
+@import "components/toasts";
+@import "components/clear-data";
+@import "components/consent";
+@import "components/badges";
+@import "components/prose";
+
+@import "tools/results";
+@import "tools/elements";
+@import "tools/glyphs";
+@import "tools/misc";
+@import "tools/oni";
+
+@import "pages/settings";
+@import "pages/changelog";
+@import "pages/privacy";
+@import "pages/ui-kit";
+
+// Display settings, last so they win over the rules above
+@import "base/preferences";
+

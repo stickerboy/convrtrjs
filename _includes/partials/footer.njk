@@ -1,0 +1,30 @@
+<footer class="section footer">
+    <div class="mw me-auto ms-auto">
+        <div class="py-4 px-3 px-sm-4 pb-2">
+            <p class="mb-1">
+                &copy; <a href="{{ pkg.authorUrl }}" title="{{ pkg.authorDesc }}" class="text-convrtr">{{ pkg.author }}</a> {% year %}. Content licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="text-convrtr-link">CC BY-NC-SA 4.0</a>.<br />
+                Powered by <a href="https://www.11ty.dev/" title="Eleventy, a simpler static site generator" class="text-convrtr">11ty</a>, <a href="https://getbootstrap.com/" title="Bootstrap - an HTML, CSS, and JS library" class="text-convrtr">Bootstrap</a> and <a href="https://pages.github.com/" title="GitHub pages - websites hosted directly from your GitHub repository" class="text-convrtr">GitHub Pages</a>
+                {#- Opens the cookie card (site/consent.js); goes to the privacy policy's section on it without scripts. The
+                    Android app has no analytics, so it's hidden there (site/app.js). #}
+                <span data-app-hidden>· <a href="/community/privacy/#cookies" class="text-convrtr" data-consent-open aria-controls="consent">Cookie settings</a></span>
+            </p>
+        </div>
+        <div class="py-4 px-3 px-sm-4 pt-2">
+            <a href="/changelog"
+                title="Release version: v{{ pkg.version }}{% if data.environment == 'development' %}-dev{% endif %}" 
+                class="d-inline-flex fw-semibold rounded-2 release-version">
+                <small>v{{ pkg.version }}{% if data.environment == 'development' %}-dev{% endif %}</small>
+            </a>
+            {% if pageId != "404" %}
+            <p class="float-end mb-1">
+                <a href="#IOOBI9O4IEIEOIO4O4IB" class="btn btn-secondary btn-btt">
+                    <i class="bi bi-arrow-up-square" aria-hidden="true"></i>
+                    <span class="visually-hidden" focusable="false">
+                        Back to top
+                    </span>
+                </a>
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,192 @@
+// Markdown content: changelog entries, about, licence and other text pages
+.prose {
+    // A long address breaks rather than widening the page
+    a {
+        overflow-wrap: anywhere;
+    }
+
+    h1,
+    h2 {
+        padding-bottom: 0.75rem;
+        margin-bottom: 1rem;
+        border-bottom: var(--bs-border-width) solid var(--bs-border-color-translucent);
+    }
+    @for $i from 1 through 6 {
+        h#{$i} {
+            font-weight: 300;
+        }
+    }
+    h3 {
+        @extend .h4;
+        font-size: 1.5rem;
+        font-weight: 400;
+    }
+    h4 {
+        @extend .h5;
+        font-weight: 400;
+    }
+    a > img {
+        max-width: 100%;
+        padding: 0.5rem;
+        outline: 3px solid var(--bs-primary);
+        transition: outline-color ease $convrtr-transition-duration;
+
+        &:hover,
+        &:active,
+        &:focus {
+            outline-color: var(--convrtr-accent);
+        }
+    }
+    article img {
+        height: auto;
+        max-width: 100%;
+        @include media-breakpoint-up(md) {
+            max-width: 95%;
+        }
+        @include media-breakpoint-up(lg) {
+            max-width: 85%;
+        }
+        @include media-breakpoint-up(xl) {
+            max-width: 75%;
+        }
+    }
+    pre {
+        font-size: inherit;
+        user-select: all;
+
+        // Focusable (tabindex from eleventy.config.js), so keyboard users can scroll a long line
+        &:focus-visible {
+            outline: 2px solid var(--convrtr-accent);
+            outline-offset: 2px;
+        }
+    }
+    // Matches the inline code chips used in tool descriptions
+    code {
+        display: inline-flex;
+        padding: 0 0.5rem;
+        font-family: var(--bs-font-monospace);
+        font-size: 0.875em;
+        word-wrap: break-word;
+        color: var(--convrtr-code-chip-color);
+        background-color: var(--convrtr-code-chip-bg);
+        border: var(--bs-border-width) solid rgba(var(--bs-success-rgb), 0.1);
+        border-radius: var(--bs-border-radius);
+    }
+    // A rotating chevron in a dark box replaces the default disclosure triangle. Only on plain <details>, such as the
+    // changelog's, so folds with their own design (.tool-fold on the Privacy page) keep it
+    details:not([class]) > summary {
+        margin-bottom: 0.5rem;
+        position: relative;
+
+        &::marker {
+            content: "";
+        }
+        &::before {
+            content: "\f148";
+            display: inline-block;
+            padding: 0.25rem;
+            margin-right: 0.5rem;
+            font-family: bootstrap-icons;
+            font-size: 0.9rem;
+            line-height: 1;
+            color: $white;
+            background-color: var(--bs-dark);
+            border-radius: var(--bs-border-radius);
+            transition: transform $convrtr-transition-duration ease-in-out;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+    }
+    details[open]:not([class]) > summary::before {
+        transform: rotate(90deg);
+    }
+    blockquote {
+        padding-left: 1rem;
+        margin-left: 1rem;
+        border-left: 0.25rem solid var(--convrtr-accent);
+    }
+    // Tables, such as the changelog's package updates: only as wide as they need, in a rounded box, with a quiet header
+    // band and lines between the rows
+    table {
+        min-width: min(100%, 24rem);
+        margin-bottom: 1rem;
+        font-variant-numeric: tabular-nums;
+        background-color: var(--bs-body-bg);
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        // Separate, so the rounded corners hold; the box clips the header band to them
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: var(--bs-border-radius-lg);
+        overflow: hidden;
+
+        th,
+        td {
+            padding: 0.5rem 1rem;
+            text-align: left;
+            vertical-align: middle;
+            border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+        }
+        > tbody > tr:last-child > * {
+            border-bottom: 0;
+        }
+        th {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--bs-secondary-color);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background-color: var(--bs-tertiary-bg);
+        }
+
+        // A version change, From and To, each a code chip: the old version in plain grey, an arrow, then the new one in
+        // bold. Versions stay on one line, so long package names wrap instead.
+        tr:has(> td:nth-child(2) > code:only-child):has(> td:nth-child(3) > code:only-child) {
+            > td:nth-child(n + 2) {
+                white-space: nowrap;
+            }
+            > td:nth-child(2) {
+                padding-right: 0;
+
+                code {
+                    padding-inline: 0;
+                    color: var(--bs-secondary-color);
+                    background-color: transparent;
+                    border-color: transparent;
+                }
+            }
+            > td:nth-child(3) {
+                &::before {
+                    content: "→";
+                    // Empty alt text, so screen readers skip the arrow; browsers without it use the line above
+                    content: "→" / "";
+                    display: inline-block;
+                    width: 1.5rem;
+                    margin-left: -0.25rem;
+                    color: var(--bs-secondary-color);
+                }
+
+                code {
+                    font-weight: 600;
+                }
+            }
+        }
+        // The To heading moves along with the arrows under it
+        &:has(> tbody > tr > td:nth-child(3) > code:only-child) > thead > tr > th:nth-child(3)::before {
+            content: "";
+            display: inline-block;
+            width: 1.5rem;
+            margin-left: -0.25rem;
+        }
+        &:has(> tbody > tr > td:nth-child(3) > code:only-child) > thead > tr > th:nth-child(2) {
+            padding-right: 0;
+        }
+    }
+    &.license {
+        blockquote {
+            margin-left: 0;
+        }
+    }
+    .pagination .btn {
+        font-size: var(--bs-pagination-font-size);
+    }
+}

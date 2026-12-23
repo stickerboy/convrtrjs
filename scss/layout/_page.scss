@@ -1,0 +1,28 @@
+.page-wrap {
+    grid-column-start: 2;
+    position: relative;
+    height: calc(100vh - var(--navbar-height));
+    margin-top: var(--navbar-height);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--convrtr-surface);
+    @media screen and (prefers-reduced-motion: no-preference) {
+        scroll-behavior: smooth;
+    }
+    .section {
+        position: relative;
+    }
+    .section.footer {
+        margin-top: auto;
+    }
+
+    &-home {
+        .section:first-of-type {
+            padding-top: 1.5rem;
+        }
+    }
+}
+
+.mw {
+    max-width: var(--bs-breakpoint-fhd);
+}

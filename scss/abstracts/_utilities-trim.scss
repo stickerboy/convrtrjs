@@ -1,0 +1,50 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+
+// Keeps only the utility classes the site uses (see scripts/utilities.mjs, which writes abstracts/_utilities-used.scss):
+// each utility's used values, breakpoint classes only if one is used at a breakpoint, and print classes only if one is
+// used in print. Utilities the site doesn't use are dropped. Applied after abstracts/utilities, so the site's own
+// changes to $utilities are trimmed too.
+@import "utilities-used";
+
+/// A value's name as scripts/utilities.mjs writes it: "null" for the value without a suffix.
+/// @param {*} $name - The value's key in the utility's values.
+/// @return {String} The name.
+@function convrtr-value-name($name) {
+    @if $name == null {
+        @return "null";
+    }
+    @return "#{$name}";
+}
+
+$convrtr-trimmed: ();
+@each $key, $utility in $utilities {
+    @if $utility != null and map.has-key($convrtr-utilities-used, $key) {
+        $used: map.get($convrtr-utilities-used, $key);
+        $keep: map.get($used, values);
+        $values: map.get($utility, values);
+        $kept: null;
+        @if meta.type-of($values) == map {
+            $kept: ();
+            @each $name, $value in $values {
+                @if list.index($keep, convrtr-value-name($name)) {
+                    $kept: map.merge($kept, ($name: $value));
+                }
+            }
+        } @else {
+            $kept: ();
+            @each $value in $values {
+                @if list.index($keep, convrtr-value-name($value)) {
+                    $kept: list.append($kept, $value, $separator: comma);
+                }
+            }
+        }
+        $convrtr-trimmed: map.merge($convrtr-trimmed, ($key: map.merge($utility, (
+            values: $kept,
+            responsive: map.get($used, responsive),
+            print: map.get($used, print),
+        ))));
+    }
+}
+$utilities: $convrtr-trimmed;

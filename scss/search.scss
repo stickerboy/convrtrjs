@@ -1,0 +1,22 @@
+/*!
+ * Convrtr search page styles: Pagefind's search results, loaded only on /search/ (partials/css.njk)
+ */
+
+// The same Bootstrap configuration as main.scss; no CSS is output until the imports after it
+@import "bootstrap-scss/functions";
+@import "abstracts/variables";
+@import "bootstrap-scss/variables";
+@import "bootstrap-scss/variables-dark";
+@import "abstracts/theme-colors";
+@import "bootstrap-scss/maps";
+@import "abstracts/maps";
+@import "bootstrap-scss/mixins";
+@import "abstracts/mixins";
+@import "abstracts/utilities-used";
+
+// Pagefind's results extend the list group and stretched links, so they're here too. main.css has them as well, but
+// nothing of the site's own restyles them, so having them twice on this page changes nothing.
+@import "vendor/list-group";
+@import "bootstrap-scss/helpers/stretched-link";
+
+@import "vendor/pagefind";

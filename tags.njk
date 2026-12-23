@@ -1,0 +1,48 @@
+---
+title: Tags
+# Lists every release and the changelog tags in the sidebar panel
+sidebarPanel: changelog
+description: List of tags used on issues, pull requests and releases, linked to a list of changelog items they are contained in (if any). Matches up with GitHub labels
+permalink: '/tags/'
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  description: "{{ description }}<br />See the <a href='/changelog' class='text-convrtr'>Changelog</a> for the full list of releases"
+---
+
+{#- The tags in the sidebar panel's groups, each with what it means, how many releases have it
+    and the newest. Styles in scss/pages/_changelog.scss, shared with the changelog list. #}
+{%- set visibleLabels = labels.labels | where("visible", true) %}
+<section id="tags" class="section">
+    <div class="py-4 px-3 px-sm-4">
+        <div class="release-list">
+            {%- for group in [{ title: "Releases", key: "Release" }, { title: "Changes", key: "Changes" }] %}
+            {%- set groupLabels = visibleLabels | where("group", group.key) %}
+            <h2 class="release-list__year">{{ group.title }} <span>{{ groupLabels | length }} tags</span></h2>
+            <ul class="release-list__items">
+                {%- for tag in groupLabels %}
+                {%- set key = tag.key | lower | trim %}
+                {%- set tagged = collections.versions | withTag(key) %}
+                {%- set newest = tagged | first %}
+                <li class="tag-row">
+                    <span class="tag-row__name">
+                        {%- if tagged.length %}
+                        <a class="release-tag badge-{{ key }}" href="/changelog/tag/{{ key }}/">{{ tag.friendlyName }}</a>
+                        {%- else %}
+                        <span class="release-tag badge-{{ key }}">{{ tag.friendlyName }}</span>
+                        {%- endif %}
+                    </span>
+                    <p class="tag-row__description">{{ tag.description }}</p>
+                    <p class="tag-row__count">
+                        {%- if tagged.length -%}
+                        <b>{{ tagged.length }}</b> release{% if tagged.length != 1 %}s{% endif %} · newest <a href="{{ newest.url }}">{{ newest.data.title }}</a>
+                        {%- else -%}
+                        Not in a release yet
+                        {%- endif -%}
+                    </p>
+                </li>
+                {%- endfor %}
+            </ul>
+            {%- endfor %}
+        </div>
+    </div>
+</section>

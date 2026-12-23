@@ -1,0 +1,15 @@
+        {#- Bootstrap Icons, cut down to the icons the site uses (scripts/icons.mjs). Its CSS is in main.css; preloading
+            the font fetches it alongside main.css rather than after. The URL must match the one in the CSS. #}
+        <link rel="preload" href="{{ '/assets/fonts/bootstrap-icons.woff2?v=' ~ iconFontVersion }}" as="font" type="font/woff2" crossorigin>
+        <!-- Core theme and Bootstrap CSS -->
+        <link href="/assets/css/main.css" rel="stylesheet">
+        {#- Deferred, so it doesn't stop the page being read while the stylesheet loads, and in the head, so it runs
+            before every module script (they run in page order after it); only the modules use the bootstrap global #}
+        <script src="/assets/js/vendor/bootstrap.bundle.min.js" defer></script>
+        {%- if pageId == "search" %}
+        {#- The site's styles for Pagefind's search results (scss/search.scss), only needed here. Before Pagefind's own
+            stylesheet, as they were when they were in main.css, so the two still override each other in the same way #}
+        <link href="/assets/css/search.css" rel="stylesheet">
+        <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet">
+        {%- endif %}
+        

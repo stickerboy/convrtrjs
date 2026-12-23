@@ -1,0 +1,33 @@
+---
+title: Morsenary
+customPermalink: /convrtrs/morsenary/
+tags: tools
+summary: >-
+    Decodes and encodes Morsenary, binary disguised as Morse code, so <code class="tool-example">.-..-....--.-..-</code> becomes <code class="tool-example">Hi</code>.
+---
+{% from "macros/tool.njk" import toolSection with context %}
+{% from "macros/tool-frame.njk" import toolFrame %}
+{% set filename = page.fileSlug %}
+{% set intro %}
+    <p>Morsenary is binary disguised as Morse code: each dot and dash is a bit. Dots are 0 and dashes 1 (or the other way round, with Digits), and every 8 bits are a byte. Spaces, new lines and / are ignored, as Morsenary is often written in Morse's letter and word gaps. Anything else is refused rather than left out, as it can't be told apart from a dot or dash that's been mistyped.</p>
+    <p>You can go further and use other characters or words in place of dots and dashes: set Dot and Dash to them, such as <code class="tool-example">x</code> and <code class="tool-example">o</code>. Encode reads the input as text.</p>
+{% endset %}
+{% call toolSection(intro) %}
+{% call toolFrame(filename, "Morsenary", placeholder = "Example: .-..-....--.-..-", tabs = ["Text", "Morsenary", "Binary", "Hex", "Base64", "Decimal"], actions = [{ id: filename + "Decode", label: "Decode" }, { id: filename + "Encode", label: "Encode" }]) %}
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Digits">Digits</label>
+    <select class="form-select" id="{{ filename }}Digits" autocomplete="off">
+        <option value="default" selected>. = 0, - = 1</option>
+        <option value="flipped">- = 0, . = 1</option>
+    </select>
+</div>
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Dot">Dot</label>
+    <input type="text" class="form-control" id="{{ filename }}Dot" value="." autocomplete="off" spellcheck="false">
+</div>
+<div class="tool-field">
+    <label class="tool-field__label" for="{{ filename }}Dash">Dash</label>
+    <input type="text" class="form-control" id="{{ filename }}Dash" value="-" autocomplete="off" spellcheck="false">
+</div>
+{% endcall %}
+{% endcall %}

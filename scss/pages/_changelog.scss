@@ -1,0 +1,259 @@
+// The version in the footer (partials/footer.njk), linking to the changelog. Darkens on hover and press like the primary
+// buttons, so its colours are set here rather than with .bg-convrtr and .text-white, whose !important would hold them
+.release-version {
+    padding: 0.675rem 1rem;
+    color: $white;
+    background-color: $convrtr;
+    border: var(--bs-border-width) solid rgba($convrtr, 0.1);
+    text-decoration: none;
+    transition: background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+        color: $white;
+        background-color: shade-color($convrtr, $btn-hover-bg-shade-amount);
+        border-color: shade-color($convrtr, $btn-hover-border-shade-amount);
+    }
+    &:active {
+        color: $white;
+        background-color: shade-color($convrtr, $btn-active-bg-shade-amount);
+        border-color: shade-color($convrtr, $btn-active-border-shade-amount);
+    }
+}
+
+// Search and sort above the changelog list (changelog.njk, assets/js/site/changelog.js)
+.release-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+
+    .form-label {
+        display: block;
+    }
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+.release-search__field {
+    flex: 1 1 16rem;
+}
+
+.release-search__field--sort {
+    flex: 0 1 14.5rem;
+}
+
+.release-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+    color: var(--bs-secondary-color);
+
+    .btn {
+        min-height: 44px;
+    }
+}
+
+// Releases grouped by year (partials/release-list.njk)
+.release-list {
+    margin-bottom: 1.5rem;
+}
+
+// Stays at the top of the page while its year's releases scroll under it
+.release-list__year {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 1.5rem 0 0;
+    padding: 0.5rem 4px;
+    background-color: var(--convrtr-surface);
+    border-bottom: 2px solid var(--bs-border-color);
+    font-size: 1.375rem;
+    font-weight: 300;
+
+    &:first-child {
+        margin-top: 0;
+    }
+
+    span {
+        margin-left: 0.5rem;
+        color: var(--bs-secondary-color);
+        font-size: 0.875rem;
+        font-weight: 400;
+    }
+}
+
+.release-list__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// Version, date, summary and tags on one row on wide screens; version and date over the rest on narrow ones
+.release {
+    display: grid;
+    grid-template-columns: 5em 4.5em minmax(0, 1fr);
+    grid-template-areas:
+        "version date ."
+        "summary summary summary"
+        "snippet snippet snippet"
+        "tags tags tags";
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    position: relative;
+    padding: 10px 4px;
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+    // The outline is always there and fades in on focus, as the background does on hover
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: background-color $convrtr-transition-duration ease-in-out, outline-color $convrtr-transition-duration ease-in-out;
+
+    // The whole row opens the release (.release__version's ::after), so it's shaded while pointed at, pressed or focused
+    &:has(.release__version:hover),
+    &:has(.release__version:active) {
+        background-color: var(--bs-tertiary-bg);
+    }
+    &:has(.release__version:focus-visible) {
+        outline-color: var(--bs-link-color);
+    }
+    // Forced colours paint transparent outlines, so only the focused row keeps one
+    @media (forced-colors: active) {
+        outline-style: none;
+
+        &:has(.release__version:focus-visible) {
+            outline-style: solid;
+        }
+    }
+
+    @include media-breakpoint-up(xl) {
+        grid-template-columns: 5em 4.5em minmax(14em, 1fr) minmax(0, 40%);
+        grid-template-areas:
+            "version date summary tags"
+            ". . snippet tags";
+    }
+}
+
+.release__version {
+    grid-area: version;
+    color: var(--bs-link-color);
+    font-size: 1.125rem;
+    font-weight: 700;
+    @extend %fade-underline;
+
+    // Stretched over the whole row, so tapping anywhere on it opens the release; the row shows the focus instead
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.release__date {
+    grid-area: date;
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+}
+
+.release__summary,
+.release__snippet {
+    margin: 0;
+    color: var(--bs-secondary-color);
+}
+
+.release__summary {
+    grid-area: summary;
+
+    b {
+        color: var(--bs-body-color);
+    }
+}
+
+.release__snippet {
+    grid-area: snippet;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+
+    mark {
+        padding: 0 2px;
+        border-radius: 2px;
+    }
+}
+
+.release__tags {
+    grid-area: tags;
+    // Above the row's stretched link, so each tag still opens its own page
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    @include media-breakpoint-up(xl) {
+        justify-content: flex-end;
+        margin-top: 0;
+    }
+}
+
+// A tag's pill, linking to its tag page; the colours come from the .badge-* rules (components/_badges.scss)
+.release-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 50rem;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    @extend %fade-underline;
+}
+
+// A tag on the tags page (tags.njk): its pill, what it means, and how many releases have it
+.tag-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 10px 4px;
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+    @include media-breakpoint-up(lg) {
+        grid-template-columns: 10.5em minmax(0, 1fr) 13em;
+    }
+}
+
+.tag-row__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+
+.tag-row__description,
+.tag-row__count {
+    margin: 0;
+}
+
+.tag-row__count {
+    color: var(--bs-secondary-color);
+
+    @include media-breakpoint-up(lg) {
+        text-align: right;
+    }
+
+    b {
+        color: var(--bs-body-color);
+    }
+}

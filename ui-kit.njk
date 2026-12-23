@@ -1,0 +1,75 @@
+---
+# The UI kit: the palette, theme tokens and components the site is built from, in the light and dark themes side by
+# side. Not linked from the site, and kept out of search and the sitemap.
+#
+# One page is made for each of uiKit.pages (_data/uiKit.js): the kit's home, a page for each group listing its items,
+# and a page for each item showing its sections, from _includes/ui-kit/sections/<id>.njk.
+title: UI kit
+permalink: "{{ kitPage.url }}"
+eleventyExcludeFromCollections: true
+noindex: true
+sidebarPanel: ui-kit
+pagination:
+  data: uiKit.pages
+  size: 1
+  alias: kitPage
+eleventyComputed:
+  title: "{{ kitPage.pageTitle }}"
+  description: "{{ kitPage.description }}"
+---
+{%- set kitGroup = uiKit.groups | where("id", kitPage.group or kitPage.id) | first %}
+
+{#- A row of links for when the sidebar panel isn't showing (layout/_sections.scss): on an item's page, its sections if
+    it has several, then the other items in its group; on a group's page, its items; then the other groups. One row,
+    as it sticks to the top of the page. #}
+<nav class="section-nav mt-0 px-3 px-sm-4" aria-label="UI kit pages">
+    {%- if kitPage.sections.length > 1 %}
+    {%- for section in kitPage.sections %}
+    <a class="sidebar-panel__link" href="#{{ section.id }}" data-section-link="{{ section.id }}">{{ section.title }}</a>
+    {%- endfor %}
+    <span class="ui-kit-nav-divider" aria-hidden="true"></span>
+    {%- endif %}
+    {%- if kitGroup %}
+    {%- for item in kitGroup.items %}
+    <a class="sidebar-panel__link" href="{{ item.url }}"{% if item.id == kitPage.id %} aria-current="page"{% endif %}>{{ item.title }}</a>
+    {%- endfor %}
+    <span class="ui-kit-nav-divider" aria-hidden="true"></span>
+    {%- endif %}
+    {%- for group in uiKit.groups %}
+    {%- if group.id != kitGroup.id %}
+    <a class="sidebar-panel__link" href="{{ group.url }}">{{ group.title }}</a>
+    {%- endif %}
+    {%- endfor %}
+</nav>
+
+{#- A list of pages, each with what it shows: the groups' items, on the home page and on each group's page #}
+{% macro pageList(pages) %}
+<div class="list-group">
+    {%- for item in pages %}
+    <a href="{{ item.url }}" class="list-group-item list-group-item-action py-3">
+        <span class="d-block fw-semibold">{{ item.title }}</span>
+        <span class="d-block small text-body-secondary">{{ item.description }}</span>
+    </a>
+    {%- endfor %}
+</div>
+{% endmacro %}
+
+{%- if kitPage.kind == "item" %}
+{% for section in kitPage.sections %}
+{% include "ui-kit/sections/" ~ section.id ~ ".njk" %}
+{% endfor %}
+{%- else %}
+{% for group in ([kitGroup] if kitGroup else uiKit.groups) %}
+<section id="{{ group.id }}" class="section">
+    <div class="py-4 px-2 px-sm-4">
+        {%- if not kitGroup %}
+        <h2 class="display-6"><a href="{{ group.url }}" class="ui-kit-panel-page">{{ group.title }}</a></h2>
+        <p class="px-2 text-body-secondary">{{ group.description }}</p>
+        {%- endif %}
+        {{ pageList(group.items) }}
+    </div>
+</section>
+{% endfor %}
+{%- endif %}
+
+<script type="module" src="/assets/js/site/ui-kit.js"></script>

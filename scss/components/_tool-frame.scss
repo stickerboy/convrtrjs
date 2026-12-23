@@ -1,0 +1,759 @@
+// The frame text tools sit in (macros/tool-frame.njk): the input with its result under it, and settings and actions in
+// a column beside them, or stacked when the frame itself is too narrow for that, not the window, as the sidebar can take
+// a third of the width. Controls keep their full size (44px) for touch.
+
+// When a pane's header is too narrow for the output tabs and the buttons on one line: the buttons go first, on the
+// right, and the tabs take the line under them, full width and shared equally, so they sit on the result they choose for.
+@container tool-pane-head (max-width: 45rem) {
+    .tool-pane__tabs {
+        flex: 1 1 100%;
+        order: 1;
+
+        button {
+            flex: 1 1 0;
+        }
+    }
+}
+
+.tool-frame {
+    container: tool-frame / inline-size;
+    overflow: hidden;
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    box-shadow: var(--bs-box-shadow-sm);
+
+    &__options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background-color: var(--bs-tertiary-bg);
+        border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+    }
+
+    // Live typing and Keep my work, together on the right, or on the left too when they have to wrap
+    &__switches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        align-items: center;
+        margin-left: auto;
+    }
+
+    // Laid out with flex rather than Bootstrap's float, as the two-line label is a block: same 0.5rem gap as other switches
+    &__live {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        padding: 0;
+        margin: 0;
+
+        .form-check-input {
+            flex-shrink: 0;
+            float: none;
+            margin: 0;
+        }
+
+        .form-check-label {
+            display: grid;
+            margin: 0;
+            line-height: 1.3;
+        }
+    }
+
+    // A second line under "Live typing" or "Keep my work" saying what happens with it on
+    &__live-hint {
+        font-size: 0.8125rem;
+        color: var(--bs-secondary-color);
+    }
+
+    // Stacked until the frame has room for a column (see $tool-frame-work-column below)
+    &__work {
+        --tool-work-padding: 1rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tool-work-padding);
+        padding: var(--tool-work-padding);
+    }
+
+    &__settings {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+        align-items: flex-end;
+        min-width: 0;
+    }
+
+    // The buttons on the left and Live typing on the right, or on the left too when it has to wrap
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        align-items: center;
+        justify-content: space-between;
+
+        .tool-frame__switches {
+            margin: 0;
+        }
+    }
+
+    &__buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        align-items: center;
+    }
+
+    // A switch among the settings or buttons: 44px tall, so it lines up with them
+    &__settings .form-switch,
+    &__buttons .form-switch {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0;
+        margin: 0;
+
+        .form-check-input {
+            flex-shrink: 0;
+            float: none;
+            margin: 0;
+        }
+
+        .form-check-label {
+            margin: 0;
+        }
+    }
+
+    // A link among the settings, such as Replace's to its pattern on regex101: its own full-width row, 44px tall
+    &__settings-link {
+        flex-basis: 100%;
+        margin: 0;
+        font-size: 0.875rem;
+
+        &[hidden] {
+            display: none;
+        }
+
+        a {
+            display: inline-flex;
+            gap: 0.25rem;
+            align-items: center;
+            min-height: 2.75rem;
+        }
+    }
+
+    // Guidance among the settings, such as how to write a pattern: its own full-width row, in smaller text
+    &__note {
+        flex-basis: 100%;
+        font-size: 0.8125rem;
+        color: var(--bs-secondary-color);
+
+        &[hidden] {
+            display: none;
+        }
+
+        p {
+            margin: 0;
+        }
+
+        p + p {
+            margin-top: 0.5rem;
+        }
+    }
+
+    // A frame's results under its input and settings, full width
+    &__work + &__stack {
+        border-top: var(--bs-border-width) solid var(--bs-border-color);
+    }
+
+    // What made the result, as "Encrypt with key World", on its own line above the result's label or tabs and buttons,
+    // so however long it is, they stay where they are
+    &__result-flow {
+        margin-bottom: 0.25rem;
+        font-size: 0.8125rem;
+        color: var(--bs-secondary-color);
+        overflow-wrap: anywhere;
+
+        b {
+            font-weight: 600;
+            color: var(--bs-emphasis-color);
+        }
+    }
+
+    // The result's pane only shows once there's a result
+    &__result:has(> .tool-pane__result:empty) {
+        display: none;
+    }
+
+    // A tool's results under options, with its input full width
+    &__stack {
+        display: grid;
+        gap: 1rem;
+        padding: 1rem;
+
+        .tool-pane__head {
+            margin-bottom: 0.5rem;
+        }
+    }
+}
+
+// A setting, with its label above, and sometimes a note on what it does on the label's right
+.tool-field {
+    display: grid;
+    flex: 0 1 15rem;
+    gap: 0.25rem;
+    min-width: 0;
+
+    &--short {
+        flex-basis: 7rem;
+    }
+
+    &__head {
+        display: flex;
+        gap: 0.5rem;
+        align-items: baseline;
+        justify-content: space-between;
+    }
+
+    &__label {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    // A short note on the label's right, such as "Leave empty to remove"
+    &__note {
+        font-size: 0.8125rem;
+        color: var(--bs-secondary-color);
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 2.75rem;
+    }
+
+    // Filling the field, with room for its arrow, however long the option is
+    .form-select {
+        width: 100%;
+        padding-right: 2.25rem;
+    }
+}
+
+// A number between its previous and next buttons, sharing the field's width
+.tool-stepper {
+    flex-wrap: nowrap;
+
+    .btn {
+        flex-shrink: 0;
+        min-width: 2.75rem;
+        padding-inline: 0;
+    }
+
+    .form-control {
+        min-width: 0;
+    }
+}
+
+// Swapping the fields either side of it, such as From and To
+.tool-swap {
+    flex-shrink: 0;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0;
+}
+
+.tool-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    // A container, so what's in it can lay out by the header's own width, as the output tabs do
+    &__head {
+        container: tool-pane-head / inline-size;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 2.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    &__label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+    }
+
+    // Output tabs (the frame's `tabs`): a segmented control in place of the "Output" label, choosing which of the
+    // tool's results the output box shows
+    &__tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.125rem;
+        padding: 0.1875rem;
+        background-color: var(--bs-tertiary-bg);
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius-lg);
+
+        // 44px tall, as every other control
+        button {
+            min-height: 2.75rem;
+            min-width: 2.75rem;
+            padding: 0 0.75rem;
+            font-size: 0.875rem;
+            color: var(--bs-secondary-color);
+            background: none;
+            border: 0;
+            border-radius: var(--bs-border-radius);
+            transition: color $convrtr-transition-duration ease-in-out, background-color $convrtr-transition-duration ease-in-out,
+                box-shadow $convrtr-transition-duration ease-in-out;
+
+            &:hover {
+                color: var(--bs-emphasis-color);
+            }
+
+            &[aria-selected="true"] {
+                font-weight: 600;
+                color: var(--bs-emphasis-color);
+                background-color: var(--bs-body-bg);
+                box-shadow: var(--bs-box-shadow-sm);
+            }
+        }
+    }
+
+    &__status {
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--bs-secondary-color);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin-left: auto;
+    }
+
+    // The input grows with its pane, as tall as the settings and actions beside it
+    &__box {
+        flex-grow: 1;
+    }
+
+    // The result: text that grows with what's in it, then scrolls. It can be focused, so it scrolls
+    // from the keyboard too.
+    &__result {
+        max-height: 20rem;
+        padding: 0.375rem 0.75rem;
+        overflow: auto;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        background-color: var(--bs-tertiary-bg);
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+    }
+
+    // A tool's list of results: scrolls within a set height, so a long list doesn't stretch the page. It can be
+    // focused, so it scrolls from the keyboard too.
+    &__list {
+        max-height: 24rem;
+        padding: 0.5rem;
+        overflow: auto;
+        overscroll-behavior: contain;
+        background-color: var(--bs-tertiary-bg);
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    // The input after "Move to input": a brief accent glow, so it's clear where the text went
+    &__box--moved {
+        @media (prefers-reduced-motion: no-preference) {
+            animation: tool-pane-moved 1.2s ease-out;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            border-color: var(--convrtr-accent);
+        }
+    }
+
+    &__status {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.75rem;
+        justify-content: space-between;
+        min-height: 1.5em;
+        margin-top: 0.5rem;
+
+        .text-danger {
+            font-weight: 600;
+        }
+
+        // Always on the right, however many messages are before it
+        [data-count-input],
+        [data-count-output] {
+            margin-left: auto;
+        }
+    }
+}
+
+// The line under a tool's input saying its work was brought back (ui/work.js), with Clear it or Undo after it: a
+// button that reads as a link, 44px tall for touch. Empty, it takes no room.
+.tool-work {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    &:empty {
+        display: none;
+    }
+
+    &__action {
+        --bs-btn-padding-x: 0.375rem;
+        --bs-btn-padding-y: 0;
+        --bs-btn-color: var(--bs-link-color);
+        min-height: 2.75rem;
+        font-size: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+    }
+}
+
+// Several input boxes in the input pane (the frame's inputs and inputList; ui/input-list.js), each with its own label
+// and count, and a remove button in a list that can lose boxes. Swap sits between a pair; Add goes under a list.
+.tool-inputs {
+    display: grid;
+    gap: 0.75rem;
+
+    &__item {
+        display: grid;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
+    &__head {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+
+    &__label {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    &__count {
+        margin-left: auto;
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--bs-secondary-color);
+    }
+
+    &__remove {
+        flex-shrink: 0;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        padding-inline: 0;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__swap,
+    &__add {
+        justify-self: start;
+        min-height: 2.75rem;
+    }
+
+    &__add {
+        align-self: flex-start;
+        margin-top: 0.75rem;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+}
+
+// The settings and actions move into a column once the frame has room for it and an input at least 400px wide. The
+// source order stays settings, input, actions, result, the order they're used in. The input spans the settings and
+// actions, so the result always starts below both; the column's background runs the full height. After the base rules
+// above, as it changes them.
+$tool-frame-work-column: 42rem;
+
+@container tool-frame (min-width: #{$tool-frame-work-column}) {
+    .tool-frame__work {
+        grid-template-rows: auto 1fr auto;
+        grid-template-columns: minmax(0, 1fr) 15rem;
+        gap: 0 calc(var(--tool-work-padding) * 2);
+
+        &::before {
+            grid-area: 1 / 2 / 4 / 3;
+            margin: calc(var(--tool-work-padding) * -1);
+            content: "";
+            background-color: var(--bs-tertiary-bg);
+            border-left: var(--bs-border-width) solid var(--bs-border-color);
+        }
+    }
+    .tool-frame__work > .tool-pane:not(.tool-frame__result) {
+        grid-area: 1 / 1 / 3 / 2;
+    }
+    .tool-frame__settings {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        grid-area: 1 / 2;
+        align-items: stretch;
+
+        .tool-field {
+            flex: none;
+        }
+    }
+    .tool-frame__actions {
+        flex-direction: column;
+        grid-area: 2 / 2;
+        align-items: stretch;
+        align-self: start;
+    }
+    .tool-frame__settings ~ .tool-frame__actions {
+        margin-top: var(--tool-work-padding);
+    }
+    .tool-frame__buttons {
+        display: grid;
+    }
+    .tool-swap {
+        align-self: center;
+
+        .bi {
+            display: inline-block;
+            transform: rotate(90deg);
+        }
+    }
+    .tool-frame__result {
+        grid-area: 3 / 1;
+        margin-top: var(--tool-work-padding);
+    }
+}
+
+@keyframes tool-pane-moved {
+    from {
+        border-color: var(--convrtr-accent);
+        box-shadow: 0 0 0 0.25rem var(--convrtr-accent-subtle);
+    }
+}
+
+// A tool's one-line summary, then the rest of its intro (examples, links, credits and the data limits note) in a quiet
+// fold under it (toolSection in macros/tool.njk). The summary is 44px tall to tap, and reads as a link.
+.tool-summary {
+    margin-bottom: 0.25rem;
+}
+.tool-about {
+    summary {
+        display: inline-flex;
+        gap: 0.375rem;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0 0.375rem;
+        margin-left: -0.375rem;
+        font-weight: 600;
+        color: var(--convrtr-accent);
+        list-style: none;
+        cursor: pointer;
+        border-radius: var(--bs-border-radius);
+        @extend %fade-underline;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &__chevron {
+        @extend %bi-centred;
+        transition: transform $convrtr-transition-duration ease-in-out;
+    }
+    &[open] &__chevron {
+        transform: rotate(90deg);
+    }
+
+    &__body {
+        padding: 0.25rem 0 0.25rem 1rem;
+        margin: 0.25rem 0 0.5rem 0.4375rem;
+        border-left: 2px solid var(--bs-border-color);
+
+        p,
+        dl {
+            margin-bottom: 0.5rem;
+        }
+        > :last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    &__limits,
+    &__credit {
+        font-size: 0.875rem;
+        color: var(--bs-secondary-color);
+    }
+}
+
+// An example in a tool's intro, such as a word and what it becomes
+.tool-example {
+    display: inline-flex;
+    padding: 0 0.5rem;
+    background-color: rgba(var(--bs-success-rgb), 0.1);
+    border: var(--bs-border-width) solid rgba(var(--bs-success-rgb), 0.1);
+    border-radius: var(--bs-border-radius);
+
+    // A worked example that keeps its lines, such as the rail fence's rails; scrolls rather than wrapping on phones
+    &--block {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        margin: 0.5rem 0;
+        overflow-x: auto;
+        white-space: pre;
+    }
+}
+
+// A fold in a tool's results, such as one of several tables or files: a 44px summary with a chevron (.tool-fold__chevron)
+// that turns when open, and a count or note on the right
+.tool-fold {
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+
+    & + & {
+        margin-top: 0.5rem;
+    }
+
+    summary {
+        display: flex;
+        gap: 0.625rem;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0 0.75rem;
+        font-weight: 600;
+        list-style: none;
+        cursor: pointer;
+        border-radius: var(--bs-border-radius);
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        // Its glyph fills its box, so it turns about its own centre
+        .tool-fold__chevron {
+            @extend %bi-centred;
+            color: var(--convrtr-accent);
+            transition: transform $convrtr-transition-duration ease-in-out;
+        }
+
+        small {
+            margin-left: auto;
+            font-weight: 400;
+            font-variant-numeric: tabular-nums;
+            color: var(--bs-secondary-color);
+        }
+    }
+
+    &[open] .tool-fold__chevron {
+        transform: rotate(90deg);
+    }
+}
+
+// Rows in a "list" layout's results (renderResults in ui/tool-frame.js): a label, the value, and a copy button,
+// optionally in groups with a heading. .is-match highlights a row, as "Check a hash" does.
+.tool-result-group {
+    &__title {
+        margin: 0.25rem 0.25rem 0.375rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--bs-secondary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+
+        small {
+            font-size: inherit;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+    }
+
+    & + & {
+        margin-top: 0.75rem;
+    }
+}
+
+.tool-result {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.125rem 0.125rem 0.125rem 0.75rem;
+    margin-bottom: 0.25rem;
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    transition: background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+
+    &__label {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    &__value {
+        padding: 0.375rem 0;
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        color: var(--bs-body-color);
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    &.is-match {
+        background-color: var(--convrtr-accent-subtle);
+        border-color: var(--convrtr-accent);
+    }
+
+    // Phones: the value gets its own line under the label and copy button
+    @include media-breakpoint-down(sm) {
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        .tool-result__value {
+            grid-row: 2;
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+// "Save as image" and its transparent background switch (saveImageControls in macros/tool-frame.njk), on a line of
+// their own under what's saved, on the right: under the glyphs, or in the output's status line
+.tool-save-image {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    color: var(--bs-body-color);
+
+    .form-check {
+        margin: 0;
+    }
+}

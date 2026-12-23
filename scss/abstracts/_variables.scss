@@ -1,0 +1,96 @@
+// Theme palette and Bootstrap variable overrides, loaded before Bootstrap's own defaults
+
+// Brand teal and its tints/shades, from lightest (100) to darkest (900)
+$convrtr:     #156052;
+$convrtr-100: tint-color($convrtr, 80%);
+$convrtr-200: tint-color($convrtr, 60%);
+$convrtr-300: tint-color($convrtr, 40%);
+$convrtr-400: tint-color($convrtr, 20%);
+$convrtr-500: $convrtr;
+$convrtr-600: shade-color($convrtr, 20%);
+$convrtr-700: shade-color($convrtr, 40%);
+$convrtr-800: shade-color($convrtr, 60%);
+$convrtr-900: shade-color($convrtr, 80%);
+
+// Selected items, such as the open category and current page in the sidebar; brighter than the tints above
+$convrtr-selected:      #dcefe7;
+$convrtr-selected-dark: #1f4a41;
+
+// Dark mode surfaces: the page and sidebar, and the raised content area on top of it
+$dark-surface:        #2e3236;
+$dark-surface-raised: #3b4044;
+
+// Groups within the sidebar, such as Convrtrs' format pages: a shade darker than the sidebar (lighter in dark mode)
+$convrtr-group:      #eef1f3;
+$convrtr-group-dark: #343a40;
+
+// Secondary text (dates, counts, hints): the body colour at 80%, and 92% in dark mode, so it reaches 7:1 (WCAG AAA)
+// on every surface it sits on, the raised dark panels included. Bootstrap's 75% falls short.
+$body-secondary-color:      rgba(#212529, 0.8);
+$body-secondary-color-dark: rgba(#dee2e6, 0.92);
+
+// Red for error text and danger buttons, at 7:1 (WCAG AAA): Bootstrap's #dc3545 is the same in both themes, too light
+// for light mode and far too dark for dark mode. Filled danger buttons and headers take the deeper fill, with white text.
+$convrtr-danger-text:      #96242f;
+$convrtr-danger-text-dark: #f6cacf;
+$convrtr-danger-fill:      #a52834;
+
+// Light mode
+$primary:               $convrtr;
+$primary-text-emphasis: $convrtr-600;
+$primary-bg-subtle:     $convrtr-100;
+$primary-border-subtle: $convrtr-200;
+$link-color:            $convrtr-600;
+$mark-bg:               $convrtr-100;
+
+// Dark mode. Brand text is the 80% tint, which reaches 7:1 on every dark surface, selected rows included.
+$body-bg-dark:               $dark-surface;
+$primary-text-emphasis-dark: $convrtr-100;
+$primary-bg-subtle-dark:     shade-color($convrtr, 50%);
+$primary-border-subtle-dark: $convrtr-600;
+$link-color-dark:            $convrtr-100;
+$mark-bg-dark:               $convrtr;
+$mark-color-dark:            #fff;
+
+// Tables take the background of the card or section they sit on
+$table-bg: transparent;
+
+// Toasts are solid, rather than Bootstrap's 85% see-through, so what's behind doesn't show through the message
+$toast-background-color: var(--bs-body-bg);
+
+// Transitions: one duration for every state change across the site (hover, focus, open and closed...), set on
+// Bootstrap's components here and used directly by ours
+$convrtr-transition-duration: 0.3s;
+$transition-base:                all $convrtr-transition-duration ease-in-out;
+$transition-fade:                opacity $convrtr-transition-duration linear;
+$transition-collapse:            height $convrtr-transition-duration ease;
+$transition-collapse-width:      width $convrtr-transition-duration ease;
+$btn-transition:                 color $convrtr-transition-duration ease-in-out, background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out, box-shadow $convrtr-transition-duration ease-in-out;
+$input-transition:               border-color $convrtr-transition-duration ease-in-out, box-shadow $convrtr-transition-duration ease-in-out;
+$form-switch-transition:         background-position $convrtr-transition-duration ease-in-out;
+$form-range-thumb-transition:    background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out, box-shadow $convrtr-transition-duration ease-in-out;
+$form-floating-transition:       opacity $convrtr-transition-duration ease-in-out, transform $convrtr-transition-duration ease-in-out;
+$nav-link-transition:            color $convrtr-transition-duration ease-in-out, background-color $convrtr-transition-duration ease-in-out, border-color $convrtr-transition-duration ease-in-out;
+$navbar-toggler-transition:      box-shadow $convrtr-transition-duration ease-in-out;
+$pagination-transition:          $btn-transition;
+$accordion-transition:           $btn-transition, border-radius $convrtr-transition-duration ease;
+$accordion-icon-transition:      transform $convrtr-transition-duration ease-in-out;
+$carousel-control-transition:    opacity $convrtr-transition-duration ease;
+$modal-transition:               transform $convrtr-transition-duration ease-out;
+
+// Off: the site only uses .grid itself (layout/_grid.scss), not the 200 or so .g-col and .g-start classes it brings
+$enable-cssgrid: false;
+// Off: vendor/_grid-columns.scss makes .row and only the column, offset and gutter classes the site uses
+$enable-grid-classes: false;
+
+// Bootstrap's breakpoints plus fhd for full HD screens. Each breakpoint adds ~14KB of responsive classes to main.css,
+// so only add one the site will use.
+$grid-breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px,
+  fhd: 1920px
+);

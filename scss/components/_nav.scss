@@ -1,0 +1,14 @@
+.breadcrumb-item.active {
+    --bs-breadcrumb-item-active-color: var(--bs-body-color);
+}
+
+.nav-pills {
+    --bs-nav-link-padding-y: 0.625rem;
+}
+
+.tab-content {
+    padding: 0.5rem 0.65rem;
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+}

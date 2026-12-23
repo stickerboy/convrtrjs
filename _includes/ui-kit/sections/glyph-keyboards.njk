@@ -1,0 +1,12 @@
+{#- The UI kit's glyph-keyboards section. _data/uiKit.js lists the sections, and which page each is on; section is its entry there -#}
+{% import "ui-kit/kit.njk" as kit %}
+
+{#- Glyph keyboard: the real glyphFrame, wired up by ui-kit.js with ui/glyph-keyboard.js -#}
+{% from "macros/tool-frame.njk" import glyphFrame %}
+{% macro glyphs(t) %}
+{{ glyphFrame("kit" ~ t ~ "Glyphs", "Pigpen cipher", "'Pigpen Cipher'", "ABCDEFGHIJKLM".split("")) }}
+{% endmacro %}
+
+{% call kit.kitSection(section) %}
+{{ kit.panes(glyphs) }}
+{% endcall %}
