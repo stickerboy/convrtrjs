@@ -15,7 +15,7 @@ The site sets **no cookies of its own**. The only cookies are Google Analytics',
 - When you first visit, a **cookie card** in the corner of the page asks whether Google Analytics may run. **Nothing of Google's loads until you choose Allow analytics.** If you choose Don't allow, or don't answer, nothing is sent to Google at all.
 - If you allow it, Google Analytics sets two cookies, `_ga` and `_ga_` followed by our property's id. They hold a random number that tells your visits apart, and expire 2 years after your last visit.
 - With each page you visit, it sends Google the page's address, the page you came from, your browser, device and screen size, and your approximate location, worked out from your IP address. Google Analytics 4 doesn't log or store IP addresses.
-- Google keeps this for at most 14 months, then deletes it. We only see totals, such as how many people used a tool.
+- Google keeps the details of each visit for 2 months, and what it knows about each visitor for 14 months, then deletes them. We only see totals, such as how many people used a tool.
 - Your choice is saved in your browser's local storage, with the date you made it, so the card doesn't ask on every page. **It asks again after a year.**
 - You can **change your mind at any time**, with **Cookie settings** at the bottom of every page or the **Analytics cookies** switch on **[Settings → Your data](/settings/#data)**. Turning it off stops Google Analytics straight away and deletes its cookies.
 - Resetting or clearing your settings doesn't change your choice, and it isn't included when you export your settings.
