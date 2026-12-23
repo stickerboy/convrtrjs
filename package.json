@@ -101,7 +101,7 @@
   ],
   "ga": "G-7P9LT5PVBK",
   "dependencies": {
-    "@11ty/eleventy": "^3.1.7",
+    "@11ty/eleventy": "^3.2.0",
     "@noble/hashes": "^2.4.0",
     "bootstrap-scss": "^5.3.8",
     "masonry-layout": "4.2.2",
