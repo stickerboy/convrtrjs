@@ -90,6 +90,8 @@ The built styles are committed along with your changes, so include any of these 
 - `assets/fonts/bootstrap-icons.woff2` and `scss/vendor/_bootstrap-icons.scss`
 - `scss/abstracts/_utilities-used.scss`
 
+The UI kit, at `/ui-kit/` on the local site, shows the palette, theme tokens and components in the light and dark themes side by side, a page for each, so it's a quick way to check a style change everywhere it's used. To add a page, add it to `_data/uiKit.js` and put its demo in `_includes/ui-kit/sections/`.
+
 The site itself, in `_site/`, isn't committed. When changes reach `main`, GitHub runs the tests, builds the site and publishes it. It uses the committed styles rather than building them, which is why they need committing.
 
 ### Commit your changes
