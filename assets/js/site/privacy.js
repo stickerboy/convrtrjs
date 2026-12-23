@@ -22,7 +22,7 @@ function readItem(key, value) {
 }
 
 /**
- * One row of the table: the item's key, and what it holds in plain words where there are some.
+ * One item in the list: its key, exactly as it's saved, and what it holds in plain words where there are some.
  *
  * @param {{key: string, id?: string, name?: string, value?: unknown, description?: string}} item - The item.
  * @returns {string} The row's HTML, with everything from storage escaped.
@@ -36,38 +36,43 @@ function rowHtml({ key, id, name, value, description }) {
     } else {
         shown = escapeHtml(typeof value === "string" ? value : JSON.stringify(value));
     }
-    return `<tr>
-        <th scope="row"><span class="display-6 fs-6 fw-normal">${escapeHtml(key.charAt(0).toUpperCase() + key.slice(1))}</span></th>
-        <td>${shown}</td>
-    </tr>`;
+    return `<div><dt><code>${escapeHtml(key)}</code></dt><dd>${shown}</dd></div>`;
 }
 
 /**
- * The whole list: a table of every saved item, sorted by name, or a note that nothing's saved.
+ * The whole list, laid out like Settings → Your data: every saved item, sorted by name, or a note that nothing's saved.
  *
  * @returns {string} The HTML.
  */
 function storageHtml() {
     if (localStorage.length === 0) {
-        return `<div class="alert alert-info mb-0" role="alert">You have no local storage items stored for our site at this time.</div>`;
+        return `<p class="settings-data__empty">Nothing from this site is saved in your browser right now.</p>`;
     }
     const items = Object.entries(localStorage)
         .map(([key, value]) => readItem(key, value))
-        .sort((a, b) => (a.name ?? a.key).toLowerCase().localeCompare((b.name ?? b.key).toLowerCase()));
-    return `<div class="table-responsive">
-        <table class="table table-striped mb-0">
-            <thead class="table-convrtr">
-                <tr>
-                    <th scope="col" class="col-4">Storage item</th>
-                    <th scope="col">Value</th>
-                </tr>
-            </thead>
-            <tbody class="active" id="lsResults">${items.map(rowHtml).join("")}</tbody>
-        </table>
-    </div>`;
+        .sort((a, b) => a.key.toLowerCase().localeCompare(b.key.toLowerCase()));
+    return `<dl class="settings-data__list privacy-saved__list">${items.map(rowHtml).join("")}</dl>`;
+}
+
+/**
+ * How many items are saved, for the fold's summary: "1 item", "6 items", or "Nothing saved", as Settings words it.
+ *
+ * @param {number} count - How many items localStorage holds.
+ * @returns {string} The count in words.
+ */
+function countText(count) {
+    if (count === 0) {
+        return "Nothing saved";
+    }
+    return `${count} ${count === 1 ? "item" : "items"}`;
 }
 
 const container = document.querySelector(".privacy-localstorage");
 if (container) {
     container.innerHTML = storageHtml();
+}
+// The count shows in the fold's summary, so how much is saved can be seen before it's opened
+const count = document.querySelector("[data-saved-count]");
+if (count) {
+    count.textContent = countText(localStorage.length);
 }

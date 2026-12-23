@@ -72,8 +72,9 @@
         border: var(--bs-border-width) solid rgba(var(--bs-success-rgb), 0.1);
         border-radius: var(--bs-border-radius);
     }
-    // A rotating chevron in a dark box replaces the default disclosure triangle
-    summary {
+    // A rotating chevron in a dark box replaces the default disclosure triangle. Only on plain <details>, such as the
+    // changelog's, so folds with their own design (.tool-fold on the Privacy page) keep it
+    details:not([class]) > summary {
         margin-bottom: 0.5rem;
         position: relative;
 
@@ -96,7 +97,7 @@
             -moz-osx-font-smoothing: grayscale;
         }
     }
-    details[open] > summary::before {
+    details[open]:not([class]) > summary::before {
         transform: rotate(90deg);
     }
     blockquote {

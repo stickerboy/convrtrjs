@@ -44,15 +44,13 @@ Under GDPR and the ePrivacy Directive, local storage is treated similarly to coo
 
 We ensure that local storage is used only for functionality that improves your experience and does not track or profile you.
 
-<button class="btn btn-outline-convrtr" type="button" data-bs-toggle="collapse" 
-        data-bs-target="#collapsePrivacy" aria-expanded="false" aria-controls="collapsePrivacy">
-    View items stored in local storage
-</button>
-<div class="collapse col-sm-12 col-md-10 col-lg-8" id="collapsePrivacy">
-    <div class="card card-body">
-        <div class="privacy-localstorage"></div>
-    </div>
-</div>
+<details class="tool-fold settings-data__fold privacy-saved">
+    <summary>
+        <i class="bi bi-chevron-right tool-fold__chevron" aria-hidden="true"></i><i class="bi bi-database privacy-saved__icon" aria-hidden="true"></i>What's saved in your browser
+        <small data-saved-count></small>
+    </summary>
+    <div class="settings-data__body privacy-localstorage"></div>
+</details>
 
 You can see, export or reset everything saved at any time on **[Settings → Your data](/settings/#data)**.
 

@@ -246,7 +246,8 @@
 }
 
 // Your data
-// Your data: what's saved in a fold, under the page's own groups, in two columns when there's room
+// Your data: what's saved in a fold, under the page's own groups, in two columns when there's room. The Privacy page
+// uses the same fold and list for its raw list of what's saved (pages/_privacy.scss)
 .settings-data {
     &__fold {
         margin-bottom: 0.25rem;
