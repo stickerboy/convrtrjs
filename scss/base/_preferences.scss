@@ -3,7 +3,7 @@
 
 // Reduce motion: transitions and animations finish at once. They still run (for a hundredth of a millisecond), so
 // scripts that wait for them to end, such as Bootstrap's collapse, carry on as normal.
-[data-reduce-motion] {
+@mixin reduce-motion {
     scroll-behavior: auto !important;
 
     *,
@@ -14,6 +14,16 @@
         transition-delay: 0s !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+    }
+}
+[data-reduce-motion] {
+    @include reduce-motion;
+}
+// The device's own reduced motion setting does the same, whatever the site's setting is, so chevrons and the like
+// don't turn either
+@media (prefers-reduced-motion: reduce) {
+    html {
+        @include reduce-motion;
     }
 }
 
