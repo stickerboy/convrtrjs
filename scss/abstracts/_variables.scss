@@ -55,6 +55,9 @@ $mark-color-dark:            #fff;
 // Tables take the background of the card or section they sit on
 $table-bg: transparent;
 
+// Toasts are solid, rather than Bootstrap's 85% see-through, so what's behind doesn't show through the message
+$toast-background-color: var(--bs-body-bg);
+
 // Transitions: one duration for every state change across the site (hover, focus, open and closed...), set on
 // Bootstrap's components here and used directly by ours
 $convrtr-transition-duration: 0.3s;
